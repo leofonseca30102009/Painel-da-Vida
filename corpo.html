@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel da Vida</title>
+  <meta name="description" content="Rotina, metas e o desafio de 21 dias do Leo: um boneco que corre no ritmo dos teus dias.">
+  <meta name="theme-color" content="#0c1a20">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="corpo.css">
+</head>
+<body>
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <p class="micro">painel pessoal · 2026</p>
+    <p class="loader-logo">Painel<i>/</i>da Vida</p>
+    <p class="micro loader-note">preparando o teu dia</p>
+    <p class="loader-pct"><b id="pct">00</b>%</p>
+    <div class="gate" id="gate" hidden>
+      <p class="gate-msg" id="gateMsg">entra no Painel da Vida primeiro. o boneco usa a mesma conta.</p>
+      <a class="gate-btn" href="index.html">abrir o painel e entrar</a>
+      <a class="gate-link" href="?demo">ou ver com dados de exemplo</a>
+    </div>
+  </div>
+
+  <!-- palco -->
+  <div class="stage" aria-hidden="true">
+    <div class="room" id="room">
+      <img class="room-photo" id="roomPhoto" alt="">
+      <div class="painting"><img id="paintingPhoto" alt=""></div>
+    </div>
+    <div class="scene-dots" id="sceneDots">
+      <canvas id="runner"></canvas>
+      <div class="focus-ring" id="focusRing"><i></i><i></i><i></i><b></b></div>
+    </div>
+    <div class="screen"></div>
+  </div>
+
+  <main class="chapters">
+    <!-- 00 a sala: metas e tarefas ao lado do quadro -->
+    <section class="chap chap-room" data-ch="0" aria-labelledby="t-room">
+      <div class="card room-card room-left" id="cardMetas">
+        <header class="card-head"><h2>metas</h2><p class="tally" id="goalTally"></p></header>
+        <ul class="goals scroll" id="goals"></ul>
+        <form class="goal-form" id="goalForm" autocomplete="off">
+          <label class="sr" for="gTitle">Nova meta</label>
+          <input id="gTitle" placeholder="nova meta (ex: ler 12 livros)" maxlength="80" required>
+          <div class="goal-form-row">
+            <label class="sr" for="gMax">Total</label>
+            <input id="gMax" type="number" min="1" step="any" placeholder="total" required>
+            <label class="sr" for="gUnit">Unidade</label>
+            <input id="gUnit" placeholder="unidade" maxlength="16">
+            <label class="sr" for="gArea">Parte do corpo</label>
+            <select id="gArea"></select>
+            <button type="submit" aria-label="Criar meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </form>
+      </div>
+
+      <div class="room-center">
+        <p class="micro rule-label" id="heroDate"></p>
+        <h1 class="room-title" id="t-room">cada passo é <em>um dia</em>.</h1>
+        <p class="room-sub"><span id="greet">bom dia</span>, Leo.</p>
+        <p class="micro scroll-cue"><span class="mouse" aria-hidden="true"><i></i></span>rola uma vez pra entrar</p>
+      </div>
+
+      <div class="card room-card room-right" id="cardTarefas">
+        <header class="card-head"><h2>hoje</h2><p class="tally" id="taskTally"></p></header>
+        <form class="add" id="quickAdd" autocomplete="off">
+          <label class="sr" for="quickInput">Nova tarefa</label>
+          <input id="quickInput" placeholder="o que importa hoje?" maxlength="140">
+          <button type="submit" aria-label="Adicionar tarefa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </form>
+        <ul class="tasks scroll" id="tasks"></ul>
+      </div>
+    </section>
+
+    <!-- 01 você: corpo inteiro, régua dos 5 -->
+    <section class="chap chap-you" data-ch="1" aria-labelledby="t-you">
+      <h2 class="sr" id="t-you">Você agora</h2>
+      <ol class="ruler" id="ruler" aria-label="Os 5 não-negociáveis de hoje"></ol>
+      <p class="ruler-foot"><span class="micro" id="moodLine"></span><span class="micro dim" id="moodSub"></span></p>
+      <aside class="card card-stats" aria-label="Teus números">
+        <p class="micro">teus números</p>
+        <dl class="stats" id="stats"></dl>
+      </aside>
+    </section>
+
+    <!-- 02–06 as partes do corpo (geradas pelo app.js) -->
+    <div id="partChaps"></div>
+
+    <!-- 07 desafio -->
+    <section class="chap" data-ch="7" aria-labelledby="t-desafio">
+      <div class="card card-part">
+        <header class="card-head"><h2 id="t-desafio">desafio de 21 dias</h2><p class="tally"><b id="streakDay">0</b> de 21</p></header>
+        <div class="days" id="days"></div>
+        <p class="streak-foot" id="streakFoot"></p>
+        <p class="micro sub-label">tua semana</p>
+        <div class="week-bars" id="weekBars"></div>
+      </div>
+    </section>
+  </main>
+
+  <header class="hud">
+    <a class="brand" href="#" aria-label="Painel da Vida, voltar à sala">Painel<i>/</i>da Vida</a>
+    <nav class="timeline" aria-label="Capítulos">
+      <div class="rail" aria-hidden="true"><i id="railFill"></i></div>
+      <ol id="timelineDots"></ol>
+    </nav>
+    <a class="to-panel" href="index.html" id="toPanel">painel ↗</a>
+    <p class="counter" aria-live="polite"><span id="chNum">00</span></p>
+  </header>
+  <div class="chapter-text" id="chapter" aria-live="polite">
+    <p class="micro kicker" id="chKicker"></p>
+    <p class="chapter-title" id="chTitle"></p>
+    <p class="chapter-desc" id="chDesc"></p>
+  </div>
+  <footer class="hud-foot">
+    <button class="corner prev" id="prev"><span class="micro">← anterior</span><span id="prevName"></span></button>
+    <button class="corner next" id="next"><span class="micro">próximo →</span><span id="nextName"></span></button>
+  </footer>
+
+  <input type="file" accept="image/*" capture="environment" id="photoInput" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/banco.js"></script>
+  <script src="corpo.js"></script>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module" src="corpo-avatar.js"></script>
+</body>
+</html>

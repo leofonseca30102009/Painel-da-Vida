@@ -94,7 +94,7 @@ const CH = [
   { key: "sala", name: "sala" },
   { key: "voce", name: "você", kicker: "energia · teus dados ao vivo", title: "como tu tá<em>indo.</em>",
     desc: "ele corre no ritmo da tua semana. cada tarefa cumprida e cada dia fechado no painel endireita a postura e levanta a cabeça." },
-  ...PARTS.map((p) => ({ key: p.key, name: p.label, part: p, kicker: `${p.label} · ${p.part}`, title: p.title, desc: H[p.habit].name + ". " + H[p.habit].sub + "." })),
+  ...PARTS.map((p) => ({ key: p.key, name: p.label, part: p, kicker: p.label === p.part ? p.label : `${p.label} · ${p.part}`, title: p.title, desc: H[p.habit].name + ". " + H[p.habit].sub + "." })),
   { key: "desafio", name: "desafio", kicker: "constância · 21 dias", title: "a regra<em>é a regra.</em>", desc: "os cinco, todo dia. faltou um, volta pro dia 1." },
 ];
 const LAST = CH.length - 1;
@@ -107,7 +107,7 @@ $("#partChaps").innerHTML = PARTS.map((p, i) => {
   const h = H[p.habit];
   return `<section class="chap" data-ch="${i + 2}" aria-labelledby="t-${p.key}">
     <div class="card card-part" data-part="${p.key}">
-      <p class="micro part-top"><span>${p.label} · ${p.part}</span><span>${h.time}</span></p>
+      <p class="micro part-top"><span>${p.label === p.part ? p.label : `${p.label} · ${p.part}`}</span><span>${h.time}</span></p>
       <h2 class="habit-name" id="t-${p.key}">${h.name}</h2>
       <p class="habit-state"></p>
       <div class="habit-actions">
@@ -559,7 +559,11 @@ const TOTAL = 3;
 function etapa() {
   etapas++;
   $("#pct").textContent = String(Math.round((etapas / TOTAL) * 100)).padStart(2, "0");
-  if (etapas >= TOTAL) setTimeout(() => { $("#loader").classList.add("done"); measureCards(); }, 400);
+  if (etapas >= TOTAL) setTimeout(() => {
+    $("#loader").classList.add("done"); measureCards();
+    const cap = +new URLSearchParams(location.search).get("cap"); // atalho: corpo.html?cap=3 abre no capítulo 3
+    if (cap > 0) go(cap);
+  }, 400);
 }
 [$("#roomPhoto"), $("#paintingPhoto")].forEach((im) => (im.complete && im.naturalWidth ? etapa() : (im.addEventListener("load", etapa, { once: true }), im.addEventListener("error", etapa, { once: true }))));
 function portao(msg) {

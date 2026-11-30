@@ -1238,6 +1238,35 @@ textarea.field.area { min-height: 88px; padding: 10px 12px; resize: vertical; li
 .emp-mt { appearance: none; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; display: grid; gap: 2px; }
 .emp-mn { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
 .emp-mt .sub { margin: 0; font-size: 13px; }
+/* manual */
+.emp-man .sec-h { align-items: center; margin-bottom: 10px; }
+.emp-man .sec-h h3 { margin: 0; }
+.emp-secs { display: grid; gap: 8px; }
+.emp-sec { padding: 0; }
+.emp-sec summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 16px; }
+.emp-sec summary::-webkit-details-marker { display: none; }
+.emp-sec summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--fg-3); border-bottom: 2px solid var(--fg-3); transform: rotate(45deg) translateY(-2px); transition: transform .2s ease; }
+.emp-sec[open] summary::after { transform: rotate(225deg) translateY(-2px); }
+.emp-sec summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-card); }
+.emp-sect { min-width: 0; overflow-wrap: anywhere; }
+.emp-secb { padding: 0 16px 14px; }
+.emp-mtx { line-height: 1.5; max-width: 42rem; }
+.emp-mtx h4 { margin: 12px 0 4px; font-size: 14px; color: var(--fg-2); }
+.emp-mtx h4:first-child { margin-top: 0; }
+.emp-mtx p { margin: 6px 0; }
+.emp-mtx ul { margin: 4px 0 8px; padding-left: 1.2em; }
+.emp-mtx li { margin: 3px 0; }
+.emp-secp { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.emp-secp .sub { margin: 0; font-size: 12px; }
+.emp-msh { margin-top: 24px; }
+.emp-mhint { margin: -4px 0 10px; }
+.emp-mg-t { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--fg-3); text-transform: uppercase; letter-spacing: .04em; }
+.emp-mms { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.emp-mm { display: grid; gap: 8px; align-content: start; }
+.emp-mmh { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.emp-mmn { font-weight: 700; min-width: 0; overflow-wrap: anywhere; padding-top: 4px; }
+.emp-mmb { display: flex; gap: 6px; flex: none; }
+.emp-mmt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; color: var(--fg-2); }
 .emp-mp { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .emp-mv { font-weight: 600; font-variant-numeric: tabular-nums; }
 .emp-mctl { display: flex; gap: 8px; }
@@ -4763,8 +4792,8 @@ body { overscroll-behavior-y: contain; }
   $('#claude-montar').addEventListener('click', openMontarClaude);
 
   /* ---------- Empresa: espaço do negócio, compartilhado com o sócio e atualizado ao vivo ---------- */
-  const E = { carregado: false, carregando: false, erro: false, lista: [], atual: null, membros: [], docs: { mural: [], tarefas: [], metas: [], metricas: [] }, canal: null, vista: 'mural', mesM: null, verFeitas: false };
-  try { const v = localStorage.getItem('pv-emp-vista'); if (['mural', 'tarefas', 'metas', 'metricas'].includes(v)) E.vista = v; } catch (e) { /* sem armazenamento */ }
+  const E = { carregado: false, carregando: false, erro: false, lista: [], atual: null, membros: [], docs: { mural: [], tarefas: [], metas: [], metricas: [], manual: [], msgs: [] }, canal: null, vista: 'mural', mesM: null, verFeitas: false, manAbertos: new Set() };
+  try { const v = localStorage.getItem('pv-emp-vista'); if (['mural', 'tarefas', 'metas', 'metricas', 'manual'].includes(v)) E.vista = v; } catch (e) { /* sem armazenamento */ }
   const eSb = () => (window.PAINEL_SESSAO ? window.PAINEL_SESSAO.sb : null);
   const eUid = () => (window.PAINEL_SESSAO ? window.PAINEL_SESSAO.uid : null);
   const eNome = (uid) => { const m = E.membros.find((x) => x.user_id === uid); return m ? m.nome : 'Sócio'; };
@@ -4799,7 +4828,7 @@ body { overscroll-behavior-y: contain; }
       sb.from('empresa_membros').select('user_id,nome').eq('empresa_id', eid),
       sb.from('empresa_docs').select('colecao,id,data,autor,criado_em,updated_at').eq('empresa_id', eid).order('criado_em', { ascending: true }).limit(3000)
     ]);
-    E.membros = m.data || []; E.docs = { mural: [], tarefas: [], metas: [], metricas: [] }; (d.data || []).forEach(empAplica);
+    E.membros = m.data || []; E.docs = { mural: [], tarefas: [], metas: [], metricas: [], manual: [], msgs: [] }; (d.data || []).forEach(empAplica);
     if (E.canal) { try { sb.removeChannel(E.canal); } catch (e) { /* já fechado */ } }
     E.canal = sb.channel('emp-' + eid)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'empresa_docs', filter: 'empresa_id=eq.' + eid }, (p) => {
@@ -4839,14 +4868,14 @@ body { overscroll-behavior-y: contain; }
     topo.append(info, conv);
     const sg = el('div', 'seg emp-seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Parte da empresa');
     const nl = empNaoLidas();
-    [['mural', 'Conversa'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['metricas', 'Métricas']].forEach(([k, n]) => {
+    [['mural', 'Conversa'], ['tarefas', 'Tarefas'], ['metas', 'Metas'], ['metricas', 'Métricas'], ['manual', 'Manual']].forEach(([k, n]) => {
       const b = el('button', '', n); b.type = 'button'; b.setAttribute('aria-pressed', String(E.vista === k));
       if (k === 'mural' && nl && E.vista !== 'mural') { const bd = el('span', 'badge', String(nl)); bd.setAttribute('aria-label', `${nl} mensagens novas`); b.appendChild(bd); }
       if (k === 'tarefas') { const minhas = E.docs.tarefas.filter((t) => !t.feito && (t.resp === eUid() || t.resp === 'todos')).length; if (minhas && E.vista !== 'tarefas') { const bd = el('span', 'badge emp-bd2', String(minhas)); bd.setAttribute('aria-label', `${minhas} tarefas com você`); b.appendChild(bd); } }
       b.addEventListener('click', () => { E.vista = k; try { localStorage.setItem('pv-emp-vista', k); } catch (e) { /* sem armazenamento */ } renderEmpresa(); if (k === 'mural') empRolarFim(); });
       sg.appendChild(b);
     });
-    const corpo = E.vista === 'mural' ? empMural() : E.vista === 'tarefas' ? empTarefas() : E.vista === 'metas' ? empMetas() : empMetricas();
+    const corpo = E.vista === 'mural' ? empMural() : E.vista === 'tarefas' ? empTarefas() : E.vista === 'metas' ? empMetas() : E.vista === 'manual' ? empManual() : empMetricas();
     // não recria a caixa de texto da conversa (para não perder o que está sendo digitado)
     const rasc = $('#emp-msg') ? $('#emp-msg').value : null; const foco = document.activeElement && document.activeElement.id === 'emp-msg';
     box.replaceChildren(topo, sg, corpo);
@@ -5028,6 +5057,132 @@ body { overscroll-behavior-y: contain; }
       c.append(top, bar, pe); grid.appendChild(c);
     });
     w.appendChild(grid); return w;
+  }
+
+  /* manual: o combinado da dupla e o passo a passo de vendas; os dois leem e editam, e o que um muda aparece para o outro */
+  const MAN_GRUPOS = [['abertura', 'Abertura'], ['resposta', 'Quando responde'], ['followup', 'Follow-up'], ['fechamento', 'Proposta e fechamento']];
+  const MAN_SECOES = [
+    ['Quem faz o quê', '# José (vendas)\n- Encontra os clientes pelo Kaptar e manda as mensagens\n- Conversa, faz a proposta e fecha\n- Recebe a entrada e junta o material do cliente\n- É o único contato do cliente, antes e depois da entrega\n# Leo (produção)\n- Monta o site e publica\n- Cuida de domínio, hospedagem e manutenção\n- Entrega no prazo e faz os ajustes que o José repassar'],
+    ['Divisão do dinheiro', '# Venda do site\n- 40% para o José (vendas)\n- 40% para o Leo (produção)\n- 20% para o caixa da dupla: domínio, ferramentas, anúncios e reserva. O caixa só é usado com o ok dos dois.\nExemplo: num site de R$ 1.000, ficam R$ 400 para o José, R$ 400 para o Leo e R$ 200 no caixa.\n# Mensalidade (manutenção)\nPrimeiro sai o custo de hospedagem e domínio. Do que sobra, 60% vão para o Leo, que faz a manutenção todo mês, e 40% para quem vendeu o cliente.\n# Regras\n- O cliente paga no Pix do Leo, que repassa a parte do José no mesmo dia, com o comprovante.\n- Se o Leo fechar um cliente sozinho, os 40% de venda ficam com ele. O caixa continua recebendo 20%.\n- Se um dos dois sair da sociedade, quem saiu continua recebendo a parte da mensalidade dos clientes que trouxe por mais 3 meses. Depois disso, para.\n- Todo domingo vocês fazem um resumo rápido com leads, vendas e o saldo do caixa (lancem os números em Métricas).\n- A divisão é revista depois de 3 meses ou 10 sites vendidos, o que acontecer primeiro.'],
+    ['O que vendemos', '# Pacotes\n- Essencial (R$ 600): site de uma página no celular e no computador, botão de WhatsApp, serviços, fotos, mapa e domínio próprio\n- Completo (R$ 1.000): tudo do Essencial + formulário ou agendamento, depoimentos e perfil no Google configurado\n- Manutenção (R$ 80/mês): hospedagem, domínio e pequenas alterações\n# Como funciona\n- Pagamento: sempre 50% de entrada e 50% na entrega. O projeto só começa depois que a entrada cai.\n- Prazo: no máximo 2 dias depois do início do projeto, ou seja, depois que a entrada caiu e o material chegou completo.\n- Ajustes antes da entrega: sem limite dentro do que foi combinado (texto, foto, cor, ordem).\n- O valor muda quando o cliente pede uma função nova (agendamento, formulário, cardápio) ou uma aba ou página a mais. Nesse caso, o José passa o pedido para o Leo e espera o valor novo antes de confirmar.\n- Não prometa o que não está no pacote (loja virtual, sistema, aparecer em 1º no Google). Se o cliente pedir, diga que vai ver com o Leo.'],
+    ['Kaptar e volume de leads', 'O Kaptar capta de 10 a 100 leads por dia e manda a primeira mensagem pelo WhatsApp do José. Na primeira vez, o Leo configura com o José e mostra a tela.\n# Antes de começar\n- Use o WhatsApp Business, com foto, nome e uma descrição curta ("Sites para negócios locais").\n- Use o número também para conversas normais. Número que só dispara mensagem é bloqueado rápido.\n- Em cada busca, escolha um nicho e uma cidade.\n# Subir aos poucos para o WhatsApp não cair\n- Semana 1: 10 por dia\n- Semana 2: 20 por dia\n- Semana 3: 35 por dia\n- Semana 4: 50 por dia\n- Semana 5: 70 por dia\n- Semana 6 em diante: 100 por dia\nSó passe para a próxima etapa se a semana terminou sem aviso nem bloqueio do WhatsApp. Se aparecer aviso de restrição, volte uma etapa e fique nela mais uma semana. Espalhe os envios pela tarde, varie o texto e responda rápido quem responder.'],
+    ['Rotina do dia', '- Início da tarde: rodar o Kaptar com o nicho e a cidade da semana, na quantidade da etapa.\n- Ao longo da tarde: responder quem respondeu, no mesmo dia, e avançar cada lead no funil.\n- Fim da tarde: fazer os follow-ups de quem não respondeu (2 a 3 dias e 5 a 7 dias depois).\nMande as mensagens entre 14h e 17h. Uma conta realista: de 50 abordados, uns 10 respondem, 3 ou 4 se interessam e 1 fecha.'],
+    ['Nichos', 'O melhor lead é o negócio sem site, ou com site ruim no celular, que tem boas avaliações no Google e WhatsApp visível.\n- A · Profissionais liberais: psicólogo, nutricionista, fisioterapeuta, personal, advogado, arquiteto, corretor\n- B · Serviços técnicos: eletricista, encanador, pintor, marceneiro, chaveiro, ar-condicionado, dedetização\n- C · Eventos e familiares: fotógrafo, DJ, cerimonialista, maquiadora, tatuador, barbearia, oficina\nEscolha um nicho e uma cidade por semana.'],
+    ['Funil', '- Prospectar: achou, ainda não falou. Mande a abertura no mesmo dia.\n- Mensagem enviada: sem resposta, follow-up em 2 a 3 dias e último toque em 5 a 7 dias. Depois disso, Perdido.\n- Respondeu: responda no mesmo dia, descubra como os clientes acham o negócio hoje e mostre um site parecido que o Leo já fez.\n- Interessado: pergunte o que ele mais quer (mais clientes pelo Google, passar confiança, agendar direto) e explique o pacote certo. Só aqui o Leo monta um site de exemplo: mande no Conversa o nome do negócio, o Instagram ou o Google e o nicho.\n- Proposta enviada: mande a proposta. Sem resposta, cobre uma vez depois de 2 dias.\n- Negociando: use as respostas prontas. Não dê desconto de cara; ofereça dividir a entrada ou começar pelo Essencial.\n- Fechado: só quando a entrada cai. Faça a passagem para o Leo.\n- Perdido: disse não ou sumiu. Dá para tentar de novo daqui a 3 meses.'],
+    ['Passagem para o Leo', 'Quando fechar, mande tudo de uma vez no Conversa e crie a tarefa "Site de [cliente]" para o Leo. O prazo de até 2 dias começa quando a entrada caiu e o material está completo.\n- Comprovante da entrada\n- Pacote fechado e valor total\n- Nome do negócio, WhatsApp e Instagram\n- Logo (se tiver) e cores preferidas\n- De 5 a 10 fotos (trabalhos, espaço, a pessoa)\n- Lista de serviços e preços, se quiser mostrar\n- Endereço e horários de atendimento\n- Domínio desejado (ex.: nomedaempresa.com.br)\n- Se vai ter manutenção mensal ou não\nPedidos de ajuste chegam para o José, que repassa para o Leo numa lista só. Função nova ou aba a mais: avise o Leo antes, porque o valor muda.']
+  ];
+  const MAN_MSGS = [
+    ['abertura', 'Sem site, com boas avaliações', 'Boa tarde, tudo bem? Me chamo José. Vi a [empresa] no Google, com várias avaliações boas! Vocês têm site ou atendem só pelo WhatsApp e Instagram?'],
+    ['abertura', 'Busca na cidade', 'Boa tarde, [nome], tudo bem? Me chamo José. Procurei [serviço] em [cidade] e achei você, mas não encontrei seu site. Você tem um?'],
+    ['abertura', 'Só tem Instagram', 'Boa tarde! Vi o Instagram de vocês, o trabalho é muito bonito. Quando alguém pesquisa [serviço] em [cidade] no Google, aparece algum site de vocês?'],
+    ['abertura', 'Site ruim no celular', 'Boa tarde, tudo bem? Sou o José, faço sites para negócios aqui da região. Entrei no site de vocês pelo celular e algumas partes não abriram direito. Vocês já tinham reparado?'],
+    ['abertura', 'Curta', 'Boa tarde, tudo bem? Vocês têm site?'],
+    ['resposta', '"Não tenho site"', 'Entendi! Hoje muita gente pesquisa no Google antes de chamar, e quem tem site passa mais confiança e recebe o contato direto no WhatsApp. A gente faz sites para [nicho] aqui da região. Olha um que fizemos: [link]. Faria sentido algo assim para a [empresa]?'],
+    ['resposta', '"Quanto custa?"', 'Depende do que você precisa, mas o site completo de uma página sai a partir de R$ 600, com metade de entrada e metade na entrega, e fica pronto em até 2 dias. Posso te mostrar como ficaria o da [empresa] antes de você decidir?'],
+    ['resposta', '"Já tenho Instagram"', 'O Instagram é ótimo para quem já te segue. O site é para quem ainda não te conhece e pesquisa [serviço] no Google. Ele aparece lá e leva direto para o seu WhatsApp, e um não substitui o outro. Quer ver um exemplo?'],
+    ['resposta', '"Agora não tenho dinheiro"', 'Tranquilo! Dá para dividir a entrada, e um cliente novo que vem pelo Google já paga o site. Se preferir, te chamo de novo no começo do mês que vem.'],
+    ['resposta', '"Vou pensar"', 'Claro! Ficou alguma dúvida sobre o que está incluso ou sobre o valor? Assim já te respondo agora.'],
+    ['resposta', '"Conheço alguém que faz"', 'Ótimo! Se não der certo por lá, fico à disposição. A gente entrega em até 2 dias, ajusta o que você quiser antes de entregar e cuida da manutenção todo mês, então você não precisa se preocupar com nada.'],
+    ['followup', 'Depois de 2 a 3 dias', 'Boa tarde, [nome]! Passando aqui de novo, conseguiu ver minha mensagem? 🙂'],
+    ['followup', 'Com o site de exemplo pronto', 'Boa tarde, [nome]! Montamos um exemplo de como poderia ficar o site da [empresa], ficou bem legal. Te mando o link?'],
+    ['followup', 'Último toque (5 a 7 dias)', 'Boa tarde, [nome]! Vou parar de te chamar para não incomodar 🙂 Se um dia quiser um site para a [empresa], é só me chamar aqui.'],
+    ['fechamento', 'Proposta', 'Para a [empresa] eu indico o pacote [Essencial/Completo]:\n• [o que tem, em 3 itens]\n• Pronto em até 2 dias depois que você mandar as fotos e informações\n• Ajustes à vontade antes da entrega\n• Valor: R$ [valor], sendo 50% para começar e 50% na entrega\n• Manutenção opcional: R$ 80/mês (hospedagem, domínio e alterações)\nFechamos?'],
+    ['fechamento', 'Fechamento', 'Fechado! A entrada de R$ [valor] pode ser no Pix: [chave]. Assim que cair, me manda o logo, algumas fotos, a lista de serviços, os horários e o endereço que em até 2 dias está no ar.']
+  ];
+  async function empSemearManual(bt) {
+    if (bt) bt.disabled = true;
+    const jobs = MAN_SECOES.map(([titulo, texto], i) => empSalvar('manual', eId(), { titulo, texto, ordem: i + 1 }, true))
+      .concat(MAN_MSGS.map(([grupo, titulo, texto], i) => empSalvar('msgs', eId(), { grupo, titulo, texto, ordem: i + 1 }, true)));
+    const r = await Promise.all(jobs);
+    if (r.every(Boolean)) toast('Manual criado'); else if (bt) bt.disabled = false;
+  }
+  // texto simples com "# " para subtítulo e "- " para lista
+  function empTextoRico(txt) {
+    const w = el('div', 'emp-mtx'); let ul = null;
+    String(txt || '').split('\n').forEach((ln) => {
+      const t = ln.trim(); if (!t) { ul = null; return; }
+      if (t.startsWith('# ')) { ul = null; w.appendChild(el('h4', '', t.slice(2))); return; }
+      if (t.startsWith('- ')) { if (!ul) { ul = el('ul'); w.appendChild(ul); } ul.appendChild(el('li', '', t.slice(2))); return; }
+      ul = null; w.appendChild(el('p', '', t));
+    });
+    return w;
+  }
+  function empAreaField(label, id, val, hint) {
+    const r = el('div', 'row'); const l = el('label', '', label); l.htmlFor = id;
+    const t = el('textarea', 'field area'); t.id = id; t.rows = 8; t.maxLength = 8000; t.value = val || '';
+    r.append(l, t); if (hint) r.appendChild(el('p', 'hint', hint)); return r;
+  }
+  function empOpenSecao(s) {
+    const novo = !s; s = s || { titulo: '', texto: '' };
+    const tit = field('Título', 'ms-tit', { type: 'text', maxlength: '80', value: s.titulo, placeholder: 'Ex.: Como cobrar a segunda parte' });
+    const tx = empAreaField('Texto', 'ms-tx', s.texto, 'Comece a linha com "- " para virar lista e com "# " para virar subtítulo.');
+    const extra = novo ? null : empBtApagar('Apagar seção', () => empApagar('manual', s.id));
+    sheet(novo ? 'Nova seção do manual' : 'Editar seção', [tit, tx], () => {
+      const ti = $('#ms-tit').value.trim(); if (!ti) { toast('Dê um título para a seção'); $('#ms-tit').focus(); return false; }
+      const ordem = novo ? E.docs.manual.reduce((m, x) => Math.max(m, x.ordem || 0), 0) + 1 : s.ordem;
+      const id = novo ? eId() : s.id; if (novo) E.manAbertos.add(id);
+      empSalvar('manual', id, { ...(novo ? {} : empDados('manual', s.id)), titulo: ti, texto: $('#ms-tx').value.trim(), ordem }, novo); return true;
+    }, extra);
+  }
+  function empOpenMsg(m) {
+    const novo = !m; m = m || { grupo: 'abertura', titulo: '', texto: '' };
+    const tit = field('Nome da mensagem', 'mm-tit', { type: 'text', maxlength: '60', value: m.titulo, placeholder: 'Ex.: Abertura com elogio' });
+    const gr = segField('Tipo', 'mm-gr', MAN_GRUPOS, m.grupo);
+    const tx = empAreaField('Mensagem', 'mm-tx', m.texto, 'Use [nome], [empresa], [serviço] e [cidade] no que muda de cliente para cliente.');
+    const extra = novo ? null : empBtApagar('Apagar mensagem', () => empApagar('msgs', m.id));
+    sheet(novo ? 'Nova mensagem pronta' : 'Editar mensagem', [tit, gr, tx], () => {
+      const ti = $('#mm-tit').value.trim(); const te = $('#mm-tx').value.trim();
+      if (!ti || !te) { toast(!ti ? 'Dê um nome para a mensagem' : 'Escreva a mensagem'); $(!ti ? '#mm-tit' : '#mm-tx').focus(); return false; }
+      const ordem = novo ? E.docs.msgs.reduce((x, y) => Math.max(x, y.ordem || 0), 0) + 1 : m.ordem;
+      empSalvar('msgs', novo ? eId() : m.id, { ...(novo ? {} : empDados('msgs', m.id)), titulo: ti, texto: te, grupo: $('#mm-gr').dataset.value || 'abertura', ordem }, novo); return true;
+    }, extra);
+  }
+  function empManual() {
+    const w = el('div', 'emp-man');
+    const secs = E.docs.manual.slice().sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    const msgs = E.docs.msgs.slice().sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    if (!secs.length && !msgs.length) {
+      const c = el('div', 'card emp-vazio');
+      c.append(el('h2', '', 'Manual da empresa'), el('p', 'sub', 'O combinado da dupla e o passo a passo de vendas num lugar só. Vocês dois leem e editam, e o que um muda aparece na hora para o outro.'));
+      const bts = el('div', 'emp-bts');
+      const sm = el('button', 'btn', 'Começar com o manual de vendas'); sm.type = 'button'; sm.addEventListener('click', () => empSemearManual(sm));
+      const br = el('button', 'btn soft', 'Começar do zero'); br.type = 'button'; br.addEventListener('click', () => empOpenSecao(null));
+      bts.append(sm, br); c.appendChild(bts); w.appendChild(c); return w;
+    }
+    const h = el('div', 'sec-h'); h.appendChild(el('h3', '', 'Manual'));
+    const add = el('button', 'btn sm', 'Nova seção'); add.type = 'button'; add.addEventListener('click', () => empOpenSecao(null)); h.appendChild(add); w.appendChild(h);
+    const lista = el('div', 'emp-secs');
+    secs.forEach((s) => {
+      const d = el('details', 'card emp-sec'); d.open = E.manAbertos.has(s.id);
+      d.addEventListener('toggle', () => { if (d.open) E.manAbertos.add(s.id); else E.manAbertos.delete(s.id); });
+      const sm = el('summary'); sm.appendChild(el('span', 'emp-sect', s.titulo)); d.appendChild(sm);
+      const corpo = el('div', 'emp-secb'); corpo.appendChild(empTextoRico(s.texto));
+      const ed = el('button', 'btn sm soft', 'Editar'); ed.type = 'button'; ed.addEventListener('click', () => empOpenSecao(s));
+      const pe = el('div', 'emp-secp'); pe.appendChild(el('span', 'sub', s.updated_at ? 'Atualizado em ' + dm(diaDe(s.updated_at)) : '')); pe.appendChild(ed);
+      corpo.appendChild(pe); d.appendChild(corpo); lista.appendChild(d);
+    });
+    w.appendChild(lista);
+    const h2 = el('div', 'sec-h emp-msh'); h2.appendChild(el('h3', '', 'Mensagens prontas'));
+    const addm = el('button', 'btn sm', 'Nova mensagem'); addm.type = 'button'; addm.addEventListener('click', () => empOpenMsg(null)); h2.appendChild(addm); w.appendChild(h2);
+    w.appendChild(el('p', 'hint emp-mhint', 'Varie o texto a cada envio: o WhatsApp bloqueia quem manda a mesma mensagem para muita gente. Comece sempre com "Boa tarde" (ou "Bom dia", de manhã).'));
+    MAN_GRUPOS.concat([['', 'Outras']]).forEach(([g, nome]) => {
+      const doGrupo = msgs.filter((m) => (g ? m.grupo === g : !MAN_GRUPOS.some((x) => x[0] === m.grupo)));
+      if (!doGrupo.length) return;
+      w.appendChild(el('p', 'emp-mg-t', nome));
+      const gl = el('div', 'emp-mms');
+      doGrupo.forEach((m) => {
+        const c = el('div', 'card emp-mm');
+        const top = el('div', 'emp-mmh'); top.appendChild(el('span', 'emp-mmn', m.titulo));
+        const bts = el('div', 'emp-mmb');
+        const cp = el('button', 'btn sm', 'Copiar'); cp.type = 'button';
+        cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(m.texto || ''); toast('Mensagem copiada'); } catch (e) { toast('Não deu para copiar. Segure no texto para copiar.'); } });
+        const ed = el('button', 'btn sm soft', 'Editar'); ed.type = 'button'; ed.addEventListener('click', () => empOpenMsg(m));
+        bts.append(cp, ed); top.appendChild(bts);
+        c.append(top, el('p', 'emp-mmt', m.texto || '')); gl.appendChild(c);
+      });
+      w.appendChild(gl);
+    });
+    return w;
   }
 
   /* métricas do mês */
@@ -5829,7 +5984,7 @@ body { overscroll-behavior-y: contain; }
 </script>
 <script>
 // atualização automática: se existir uma versão mais nova publicada, recarrega uma vez
-window.PAINEL_VERSAO = '2026-11-30-2100';
+window.PAINEL_VERSAO = '2026-11-30-2330';
 (function () {
   async function checar() {
     try {

@@ -54,7 +54,7 @@ const HOJE = () => dayKey();
 
 /* ---------- dados (vêm do banco do painel) ---------- */
 let banco = null;
-const D = { tarefas: [], planos: [], metasAnt: [], metas: [], treinos: [], feitos: new Map(), fotos: new Map(), desafio: undefined, perfil: null, pronto: false };
+const D = { tarefas: [], planos: [], metasAnt: [], metas: [], treinos: [], fechados: new Set(), feitos: new Map(), fotos: new Map(), desafio: undefined, perfil: null, pronto: false };
 // área do painel → parte do corpo (só quando a meta ainda não tem `corpo`) e o caminho de volta para metas novas
 const PARTE_DA_AREA = { "Saúde e corpo": "folego", "Estudo": "mente", "Carreira e negócio": "maos", "Dinheiro": "maos", "Pessoal": "maos", "Relacionamentos": "maos", "Experiências": "recuperacao" };
 const AREA_DA_PARTE = { mente: "Estudo", folego: "Saúde e corpo", energia: "Saúde e corpo", maos: "Carreira e negócio", recuperacao: "Saúde e corpo" };
@@ -93,7 +93,7 @@ async function write(fn, ok) {
 const CH = [
   { key: "sala", name: "sala" },
   { key: "voce", name: "você", kicker: "energia · teus dados ao vivo", title: "como tu tá<em>indo.</em>",
-    desc: "ele corre no ritmo da tua semana. cada dia cumprido endireita a postura e levanta a cabeça." },
+    desc: "ele corre no ritmo da tua semana. cada tarefa cumprida e cada dia fechado no painel endireita a postura e levanta a cabeça." },
   ...PARTS.map((p) => ({ key: p.key, name: p.label, part: p, kicker: `${p.label} · ${p.part}`, title: p.title, desc: H[p.habit].name + ". " + H[p.habit].sub + "." })),
   { key: "desafio", name: "desafio", kicker: "constância · 21 dias", title: "a regra<em>é a regra.</em>", desc: "os cinco, todo dia. faltou um, volta pro dia 1." },
 ];
@@ -121,8 +121,6 @@ $("#partChaps").innerHTML = PARTS.map((p, i) => {
     </div>
   </section>`;
 }).join("");
-$("#gArea").innerHTML = PARTS.map((p) => `<option value="${p.key}">${p.label} (${p.part})</option>`).join("");
-$("#gArea").value = "maos";
 
 $("#roomPhoto").srcset = SRCSET(PHOTO.room); $("#roomPhoto").sizes = "100vw"; $("#roomPhoto").src = U(PHOTO.room, 1920);
 $("#paintingPhoto").srcset = SRCSET(PHOTO.sky); $("#paintingPhoto").sizes = "100vw"; $("#paintingPhoto").src = U(PHOTO.sky, 1920);
@@ -183,16 +181,10 @@ function fillGoalText(list) {
 }
 function renderGoals() {
   const lista = metasOrdenadas();
-  const comAlvo = lista.filter((g) => g.alvo > 0);
-  $("#goalTally").innerHTML = lista.length ? (comAlvo.length ? `<b>${comAlvo.filter((g) => g.atual >= g.alvo).length}</b> de ${comAlvo.length}` : `<b>${lista.length}</b>`) : "";
-  const room = $("#goals");
-  if (room.querySelector(".armed")) { setTimeout(later, 3100); return; } // não some com o "apagar?" armado
-  room.innerHTML = lista.length ? lista.map((g) => goalLi(g, true)).join("") : '<li class="empty">nenhuma meta ainda. cria a primeira aqui embaixo.</li>';
-  fillGoalText(room);
   PARTS.forEach((p) => {
     const list = $(`.card-part[data-part="${p.key}"] .part-goals`);
     const mine = lista.filter((g) => areaDe(g) === p.key);
-    list.innerHTML = mine.length ? mine.map((g) => goalLi(g, false)).join("") : `<li class="empty">nenhuma meta de ${p.label}. na sala, toca na etiqueta de uma meta pra trazer ela pra cá.</li>`;
+    list.innerHTML = mine.length ? mine.map((g) => goalLi(g, false)).join("") : `<li class="empty">nenhuma meta de ${p.label} no painel.</li>`;
     fillGoalText(list);
   });
 }
@@ -206,72 +198,17 @@ document.addEventListener("click", (e) => {
     if (g.alvo > 0 && nv >= g.alvo) toast(`meta batida: ${nomeDe(g)}`);
     return;
   }
-  const a = e.target.closest("[data-garea]");
-  if (a) {
-    const g = D.metas.find((x) => x.id === a.dataset.garea);
-    const i = PARTS.findIndex((p) => p.key === areaDe(g));
-    const nova = PARTS[(i + 1) % PARTS.length].key;
-    g.corpo = nova; renderGoals();
-    write((db) => db.doc(`${g._col}/${g.id}`).update({ corpo: nova }));
-    return;
-  }
-  const d = e.target.closest("[data-gdel]");
-  if (d && armed(d)) {
-    const g = D.metas.find((x) => x.id === d.dataset.gdel);
-    write((db) => db.doc(`${g._col}/${g.id}`).delete(), `meta apagada: ${nomeDe(g).slice(0, 30)}`);
-  }
-});
-$("#goalForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const meta = $("#gTitle").value.trim();
-  const alvo = parseFloat(String($("#gMax").value).replace(",", "."));
-  if (!meta || !(alvo > 0)) { toast("dá um nome e um total maior que zero"); return; }
-  const corpo = $("#gArea").value;
-  // meta nova vai para "planos" como meta do mês, igual às criadas no painel
-  const doc = { titulo: meta.slice(0, 120), area: AREA_DA_PARTE[corpo], status: "Ativo", alvo, atual: 0, unidade: $("#gUnit").value.trim().slice(0, 24),
-    criado: Date.now(), horizonte: "mes", periodo: HOJE().slice(0, 7), passos: [], corpo };
-  e.target.reset(); $("#gArea").value = corpo;
-  write((db) => db.collection("planos").doc().set(doc), `meta do mês criada em ${P[corpo].label}`);
 });
 
-/* ---------- tarefas de hoje ---------- */
-const periodoAgora = () => { const h = new Date().getHours(); return h < 12 ? "Manhã" : h < 18 ? "Tarde" : "Noite"; };
-function renderTasks() {
-  const el = $("#tasks");
-  if (el.querySelector(".armed")) { setTimeout(later, 3100); return; }
-  const l = D.tarefas.filter((t) => t.data === HOJE()).sort((a, b) => (a.feito - b.feito) || (a.criado || 0) - (b.criado || 0));
-  const done = l.filter((t) => t.feito).length;
-  $("#taskTally").innerHTML = l.length ? `<b>${done}</b> de ${l.length}` : "";
-  if (!l.length) { el.innerHTML = '<li class="empty">nada anotado pra hoje. escreve acima o que importa.</li>'; return; }
-  el.innerHTML = l.map((t) => `<li class="task ${t.feito ? "done" : ""}" data-id="${t.id}">
-      <button class="tick" data-task="toggle" aria-pressed="${!!t.feito}">${ICON.check}</button>
-      <span class="txt"></span>
-      <button class="del" data-task="del">${ICON.x}</button>
-    </li>`).join("");
-  el.querySelectorAll(".task").forEach((li) => {
-    const t = l.find((x) => x.id === li.dataset.id);
-    li.querySelector(".txt").textContent = t.titulo;
-    li.querySelector(".tick").setAttribute("aria-label", `${t.feito ? "Desfazer" : "Concluir"}: ${t.titulo}`);
-    li.querySelector(".del").setAttribute("aria-label", `Apagar: ${t.titulo}`);
-  });
+/* ---------- o que move o boneco: tarefas cumpridas e dias fechados no painel ---------- */
+const tarefasDo = (k) => D.tarefas.filter((t) => t.data === k);
+const fechadoEm = (k) => D.fechados.has(k);
+// nota do dia (0 a 1): 70% tarefas cumpridas, 30% ter fechado o dia
+function notaDia(k) {
+  const l = tarefasDo(k);
+  const t = l.length ? l.filter((x) => x.feito).length / l.length : 0;
+  return 0.7 * t + 0.3 * (fechadoEm(k) ? 1 : 0);
 }
-$("#tasks").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-task]");
-  if (!btn) return;
-  const t = D.tarefas.find((x) => x.id === btn.closest(".task").dataset.id);
-  if (btn.dataset.task === "del") { if (armed(btn)) write((db) => db.doc("tarefas/" + t.id).delete(), "tarefa apagada"); return; }
-  t.feito = !t.feito; renderTasks();
-  write((db) => db.doc("tarefas/" + t.id).update({ feito: t.feito }));
-});
-$("#quickAdd").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const titulo = $("#quickInput").value.trim();
-  if (!titulo) return;
-  $("#quickInput").value = "";
-  const areas = (D.perfil && Array.isArray(D.perfil.areas) && D.perfil.areas.length) ? D.perfil.areas : ["Pessoal"];
-  const doc = { titulo: titulo.slice(0, 160), data: HOJE(), hora: null, periodo: periodoAgora(), area: areas[0], feito: false, criado: Date.now() };
-  write((db) => db.collection("tarefas").doc().set(doc), "anotado (também aparece no painel)");
-});
 
 /* ---------- hábitos: régua, cards das partes, semana ---------- */
 let lastReason = "init";
@@ -424,23 +361,29 @@ function renderStreak() {
   emitEnergy(run, broke, done, Math.min(dayN, 21));
 }
 function emitEnergy(run, broke, chDone, dayN) {
+  // energia = 40% o dia de hoje + 60% os 7 dias anteriores (tarefas cumpridas e dias fechados no painel)
   const k = HOJE();
-  const doneToday = HABITS.filter((h) => habitInfo(k, h.id)).length;
-  let week = 0;
-  for (let i = 1; i <= 7; i++) if (dayDone(dayKey(addDays(new Date(), -i)))) week++;
-  let E = 0.4 * (doneToday / 5) + 0.35 * Math.min(run / 7, 1) + 0.25 * (week / 7);
-  if (broke) E *= 0.6;
+  const hojeL = tarefasDo(k), feitasHoje = hojeL.filter((t) => t.feito).length;
+  let soma = 0, fechou7 = 0, feitas7 = 0, total7 = 0;
+  for (let i = 1; i <= 7; i++) {
+    const d = dayKey(addDays(new Date(), -i)), l = tarefasDo(d);
+    soma += notaDia(d); if (fechadoEm(d)) fechou7++;
+    total7 += l.length; feitas7 += l.filter((t) => t.feito).length;
+  }
+  const E = clamp(0.4 * notaDia(k) + 0.6 * (soma / 7));
   const pct = Math.round(E * 100);
   const mood = E >= 0.62 ? "correndo de cabeça erguida" : E >= 0.33 ? "andando firme" : "andando cabisbaixo";
   $("#moodLine").textContent = `${mood} · energia ${pct}%`;
-  const missing = HABITS.filter((h) => !habitInfo(k, h.id)).map((h) => h.id);
-  $("#moodSub").textContent = broke ? "o desafio zerou hoje. fecha os 5 pra ele levantar a cabeça."
-    : missing.length ? `pra ele acelerar: ${missing.join(", ")}` : "os 5 de hoje feitos";
-  const tarefasHoje = D.tarefas.filter((t) => t.data === k);
+  const falta = hojeL.length - feitasHoje;
+  $("#moodSub").textContent = falta > 0 ? `pra ele acelerar: ${falta} ${falta === 1 ? "tarefa" : "tarefas"} de hoje${fechadoEm(k) ? "" : " e fechar o dia"}`
+    : !hojeL.length ? "nenhuma tarefa hoje no painel. anota o que importa lá."
+    : fechadoEm(k) ? "tarefas feitas e dia fechado" : "tarefas feitas. falta fechar o dia no painel";
   const row = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
-  $("#stats").innerHTML = row("energia", `${pct}%`) + row("hoje", `${doneToday} de 5`) +
-    row("sequência", `${run} ${run === 1 ? "dia" : "dias"}`) + row("7 dias", `${week} completos`) +
-    row("tarefas", tarefasHoje.length ? `${tarefasHoje.filter((t) => t.feito).length} de ${tarefasHoje.length}` : "nenhuma") +
+  $("#stats").innerHTML = row("energia", `${pct}%`) +
+    row("tarefas hoje", hojeL.length ? `${feitasHoje} de ${hojeL.length}` : "nenhuma") +
+    row("dia de hoje", fechadoEm(k) ? "fechado" : "aberto") +
+    row("7 dias", total7 ? `${feitas7} de ${total7} tarefas` : "sem tarefas") +
+    row("dias fechados", `${fechou7} de 7`) +
     row("desafio", `dia ${dayN} · ${chDone}/21`);
   const detail = { E, reason: lastReason };
   lastReason = "render";
@@ -451,7 +394,7 @@ function emitEnergy(run, broke, chDone, dayN) {
 function renderAll() {
   if (!D.pronto) return;
   aplicarRegra();
-  renderRoom(); renderHabits(); renderGoals(); renderTasks(); renderStreak();
+  renderRoom(); renderHabits(); renderGoals(); renderStreak();
 }
 let rq = 0;
 const later = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; renderAll(); }); };
@@ -632,6 +575,7 @@ function ouvir() {
   banco.collection("tarefas").orderBy("data", "desc").limit(600).onSnapshot((s) => { D.tarefas = lista(s).filter((t) => t.data); later(); });
   banco.collection("planos").limit(200).onSnapshot((s) => { D.planos = lista(s); juntarMetas(); later(); });
   banco.collection("metas").limit(100).onSnapshot((s) => { D.metasAnt = lista(s); juntarMetas(); later(); });
+  banco.collection("fechamentos").orderBy("data", "desc").limit(60).onSnapshot((s) => { D.fechados = new Set(lista(s).map((x) => x.id)); later(); });
   banco.collection("treinos").orderBy("data", "desc").limit(400).onSnapshot((s) => { D.treinos = lista(s).filter((t) => t.data); later(); });
   banco.collection("habitos_feitos").orderBy("data", "desc").limit(120).onSnapshot((s) => { D.feitos = new Map(lista(s).filter((x) => x.data).map((x) => [x.data, x])); later(); });
   banco.collection("habito_fotos").orderBy("data", "desc").limit(60).onSnapshot((s) => { D.fotos = new Map(lista(s).map((x) => [x.id, x])); later(); });
@@ -676,6 +620,11 @@ function dadosDemo() {
   add("config", "desafio", { inicio: k(-5), tentativas: [{ inicio: k(-20), falhou: k(-6), dias: 9 }] });
   for (let i = -5; i <= -1; i++) add("habitos_feitos", k(i), { data: k(i), itens: Object.fromEntries(HABITS.map((h) => [h.id, { hora: h.time }])) });
   add("habitos_feitos", k(0), { data: k(0), itens: { planejar: { hora: "06:40" }, ler: { hora: "07:10" } } });
+  for (let i = -6; i <= -1; i++) {
+    if (i !== -4) add("fechamentos", k(i), { data: k(i), bem: "", travou: "" });
+    add("tarefas", "p" + i + "a", { titulo: "tarefa", data: k(i), feito: true, criado: 1 });
+    add("tarefas", "p" + i + "b", { titulo: "tarefa", data: k(i), feito: i > -3, criado: 2 });
+  }
   add("treinos", "tr1", { data: k(-1), nome: "Pernas", exercicios: [] });
   add("tarefas", "t1", { titulo: "mandar a proposta pro cliente", data: k(0), periodo: "Manhã", area: "Cliente", feito: false, criado: 1 });
   add("tarefas", "t2", { titulo: "editar o vídeo 06", data: k(0), periodo: "Tarde", area: "Edição", feito: true, criado: 2 });

@@ -41,41 +41,13 @@
   </div>
 
   <main class="chapters">
-    <!-- 00 a sala: metas e tarefas ao lado do quadro -->
+    <!-- 00 a sala: só o quadro (metas e tarefas ficam no painel) -->
     <section class="chap chap-room" data-ch="0" aria-labelledby="t-room">
-      <div class="card room-card room-left" id="cardMetas">
-        <header class="card-head"><h2>metas</h2><p class="tally" id="goalTally"></p></header>
-        <ul class="goals scroll" id="goals"></ul>
-        <form class="goal-form" id="goalForm" autocomplete="off">
-          <label class="sr" for="gTitle">Nova meta</label>
-          <input id="gTitle" placeholder="nova meta (ex: ler 12 livros)" maxlength="80" required>
-          <div class="goal-form-row">
-            <label class="sr" for="gMax">Total</label>
-            <input id="gMax" type="number" min="1" step="any" placeholder="total" required>
-            <label class="sr" for="gUnit">Unidade</label>
-            <input id="gUnit" placeholder="unidade" maxlength="16">
-            <label class="sr" for="gArea">Parte do corpo</label>
-            <select id="gArea"></select>
-            <button type="submit" aria-label="Criar meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-          </div>
-        </form>
-      </div>
-
       <div class="room-center">
         <p class="micro rule-label" id="heroDate"></p>
         <h1 class="room-title" id="t-room">cada passo é <em>um dia</em>.</h1>
         <p class="room-sub"><span id="greet">bom dia</span>, Leo.</p>
         <p class="micro scroll-cue"><span class="mouse" aria-hidden="true"><i></i></span>rola uma vez pra entrar</p>
-      </div>
-
-      <div class="card room-card room-right" id="cardTarefas">
-        <header class="card-head"><h2>hoje</h2><p class="tally" id="taskTally"></p></header>
-        <form class="add" id="quickAdd" autocomplete="off">
-          <label class="sr" for="quickInput">Nova tarefa</label>
-          <input id="quickInput" placeholder="o que importa hoje?" maxlength="140">
-          <button type="submit" aria-label="Adicionar tarefa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-        </form>
-        <ul class="tasks scroll" id="tasks"></ul>
       </div>
     </section>
 

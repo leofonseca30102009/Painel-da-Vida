@@ -1,13 +1,13 @@
 // O boneco: manequim humano em malha (argila + wireframe) que corre sozinho, em pontos de LED.
 // A câmera visita uma parte do corpo por capítulo (como os closes no casco da referência),
 // e a postura vem da semana: quanto mais dias cumpridos, mais erguido e mais rápido.
-// Modelo provisório: X Bot (Mixamo), dos exemplos do Three.js.
+// Corpo: escultura masculina do Leo (corpo.glb, pose neutra, reduzida a 40 mil triângulos).
+// Esqueleto e animações (walk, run, sad_pose, agree, headShake): X Bot da Mixamo, dos exemplos do Three.js.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { riggar, soRotacao } from "./corpo-rig.js";
 
-// corpo masculino: Soldier (Mixamo). As poses de ânimo (sad_pose, agree, headShake) vêm do X Bot,
-// que usa o mesmo esqueleto (ossos mixamorig*), então os clipes servem no Soldier.
-const MODEL = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Soldier.glb";
+const MODEL = "corpo.glb";
 const POSES = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb";
 const canvas = document.getElementById("runner");
 const ring = document.getElementById("focusRing");
@@ -17,8 +17,8 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // bone: onde a câmera olha · dist: distância · shift: quanto o corpo fica à direita da tela (o card fica à esquerda)
 const SHOTS = [
   { bone: null, dist: 6, shift: 0 },
-  { bone: null, dist: 4.8, shift: 0 },
-  { bone: "Head", dist: 2.4, shift: 0.13, up: -0.08, key: "mente" },
+  { bone: null, dist: 5.6, shift: 0 },
+  { bone: "Head", dist: 1.6, shift: 0.13, up: 0.02, key: "mente" },
   { bone: "Spine2", dist: 1.9, shift: 0.13, key: "folego" },
   { bone: "Spine", dist: 1.9, shift: 0.13, key: "energia" },
   { bone: "RightHand", dist: 2.5, shift: 0.13, key: "maos" },
@@ -63,7 +63,7 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
-const clay = new THREE.MeshStandardMaterial({ color: 0x8ea6bd, roughness: 0.55, metalness: 0.08 });
+const clay = new THREE.MeshStandardMaterial({ color: 0x8ea6bd, roughness: 0.55, metalness: 0.08, side: THREE.DoubleSide });
 const wire = new THREE.MeshBasicMaterial({ color: 0xbfe0ff, wireframe: true, transparent: true, opacity: 0.12, depthWrite: false });
 
 let model, mixer, head;
@@ -90,51 +90,30 @@ function nod(name) {
   a.reset().setLoop(THREE.LoopOnce, 1).setEffectiveWeight(1).fadeIn(0.15).play();
 }
 
-// O Soldier vem com uma mochila nas costas, que vira um bloco na silhueta de perfil.
-// Na malha (em cm, Z para cima, costas no Y negativo) ela é tudo que sai além de ~12 cm atrás da coluna,
-// entre o quadril e o pescoço: esses triângulos saem.
-function semMochila(m) {
-  const g = m.geometry, p = g.attributes.position;
-  if (!g.index || p.count < 1000) return;
-  const fora = (i) => p.getY(i) < -12.5 && p.getZ(i) > 112 && p.getZ(i) < 163 && Math.abs(p.getX(i)) < 24;
-  const idx = g.index.array, keep = [];
-  for (let t = 0; t < idx.length; t += 3) {
-    if (fora(idx[t]) && fora(idx[t + 1]) && fora(idx[t + 2])) continue;
-    keep.push(idx[t], idx[t + 1], idx[t + 2]);
-  }
-  g.setIndex(keep);
-}
-
 const loader = new GLTFLoader();
-Promise.all([loader.loadAsync(MODEL), loader.loadAsync(POSES).catch(() => ({ animations: [] }))]).then(([gltf, poses]) => {
-  model = gltf.scene;
+Promise.all([loader.loadAsync(MODEL), loader.loadAsync(POSES)]).then(([corpoG, xbot]) => {
+  // o corpo esculpido ganha o esqueleto do X Bot (ver corpo-rig.js)
+  const rig = riggar(corpoG, xbot, clay, { suavizar: 30 });
+  model = new THREE.Group();
+  model.add(rig.root);
   model.scale.setScalar(0.8);
   model.rotation.y = FACING;
   scene.add(model);
-  const skinned = [];
-  model.traverse((o) => {
-    if (o.isMesh && /visor/i.test(o.name)) o.visible = false; // sem o visor: o rosto fica à mostra
-    if (o.isBone) SHOTS.forEach((s) => { if (s.bone && o.name.endsWith(s.bone) && !bones[s.bone]) bones[s.bone] = o; });
-    if (o.isBone && /Head$/.test(o.name)) head = o;
-    if (o.isSkinnedMesh) skinned.push(o);
-  });
-  skinned.forEach(semMochila);
-  skinned.filter((m) => m.visible).forEach((m) => {
-    m.material = clay;
-    const w = m.clone(); // mesma malha e mesmo esqueleto, só o material muda
-    w.material = wire;
-    w.renderOrder = 1;
-    m.parent.add(w);
-  });
-  mixer = new THREE.AnimationMixer(model);
-  [...gltf.animations, ...poses.animations].forEach((clip) => {
-    const n = ["Idle", "Walk", "Run"].includes(clip.name) ? clip.name.toLowerCase() : clip.name;
-    if (base[n]) return; // o Soldier tem prioridade nos passos
-    if (["idle", "walk", "run"].includes(n) && gltf.animations.includes(clip)) {
+  for (const s of SHOTS) if (s.bone) bones[s.bone] = rig.bones[s.bone];
+  head = rig.bones.Head;
+  const w = rig.mesh.clone(); // mesma malha e mesmo esqueleto, só o material muda
+  w.material = wire;
+  w.renderOrder = 1;
+  rig.mesh.parent.add(w);
+  mixer = new THREE.AnimationMixer(rig.root);
+  xbot.animations.map(soRotacao).forEach((clip) => {
+    const n = clip.name;
+    if (["idle", "walk", "run"].includes(n)) {
       const a = mixer.clipAction(clip);
       a.setEffectiveWeight(0);
       base[n] = a;
     } else if (["sad_pose", "agree", "headShake"].includes(n)) {
+      clip.tracks = clip.tracks.filter((t) => t.name.endsWith(".quaternion")); // só gira: não afunda o quadril
       THREE.AnimationUtils.makeClipAdditive(clip);
       const c = n.endsWith("_pose") ? THREE.AnimationUtils.subclip(clip, n, 2, 3, 30) : clip;
       const a = mixer.clipAction(c);

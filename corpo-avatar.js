@@ -1,14 +1,11 @@
 // O boneco: manequim humano em malha (argila + wireframe) que corre sozinho, em pontos de LED.
 // A câmera visita uma parte do corpo por capítulo (como os closes no casco da referência),
 // e a postura vem da semana: quanto mais dias cumpridos, mais erguido e mais rápido.
-// Corpo: escultura masculina do Leo (corpo.glb, pose neutra, reduzida a 40 mil triângulos).
-// Esqueleto e animações (walk, run, sad_pose, agree, headShake): X Bot da Mixamo, dos exemplos do Three.js.
+// Modelo provisório: X Bot (Mixamo), dos exemplos do Three.js.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { riggar, soRotacao } from "./corpo-rig.js";
 
-const MODEL = "corpo.glb";
-const POSES = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb";
+const MODEL = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb";
 const canvas = document.getElementById("runner");
 const ring = document.getElementById("focusRing");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,11 +14,11 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // bone: onde a câmera olha · dist: distância · shift: quanto o corpo fica à direita da tela (o card fica à esquerda)
 const SHOTS = [
   { bone: null, dist: 6, shift: 0 },
-  { bone: null, dist: 5.6, shift: 0 },
-  { bone: "Head", dist: 1.6, shift: 0.13, up: 0.02, key: "mente" },
+  { bone: null, dist: 6, shift: 0 },
+  { bone: "Head", dist: 1.25, shift: 0.13, up: 0.07, key: "mente" },
   { bone: "Spine2", dist: 1.9, shift: 0.13, key: "folego" },
   { bone: "Spine", dist: 1.9, shift: 0.13, key: "energia" },
-  { bone: "RightHand", dist: 2.5, shift: 0.13, key: "maos" },
+  { bone: "RightHand", dist: 1.5, shift: 0.13, key: "maos" },
   { bone: "LeftLeg", dist: 2.1, shift: 0.13, key: "recuperacao" },
   { bone: null, dist: 8.5, shift: 0.17 },
 ];
@@ -32,15 +29,12 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
-// luz de estúdio: pouca luz ambiente e uma luz principal de lado, pra o volume do corpo aparecer
-scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x0b1824, 0.9));
-const key = new THREE.DirectionalLight(0xffffff, 4.2);
-key.position.set(3, 4.5, 2.2);
-const fill = new THREE.DirectionalLight(0x9fc6e8, 0.8);
-fill.position.set(-2.5, 1.5, 3);
-const rim = new THREE.DirectionalLight(0x7cc4ff, 5);
-rim.position.set(-3, 3, -3.5);
-scene.add(key, fill, rim);
+scene.add(new THREE.HemisphereLight(0xdff0ff, 0x1d3550, 2.2));
+const key = new THREE.DirectionalLight(0xffffff, 3);
+key.position.set(2.5, 4, 3);
+const rim = new THREE.DirectionalLight(0x7cc4ff, 3.2);
+rim.position.set(-3, 2.5, -3);
+scene.add(key, rim);
 
 // chão em grid que desliza no sentido contrário ao da corrida
 const FACING = Math.PI / 2; // de perfil, correndo pra direita da tela
@@ -63,8 +57,8 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
-const clay = new THREE.MeshStandardMaterial({ color: 0x8ea6bd, roughness: 0.55, metalness: 0.08, side: THREE.DoubleSide });
-const wire = new THREE.MeshBasicMaterial({ color: 0xbfe0ff, wireframe: true, transparent: true, opacity: 0.12, depthWrite: false });
+const clay = new THREE.MeshStandardMaterial({ color: 0xb9c9d8, roughness: 0.5, metalness: 0.05 });
+const wire = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.35, depthWrite: false });
 
 let model, mixer, head;
 const bones = {}, smoothBone = {};
@@ -90,30 +84,32 @@ function nod(name) {
   a.reset().setLoop(THREE.LoopOnce, 1).setEffectiveWeight(1).fadeIn(0.15).play();
 }
 
-const loader = new GLTFLoader();
-Promise.all([loader.loadAsync(MODEL), loader.loadAsync(POSES)]).then(([corpoG, xbot]) => {
-  // o corpo esculpido ganha o esqueleto do X Bot (ver corpo-rig.js)
-  const rig = riggar(corpoG, xbot, clay, { suavizar: 30 });
-  model = new THREE.Group();
-  model.add(rig.root);
+new GLTFLoader().load(MODEL, (gltf) => {
+  model = gltf.scene;
   model.scale.setScalar(0.8);
   model.rotation.y = FACING;
   scene.add(model);
-  for (const s of SHOTS) if (s.bone) bones[s.bone] = rig.bones[s.bone];
-  head = rig.bones.Head;
-  const w = rig.mesh.clone(); // mesma malha e mesmo esqueleto, só o material muda
-  w.material = wire;
-  w.renderOrder = 1;
-  rig.mesh.parent.add(w);
-  mixer = new THREE.AnimationMixer(rig.root);
-  xbot.animations.map(soRotacao).forEach((clip) => {
+  const skinned = [];
+  model.traverse((o) => {
+    if (o.isBone) SHOTS.forEach((s) => { if (s.bone && o.name.endsWith(s.bone) && !bones[s.bone]) bones[s.bone] = o; });
+    if (o.isBone && /Head$/.test(o.name)) head = o;
+    if (o.isSkinnedMesh) skinned.push(o);
+  });
+  skinned.forEach((m) => {
+    m.material = clay;
+    const w = m.clone(); // mesma malha e mesmo esqueleto, só o material muda
+    w.material = wire;
+    w.renderOrder = 1;
+    m.parent.add(w);
+  });
+  mixer = new THREE.AnimationMixer(model);
+  gltf.animations.forEach((clip) => {
     const n = clip.name;
     if (["idle", "walk", "run"].includes(n)) {
       const a = mixer.clipAction(clip);
       a.setEffectiveWeight(0);
       base[n] = a;
     } else if (["sad_pose", "agree", "headShake"].includes(n)) {
-      clip.tracks = clip.tracks.filter((t) => t.name.endsWith(".quaternion")); // só gira: não afunda o quadril
       THREE.AnimationUtils.makeClipAdditive(clip);
       const c = n.endsWith("_pose") ? THREE.AnimationUtils.subclip(clip, n, 2, 3, 30) : clip;
       const a = mixer.clipAction(c);
@@ -126,7 +122,7 @@ Promise.all([loader.loadAsync(MODEL), loader.loadAsync(POSES)]).then(([corpoG, x
   E = Enow = (window.__energy || { E: 0.5 }).E;
   play(E >= 0.62 ? "run" : "walk", 0);
   canvas.classList.add("ready");
-}).catch(() => canvas.remove());
+}, undefined, () => canvas.remove());
 
 addEventListener("pdv:energy", (e) => {
   E = e.detail.E;

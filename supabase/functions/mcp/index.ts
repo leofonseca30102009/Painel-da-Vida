@@ -3,6 +3,7 @@
 // só como hash (sha-256) em public.mcp_tokens e dá acesso apenas aos dados de quem a gerou.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { aplicarRotina, ajustarTarefasCriadas } from './rotina.ts';
+import { TOOLS_CRM, chamarCrm } from './negocios.ts';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, mcp-session-id, mcp-protocol-version, authorization', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Expose-Headers': 'mcp-session-id' };
@@ -50,7 +51,8 @@ const TOOLS = [
   { name: 'criar_treino', description: 'Cria um treino já montado na aba Treinos (para o dia indicado, padrão hoje). grupo: peito, costas, ombro, trapezio, biceps, triceps, antebraco, pernas (quadríceps), posterior, gluteos, panturrilha, abdomen, cardio.', inputSchema: { type: 'object', required: ['nome', 'exercicios'], properties: { nome: { type: 'string', description: 'Ex.: Peito + tríceps' }, data: { type: 'string' }, notas: { type: 'string' }, exercicios: { type: 'array', items: { type: 'object', required: ['nome', 'grupo'], properties: { nome: { type: 'string' }, grupo: { type: 'string' }, series: { type: 'number' }, reps: { type: 'number' }, carga: { type: 'number', description: 'kg (opcional)' }, minutos: { type: 'number', description: 'só cardio' } } } } } } },
   { name: 'adicionar_passos', description: 'Adiciona passos (tarefas da meta) a uma meta de Planos. Pegue o id em ver_metas. Com criar_tarefas = true, cada passo com data também vira tarefa ligada à meta.', inputSchema: { type: 'object', required: ['meta_id', 'passos'], properties: { meta_id: { type: 'string' }, passos: { type: 'array', items: { type: 'object', required: ['texto'], properties: { texto: { type: 'string' }, data: { type: 'string', description: 'AAAA-MM-DD (opcional)' }, hora: { type: 'string' } } } }, criar_tarefas: { type: 'boolean' } } } },
   { name: 'mudar_rotina', description: 'Muda a ROTINA FIXA do usuário (as tarefas fixas do perfil) valendo de uma data em diante, para todos os dias seguintes, e não só para uma semana. Use quando ele falar de mudança de rotina (ex.: parei a academia, agora trabalho de manhã). Veja antes as fixas atuais em ver_perfil. Dias: 0 = domingo, 1 = segunda ... 6 = sábado. Mudanças pontuais de um dia só continuam com criar_tarefas/remover_tarefa. Datas passadas não são reescritas.', inputSchema: { type: 'object', properties: { a_partir_de: { type: 'string', description: 'AAAA-MM-DD, primeiro dia em que a mudança vale. Padrão hoje.' }, adicionar: { type: 'array', description: 'Novas tarefas fixas.', items: { type: 'object', required: ['titulo', 'dias'], properties: { titulo: { type: 'string' }, hora: { type: 'string', description: 'HH:MM' }, dias: { type: 'array', items: { type: 'number' } }, area: { type: 'string' } } } }, remover: { type: 'array', description: 'Títulos das tarefas fixas que deixam de existir.', items: { type: 'string' } }, alterar: { type: 'array', description: 'Tarefas fixas que mudam de horário, dias, área ou nome.', items: { type: 'object', required: ['titulo'], properties: { titulo: { type: 'string', description: 'Título atual da fixa' }, novo_titulo: { type: 'string' }, hora: { type: 'string', description: 'HH:MM' }, dias: { type: 'array', items: { type: 'number' } }, area: { type: 'string' } } } } } } },
-  { name: 'ver_perfil', description: 'Nome, áreas das tarefas, tarefas fixas, nichos de prospecção, meta de leads por dia e categorias de dinheiro.', inputSchema: { type: 'object', properties: {} } }
+  { name: 'ver_perfil', description: 'Nome, áreas das tarefas, tarefas fixas, nichos de prospecção, meta de leads por dia e categorias de dinheiro.', inputSchema: { type: 'object', properties: {} } },
+  ...TOOLS_CRM
 ];
 
 // leads cadastrados com data em cada etapa + contagem rápida (botão + do app, coleção prospeccao)
@@ -70,6 +72,7 @@ function porNicho(proj: Doc[], cont: Doc[], ns: any[], ini: string, fim: string)
 
 async function chamar(uid: string, nome: string, a: Record<string, any>): Promise<string> {
   const H = hoje();
+  if (nome.startsWith('crm_')) return chamarCrm(sb, uid, nome, a, H);
   if (nome === 'ver_perfil') {
     const p = await perfil(uid);
     return JSON.stringify({ nome: p.nome, areas: p.areas, tarefas_fixas: (Array.isArray(p.fixas) ? p.fixas : []).filter((f: any) => !f.ate || f.ate >= H), nichos: p.nichos, meta_leads_dia: p.meta_leads_dia ?? 10, categorias_saida: p.cats_saida, categorias_entrada: p.cats_entrada }, null, 1);
@@ -245,7 +248,7 @@ async function tratar(uid: string, m: any) {
   const ok = (result: unknown) => ({ jsonrpc: '2.0', id: m.id, result });
   const err = (code: number, message: string) => ({ jsonrpc: '2.0', id: m.id, error: { code, message } });
   if (m.id === undefined || m.id === null) return null; // notificação
-  if (m.method === 'initialize') return ok({ protocolVersion: (m.params && m.params.protocolVersion) || '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'painel-da-vida', version: '1.0.0' }, instructions: 'Painel da Vida: o app de rotina do usuário (tarefas, lembretes, metas, prospecção, dinheiro, ideias). Responda em português do Brasil. Antes de montar o dia, use ver_perfil e ver_dia. Não crie tarefas que repitam as tarefas fixas do perfil. Mensagens de prospecção: curtas, diretas, sem enrolação, e sempre variando o texto (o WhatsApp bloqueia mensagens repetidas); use ver_mensagens para ver o estilo dele. Nunca apague o que o usuário escreveu nas ideias: use completar_ideia. Datas em AAAA-MM-DD, fuso America/Sao_Paulo.' });
+  if (m.method === 'initialize') return ok({ protocolVersion: (m.params && m.params.protocolVersion) || '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'painel-da-vida', version: '1.0.0' }, instructions: 'Painel da Vida: o app de rotina do usuário (tarefas, lembretes, metas, prospecção, dinheiro, ideias). Responda em português do Brasil. Antes de montar o dia, use ver_perfil e ver_dia. Não crie tarefas que repitam as tarefas fixas do perfil. Mensagens de prospecção: curtas, diretas, sem enrolação, e sempre variando o texto (o WhatsApp bloqueia mensagens repetidas); use ver_mensagens para ver o estilo dele. Nunca apague o que o usuário escreveu nas ideias: use completar_ideia. Vendas de sites da sociedade com o sócio (clientes, propostas, entradas, produção, entregas, mensalidades) ficam no CRM do app Negócios, que os dois veem: use as ferramentas crm_* (crm_hoje para o que fazer hoje). As ferramentas ver_leads/cadastrar_lead/atualizar_lead são só a prospecção pessoal do Painel. Datas em AAAA-MM-DD, fuso America/Sao_Paulo.' });
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: TOOLS });
   if (m.method === 'tools/call') {

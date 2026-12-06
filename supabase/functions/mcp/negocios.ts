@@ -3,13 +3,12 @@
 // A função usa a chave de serviço, então aqui só entram projetos em que a pessoa é membro (neg_membros).
 
 const ETAPAS: [string, string][] = [
-  ['prospectar', 'Prospectar'], ['abordado', 'Mensagem enviada'], ['respondeu', 'Respondeu'], ['interessado', 'Interessado'],
-  ['proposta', 'Proposta enviada'], ['negociando', 'Negociando'], ['fechado', 'Fechado'], ['producao', 'Produção'], ['entregue', 'Entregue'], ['perdido', 'Perdido']
+  ['site', 'Fazer o site'], ['pronto', 'Site pronto'], ['proposta', 'Proposta enviada'], ['negociando', 'Negociando'], ['fechado', 'Fechado'], ['producao', 'Produção'], ['entregue', 'Entregue'], ['perdido', 'Perdido']
 ];
 const ETQ: Record<string, string> = Object.fromEntries(ETAPAS);
 const NOMES = ETAPAS.map((e) => e[1]);
-const chaveEtapa = (s?: string) => { if (!s) return null; const t = s.trim().toLowerCase(); const e = ETAPAS.find(([k, n]) => k === t || n.toLowerCase() === t); return e ? e[0] : t === 'fechou' ? 'fechado' : t === 'abordado hoje' ? 'abordado' : null; };
-const ABERTAS = ['prospectar', 'abordado', 'respondeu', 'interessado', 'proposta', 'negociando'];
+const chaveEtapa = (s?: string) => { if (!s) return null; const t = s.trim().toLowerCase(); const e = ETAPAS.find(([k, n]) => k === t || n.toLowerCase() === t); return e ? e[0] : t === 'fechou' ? 'fechado' : t === 'pronto' || t === 'site feito' ? 'pronto' : null; };
+const ABERTAS = ['site', 'pronto', 'proposta', 'negociando'];
 const CLIENTES = ['fechado', 'producao', 'entregue'];
 const MATERIAL: [string, string][] = [['logo', 'Logo e cores'], ['fotos', '5 a 10 fotos'], ['servicos', 'Serviços e preços'], ['endereco', 'Endereço e horários'], ['contatos', 'WhatsApp e Instagram'], ['dominio', 'Domínio desejado']];
 const PACOTES: Record<string, string> = { essencial: 'Essencial', completo: 'Completo', sob: 'Sob medida' };
@@ -33,10 +32,10 @@ const aReceber = (l: Record<string, any>) => (CLIENTES.includes(l.etapa) && !pag
 const inicioManut = (l: Record<string, any>) => { const e = l.entregue_em || (l.datas || {}).entregue; return l.manut_desde || (e ? ymAdd(String(e).slice(0, 7), 1) : null); };
 
 export const TOOLS_CRM = [
-  { name: 'crm_hoje', description: 'Vendas de sites da sociedade (CRM do app Negócios, compartilhado com o sócio): o que precisa ser feito hoje, com o motivo e o id do lead. Inclui follow-ups (2–3 e 5–7 dias), propostas paradas, material que falta, sites para fazer com prazo, cobrança dos 50% finais, mensalidades e preços de pedidos extras. Por padrão mostra só o que está com quem pergunta.', inputSchema: { type: 'object', properties: { todos: { type: 'boolean', description: 'true para ver também o que está com o sócio' } } } },
+  { name: 'crm_hoje', description: 'Vendas de sites da sociedade (CRM do app Negócios, compartilhado com o sócio): o que precisa ser feito hoje, com o motivo e o id do lead. Não lembra de mandar mensagens. Inclui sites de amostra para fazer (quem faz os sites), sites prontos para mostrar ao cliente (quem vende), material que falta, sites para finalizar com prazo, cobrança dos 50% finais, mensalidades e preços de pedidos extras. Por padrão mostra só o que está com quem pergunta.', inputSchema: { type: 'object', properties: { todos: { type: 'boolean', description: 'true para ver também o que está com o sócio' } } } },
   { name: 'crm_ver_leads', description: 'Lista os leads e clientes do CRM da sociedade (id, nome, ramo, cidade, WhatsApp, etapa, quem cuida, pacote, valor, próximo passo, pagamentos, material, pedido extra, anotações e histórico recente), mais um resumo de dinheiro. Filtre por etapa ou busque por nome, ramo ou cidade.', inputSchema: { type: 'object', properties: { etapa: { type: 'string', enum: NOMES }, busca: { type: 'string' } } } },
-  { name: 'crm_cadastrar_lead', description: 'Cadastra um lead no CRM da sociedade; o sócio vê na hora no app. Por padrão entra como "Mensagem enviada" hoje e fica com quem pediu. Não cadastre repetido: confira com crm_ver_leads se tiver dúvida.', inputSchema: { type: 'object', required: ['nome'], properties: { nome: { type: 'string', description: 'Nome do negócio' }, ramo: { type: 'string', description: 'Ex.: Nutricionista, Barbearia' }, cidade: { type: 'string' }, whatsapp: { type: 'string' }, instagram: { type: 'string' }, site: { type: 'string', description: 'Link do site do cliente' }, etapa: { type: 'string', enum: NOMES }, quem: { type: 'string', enum: ['eu', 'socio', 'os dois'], description: 'Quem cuida do lead' }, notas: { type: 'string' }, proximo_passo: { type: 'string' }, quando: { type: 'string', description: 'AAAA-MM-DD' } } } },
-  { name: 'crm_atualizar_lead', description: 'Atualiza um lead do CRM da sociedade (id de crm_hoje ou crm_ver_leads). Segue as regras do app: "Fechado" exige a entrada (entrada_valor); com a entrada paga e o material completo o lead vai para Produção e vira a tarefa "Site de…" para quem faz os sites; "Entregue" fecha essa tarefa e a mensalidade começa no mês seguinte; um pedido fora do pacote sem preço vira a tarefa "Dar preço" para quem faz os sites.', inputSchema: { type: 'object', required: ['id'], properties: {
+  { name: 'crm_cadastrar_lead', description: 'Cadastra um cliente interessado no CRM da sociedade; o sócio vê na hora no app. Entra em "Fazer o site": quem faz os sites recebe para fazer o site de amostra. Em notas, escreva o que o cliente quer no site. Não cadastre repetido: confira com crm_ver_leads se tiver dúvida.', inputSchema: { type: 'object', required: ['nome'], properties: { nome: { type: 'string', description: 'Nome do negócio' }, ramo: { type: 'string', description: 'Ex.: Nutricionista, Barbearia' }, cidade: { type: 'string' }, whatsapp: { type: 'string' }, instagram: { type: 'string' }, site: { type: 'string', description: 'Link do site do cliente' }, etapa: { type: 'string', enum: NOMES }, quem: { type: 'string', enum: ['eu', 'socio', 'os dois'], description: 'Quem mostra o site ao cliente (padrão: quem vende)' }, notas: { type: 'string', description: 'O que o cliente quer no site' }, proximo_passo: { type: 'string' }, quando: { type: 'string', description: 'AAAA-MM-DD' } } } },
+  { name: 'crm_atualizar_lead', description: 'Atualiza um lead do CRM da sociedade (id de crm_hoje ou crm_ver_leads). Segue as regras do app: "Site pronto" exige o link do site (site) e o print do site, que só pode ser posto pelo app; depois de mostrar o site ao cliente, passe para "Proposta enviada"; "Fechado" exige a entrada (entrada_valor); com a entrada paga e o material completo o lead vai para Produção e vira a tarefa "Site de…" para quem faz os sites; "Entregue" fecha essa tarefa e a mensalidade começa no mês seguinte; um pedido fora do pacote sem preço vira a tarefa "Dar preço" para quem faz os sites.', inputSchema: { type: 'object', required: ['id'], properties: {
     id: { type: 'string' }, site: { type: 'string', description: 'Link do site do cliente (texto vazio apaga)' }, etapa: { type: 'string', enum: NOMES }, follow_up_feito: { type: 'boolean', description: 'Registra que o follow-up (ou o último toque) foi mandado hoje' },
     proximo_passo: { type: 'string', description: 'Texto vazio limpa o próximo passo' }, quando: { type: 'string', description: 'AAAA-MM-DD do próximo passo (padrão hoje)' }, quem: { type: 'string', enum: ['eu', 'socio', 'os dois'] },
     pacote: { type: 'string', enum: ['essencial', 'completo', 'sob medida'] }, valor: { type: 'number', description: 'Valor total do site em R$' }, manutencao: { type: 'boolean' },
@@ -84,17 +83,13 @@ function hojeCrm(c: Ctx) {
     if (ex.pedido && ex.status === 'aguardando') add(c.cfg.producao, 'Dar o preço do pedido extra', ex.pedido, dias(ex.em || H, H) >= 1, true);
     if (ex.pedido && ex.status === 'respondido') add(resp, `Passar o preço do extra ao cliente (${brl0(ex.preco || 0)})`, ex.pedido);
     if (l.prox && l.prox_data && l.prox_data <= H) add(resp, l.prox, l.prox_data < H ? `combinado para ${dm(l.prox_data)}` : 'combinado para hoje', l.prox_data < H);
-    if (ABERTAS.includes(l.etapa) && l.prox && l.prox_data) return;
+    if (['pronto', 'proposta', 'negociando'].includes(l.etapa) && l.prox && l.prox_data) return;
     const fu = (l.fu || []).filter((d: string) => d >= ds);
     switch (l.etapa) {
-      case 'prospectar': add(resp, 'Mandar a primeira mensagem', n ? `na lista há ${n} dia(s)` : 'entrou hoje', n >= 1); break;
-      case 'abordado': if (!fu.length && n >= 2) add(resp, 'Fazer o follow-up', `sem resposta há ${n} dias`, n >= 4); else if (fu.length === 1 && n >= 5) add(resp, 'Mandar o último toque', `sem resposta há ${n} dias`, n >= 8); else if (fu.length >= 2 && n >= 8) add(resp, 'Sem resposta. Dar como perdido?', `abordado há ${n} dias`); break;
-      case 'respondeu': add(resp, 'Responder e mostrar um site parecido', n ? `respondeu há ${n} dia(s)` : 'respondeu hoje', n >= 1); break;
-      case 'interessado': if (n >= 1) add(resp, 'Explicar o pacote e mandar a proposta', `interessado há ${n} dia(s)`, n >= 3); break;
-      case 'proposta': if (n >= 2) add(resp, 'Cobrar a resposta da proposta', `proposta enviada há ${n} dias`, n >= 4); break;
-      case 'negociando': if (n >= 2) add(resp, 'Retomar a conversa', `negociando há ${n} dias`, n >= 4); break;
+      case 'site': { const pz = addDias(ds, c.cfg.prazo); const d = dias(H, pz); add(c.cfg.producao, 'Fazer o site de amostra', d < 0 ? `atrasado ${-d} dia(s)` : d === 0 ? 'prazo hoje' : `pronto até ${dm(pz)}`, d < 0, true); break; }
+      case 'pronto': add(resp, 'Mostrar o site ao cliente' + (l.site ? ' (' + l.site + ')' : ''), n ? `pronto há ${n} dia(s)` : 'ficou pronto hoje', n >= 1); break;
       case 'fechado': if (!pago(l.entrada)) add(resp, 'Confirmar se a entrada caiu', 'sem entrada registrada', true); if (faltaMaterial(l).length) add(resp, 'Pedir o material que falta', faltaMaterial(l).map((x) => x[1]).join(', '), n >= 2); break;
-      case 'producao': { const pz = l.prazo_site || addDias(ds, c.cfg.prazo); const d = dias(H, pz); add(c.cfg.producao, 'Fazer o site', d < 0 ? `atrasado ${-d} dia(s)` : d === 0 ? 'entrega hoje' : `entrega até ${dm(pz)}`, d < 0, true); break; }
+      case 'producao': { const pz = l.prazo_site || addDias(ds, c.cfg.prazo); const d = dias(H, pz); add(c.cfg.producao, 'Finalizar o site', d < 0 ? `atrasado ${-d} dia(s)` : d === 0 ? 'entrega hoje' : `entrega até ${dm(pz)}`, d < 0, true); break; }
       case 'entregue': {
         if (aReceber(l) > 0) add(resp, `Cobrar os 50% finais (${brl0(aReceber(l))})`, n ? `entregue há ${n} dia(s)` : 'entregue hoje', n >= 3);
         const im = inicioManut(l); const ym = H.slice(0, 7);
@@ -127,7 +122,7 @@ function aplicaRegras(c: Ctx, antes: Record<string, any> | null, d: Record<strin
   return ef;
 }
 
-const visao = (c: Ctx, { id, data: l }: Lead) => ({ id, nome: l.nome, ramo: l.segmento || null, cidade: l.cidade || null, whatsapp: l.whats || null, instagram: l.insta || null, site: l.site || null, fotos_e_arquivos: (l.anexos || []).length || undefined, etapa: ETQ[l.etapa] || l.etapa, quem_cuida: nomeDe(c, l.resp),
+const visao = (c: Ctx, { id, data: l }: Lead) => ({ id, nome: l.nome, ramo: l.segmento || null, cidade: l.cidade || null, whatsapp: l.whats || null, instagram: l.insta || null, site: l.site || null, print_do_site: l.print ? 'sim' : undefined, fotos_e_arquivos: (l.anexos || []).length || undefined, etapa: ETQ[l.etapa] || l.etapa, quem_cuida: nomeDe(c, l.resp),
   desde: (l.datas || {})[l.etapa] || null, pacote: PACOTES[l.pacote] || null, valor: l.valor ?? null, manutencao: !!l.manut, proximo_passo: l.prox ? `${l.prox}${l.prox_data ? ' (' + l.prox_data + ')' : ''}` : null,
   entrada: pago(l.entrada) ? `${brl0(l.entrada.valor || 0)} em ${l.entrada.em}` : null, final: pago(l.final) ? `${brl0(l.final.valor || 0)} em ${l.final.em}` : null, falta_receber: aReceber(l) || null,
   material_falta: CLIENTES.includes(l.etapa) ? faltaMaterial(l).map((x) => x[1]) : undefined, extra: l.extra && l.extra.pedido ? { pedido: l.extra.pedido, status: l.extra.status, preco: l.extra.preco ?? null } : undefined,
@@ -154,12 +149,12 @@ export async function chamarCrm(sb: any, uid: string, nome: string, a: Record<st
     const n = String(a.nome || '').trim().slice(0, 80); if (!n) return 'Faltou o nome do negócio.';
     if (c.leads.some((x) => String(x.data.nome || '').trim().toLowerCase() === n.toLowerCase())) return `"${n}" já está no CRM. Use crm_atualizar_lead.`;
     const site = linkOk(a.site); if (site === null) return 'Esse link do site não parece certo. Mande algo como clinica.com.br.';
-    const etapa = chaveEtapa(a.etapa) || 'abordado'; const prox = String(a.proximo_passo || '').trim().slice(0, 120);
-    const d: Record<string, any> = { nome: n, segmento: String(a.ramo || '').slice(0, 60), cidade: String(a.cidade || '').slice(0, 60), whats: String(a.whatsapp || '').slice(0, 30), insta: String(a.instagram || '').slice(0, 60), site, etapa, resp: quemId(c, a.quem) || uid,
+    const etapa = 'site'; const prox = String(a.proximo_passo || '').trim().slice(0, 120);
+    const d: Record<string, any> = { nome: n, segmento: String(a.ramo || '').slice(0, 60), cidade: String(a.cidade || '').slice(0, 60), whats: String(a.whatsapp || '').slice(0, 30), insta: String(a.instagram || '').slice(0, 60), site, etapa, resp: quemId(c, a.quem) || (uid !== c.cfg.producao ? uid : socio(c)),
       prox, prox_data: prox ? okData(a.quando) || H : null, pacote: '', valor: null, manut: false, material: {}, datas: { [etapa]: H }, notas: String(a.notas || '').slice(0, 3000) };
-    hist(d, 'Lead criado em ' + ETQ[etapa]);
+    hist(d, 'Lead cadastrado: fazer o site de amostra');
     await grava(c, 'leads', novoId(), d);
-    return `"${n}" entrou no CRM como ${ETQ[etapa]}, com ${nomeDe(c, d.resp)}. ${nomeHist(c, socio(c))} já vê no app.`;
+    return `"${n}" entrou no CRM. ${nomeDe(c, c.cfg.producao) === 'você' ? 'Você faz' : nomeHist(c, c.cfg.producao) + ' faz'} o site de amostra em até ${c.cfg.prazo} dia(s); depois ${nomeDe(c, d.resp)} mostra ao cliente.`;
   }
   if (nome === 'crm_atualizar_lead') {
     const ld = c.leads.find((x) => x.id === String(a.id || '')); if (!ld) return 'Não achei esse lead no CRM. Use crm_ver_leads ou crm_hoje para pegar o id.';
@@ -181,6 +176,8 @@ export async function chamarCrm(sb: any, uid: string, nome: string, a: Record<st
     if (a.anotacao) d.notas = (d.notas ? d.notas + '\n' : '') + `${dm(H)}: ${String(a.anotacao).slice(0, 500)}`;
     const k = chaveEtapa(a.etapa);
     if (k && k !== antes.etapa) {
+      if (k === 'pronto' && !d.site) return 'Para marcar "Site pronto", mande o link do site (site).';
+      if (k === 'pronto' && !d.print) return 'Falta o print do site inteiro: ele só pode ser posto pelo app (abrir o cliente > Site pronto).';
       if (k === 'fechado' && !pago(d.entrada)) return 'Para marcar como Fechado, informe a entrada (entrada_valor). Só conta como fechado quando a entrada cai.';
       d.etapa = k; d.datas = { ...(d.datas || {}), [k]: H }; if (ABERTAS.includes(antes.etapa) && !a.proximo_passo) { d.prox = ''; d.prox_data = null; }
       if (k === 'producao') d.material = Object.fromEntries(MATERIAL.map(([m]) => [m, true]));

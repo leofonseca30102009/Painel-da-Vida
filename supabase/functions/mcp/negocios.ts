@@ -105,6 +105,11 @@ function hojeCrm(c: Ctx) {
 function aplicaRegras(c: Ctx, antes: Record<string, any> | null, d: Record<string, any>, add: (t: string) => void) {
   const H = c.H; const ef: (() => Promise<void>)[] = [];
   const fechaTarefa = (tid?: string) => { const t = tid && c.tarefas.find((x) => x.id === tid); if (t && t.data.status !== 'feito') ef.push(() => grava(c, 'tarefas', t.id, { ...t.data, status: 'feito', feito_em: H, feito_por: c.uid })); };
+  const novaTarefa = (campo: string, titulo: string, resp: string, prazo: string, notas: string) => { const tid = novoId(); d[campo] = tid; ef.push(() => grava(c, 'tarefas', tid, { titulo, status: 'afazer', resp: resp || 'todos', prazo, notas, lista: [] })); };
+  if (d.etapa === 'site' && !d.tarefa_amostra) novaTarefa('tarefa_amostra', `Site de amostra: ${d.nome}`, c.cfg.producao, addDias(H, c.cfg.prazo), [d.notas ? 'O cliente quer: ' + d.notas : '', [d.segmento, d.cidade].filter(Boolean).join(' · '), (d.anexos || []).length ? `Fotos e logo: ${(d.anexos || []).length} na ficha do cliente` : '', 'Quando terminar: Vendas > abrir o cliente > Site pronto (link e print do site inteiro).'].filter(Boolean).join('\n'));
+  if (d.etapa !== 'site') fechaTarefa(d.tarefa_amostra);
+  if (d.etapa === 'pronto' && !d.tarefa_mostrar) novaTarefa('tarefa_mostrar', `Mostrar o site: ${d.nome}`, d.resp, H, [d.site ? 'Site: ' + d.site : '', d.whats ? 'WhatsApp: ' + d.whats : '', 'Depois de mostrar: Vendas > abrir o cliente > Mostrei.'].filter(Boolean).join('\n'));
+  if (d.etapa !== 'pronto') fechaTarefa(d.tarefa_mostrar);
   if (['proposta', 'negociando'].includes(d.etapa) && pago(d.entrada)) { d.etapa = 'fechado'; d.datas = { ...(d.datas || {}), fechado: H }; add('Entrada caiu → Fechado'); }
   if (d.etapa === 'fechado' && pago(d.entrada) && !faltaMaterial(d).length) { d.etapa = 'producao'; d.datas = { ...(d.datas || {}), producao: H }; add('Entrada e material completos → Produção'); }
   if (d.etapa === 'producao' && !d.tarefa_id) {
@@ -113,6 +118,8 @@ function aplicaRegras(c: Ctx, antes: Record<string, any> | null, d: Record<strin
     add(`Tarefa "Site de ${d.nome}" para ${nomeHist(c, c.cfg.producao)}, até ${dm(d.prazo_site)}`);
   }
   if (d.etapa === 'entregue') { fechaTarefa(d.tarefa_id); if (!d.entregue_em) d.entregue_em = H; if (d.manut && !d.manut_desde) d.manut_desde = ymAdd(H.slice(0, 7), 1); }
+  if (d.etapa === 'entregue' && aReceber(d) > 0 && !d.tarefa_cobrar) novaTarefa('tarefa_cobrar', `Cobrar os 50% finais: ${d.nome} (${brl0(aReceber(d))})`, d.resp, addDias(H, 1), [d.whats ? 'WhatsApp: ' + d.whats : '', 'Quando cair: Vendas > abrir o cliente > pagamento final.'].filter(Boolean).join('\n'));
+  if (pago(d.final)) fechaTarefa(d.tarefa_cobrar);
   const ex = d.extra; const exA = antes && antes.extra;
   if (ex && ex.status === 'aguardando' && !ex.tarefa_id) {
     const tid = novoId(); ex.tarefa_id = tid; add(`Pediu preço a ${nomeHist(c, c.cfg.producao)}: ${String(ex.pedido).slice(0, 60)}`);
@@ -153,8 +160,9 @@ export async function chamarCrm(sb: any, uid: string, nome: string, a: Record<st
     const d: Record<string, any> = { nome: n, segmento: String(a.ramo || '').slice(0, 60), cidade: String(a.cidade || '').slice(0, 60), whats: String(a.whatsapp || '').slice(0, 30), insta: String(a.instagram || '').slice(0, 60), site, etapa, resp: quemId(c, a.quem) || (uid !== c.cfg.producao ? uid : socio(c)),
       prox, prox_data: prox ? okData(a.quando) || H : null, pacote: '', valor: null, manut: false, material: {}, datas: { [etapa]: H }, notas: String(a.notas || '').slice(0, 3000) };
     hist(d, 'Lead cadastrado: fazer o site de amostra');
-    await grava(c, 'leads', novoId(), d);
-    return `"${n}" entrou no CRM. ${nomeDe(c, c.cfg.producao) === 'você' ? 'Você faz' : nomeHist(c, c.cfg.producao) + ' faz'} o site de amostra em até ${c.cfg.prazo} dia(s); depois ${nomeDe(c, d.resp)} mostra ao cliente.`;
+    const ef = aplicaRegras(c, null, d, () => {});
+    await grava(c, 'leads', novoId(), d); for (const f of ef) await f();
+    return `"${n}" entrou no CRM. ${nomeDe(c, c.cfg.producao) === 'você' ? 'Você recebe' : nomeHist(c, c.cfg.producao) + ' recebe'} a tarefa de fazer o site de amostra em até ${c.cfg.prazo} dia(s); depois ${nomeDe(c, d.resp)} mostra ao cliente.`;
   }
   if (nome === 'crm_atualizar_lead') {
     const ld = c.leads.find((x) => x.id === String(a.id || '')); if (!ld) return 'Não achei esse lead no CRM. Use crm_ver_leads ou crm_hoje para pegar o id.';

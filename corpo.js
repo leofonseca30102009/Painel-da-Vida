@@ -12,15 +12,12 @@
 //   config/desafio             {inicio, tentativas: [], quebra}
 // ?demo abre com dados de exemplo, sem conta e sem gravar nada.
 const $ = (s, el = document) => el.querySelector(s);
-const U = (id, w) => `https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
-const SRCSET = (id) => [1280, 1920, 2880, 3840].map((w) => `${U(id, w)} ${w}w`).join(", ");
 const ICON = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg>',
 };
-const PHOTO = { room: "photo-1675162113699-9ac46c409a8b", sky: "photo-1531147646552-1eec68116469" };
 const DEMO = new URLSearchParams(location.search).has("demo");
 // dentro da aba Corpo do painel (iframe): sem o link de volta, links abrem fora da moldura
 const EMBED = new URLSearchParams(location.search).has("embed") || window.top !== window.self;
@@ -91,7 +88,7 @@ async function write(fn, ok) {
 
 /* ---------- capítulos ---------- */
 const CH = [
-  { key: "sala", name: "sala" },
+  { key: "inicio", name: "início" },
   { key: "voce", name: "você", kicker: "energia · teus dados ao vivo", title: "como tu tá<em>indo.</em>",
     desc: "ele corre no ritmo da tua semana. cada tarefa cumprida e cada dia fechado no painel endireita a postura e levanta a cabeça." },
   ...PARTS.map((p) => ({ key: p.key, name: p.label, part: p, kicker: p.label === p.part ? p.label : `${p.label} · ${p.part}`, title: p.title, desc: H[p.habit].name + ". " + H[p.habit].sub + "." })),
@@ -100,7 +97,6 @@ const CH = [
 const LAST = CH.length - 1;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 $("#partChaps").innerHTML = PARTS.map((p, i) => {
@@ -122,12 +118,10 @@ $("#partChaps").innerHTML = PARTS.map((p, i) => {
   </section>`;
 }).join("");
 
-$("#roomPhoto").srcset = SRCSET(PHOTO.room); $("#roomPhoto").sizes = "100vw"; $("#roomPhoto").src = U(PHOTO.room, 1920);
-$("#paintingPhoto").srcset = SRCSET(PHOTO.sky); $("#paintingPhoto").sizes = "100vw"; $("#paintingPhoto").src = U(PHOTO.sky, 1920);
 const chapEl = [...document.querySelectorAll(".chap")].sort((a, b) => a.dataset.ch - b.dataset.ch);
 let cardInfo = [];
 
-/* ---------- sala ---------- */
+/* ---------- abertura ---------- */
 function renderRoom() {
   const now = new Date(), h = now.getHours();
   const nome = (D.perfil && D.perfil.nome) || "Leo";
@@ -396,32 +390,29 @@ function renderAll() {
   aplicarRegra();
   renderRoom(); renderHabits(); renderGoals(); renderStreak();
 }
+let statsH = 0;
+function afterRender() { const h = $(".card-stats").offsetHeight; if (h !== statsH) { statsH = h; layout(); } }
 let rq = 0;
-const later = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; renderAll(); }); };
+const later = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; renderAll(); afterRender(); }); };
 
 let tt;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2600); }
 
-/* ---------- a sala e o mergulho no quadro ---------- */
-const ROOM_RATIO = 3840 / 2414;
-const FRAME = { x: 0.406, y: 0.223, w: 0.184, h: 0.413 };
-let W = innerWidth, Hh = innerHeight, roomW, roomH, roomX, roomY;
-function layoutRoom() {
+/* ---------- tela ---------- */
+let W = innerWidth, Hh = innerHeight;
+function layout() {
   W = innerWidth; Hh = innerHeight;
-  roomW = Math.max(W, Hh * ROOM_RATIO);
-  roomH = roomW / ROOM_RATIO;
-  roomX = (W - roomW) / 2;
-  roomY = (Hh - roomH) / 2 + (W < 761 ? 0 : roomH * 0.04);
-  $("#room").style.width = roomW + "px";
-  $("#room").style.height = roomH + "px";
+  // celular: a régua fica logo acima do card de números, e os pés do boneco pisam nela
+  document.documentElement.style.setProperty("--stats-h", $(".card-stats").offsetHeight + "px");
+  const ru = $("#ruler"), prev = ru.style.transform;
+  ru.style.transform = "none";
+  window.__feetN = ru.getBoundingClientRect().top / Hh;
+  ru.style.transform = prev;
+  const cd = $('.chap[data-ch="7"] .card'), pd = cd.style.transform;
+  cd.style.transform = "none";
+  window.__feetD = (cd.getBoundingClientRect().top - 6) / Hh; // desafio: o boneco pisa em cima do card
+  cd.style.transform = pd;
   measureCards();
-}
-function setDive(d) {
-  const cx = (FRAME.x + FRAME.w / 2) * roomW, cy = (FRAME.y + FRAME.h / 2) * roomH;
-  const s1 = Math.max(W / (FRAME.w * roomW), Hh / (FRAME.h * roomH)) * 1.04;
-  const s = Math.pow(s1, d);
-  const fx = lerp(roomX + cx, W / 2, d), fy = lerp(roomY + cy, Hh / 2, d);
-  $("#room").style.transform = `translate3d(${fx - s * cx}px, ${fy - s * cy}px, 0) scale(${s})`;
 }
 function measureCards() {
   cardInfo = chapEl.map((sec) => [...sec.querySelectorAll(".card, .ruler, .ruler-foot, .room-center")].map((el) => {
@@ -441,7 +432,7 @@ function go(n) {
   n = Math.max(0, Math.min(LAST, n));
   if (n === cur && !anim) return;
   const from = pos, dist = Math.abs(n - from);
-  const dur = reduce ? 1 : (n === 0 || from < 1 ? 1700 : 1100) + Math.max(0, dist - 1) * 250;
+  const dur = reduce ? 1 : 1100 + Math.max(0, dist - 1) * 250;
   cur = n;
   anim = { from, to: n, t0: performance.now(), dur };
   document.activeElement?.blur?.();
@@ -491,15 +482,6 @@ function frame(now) {
     if (k >= 1) { pos = anim.to; anim = null; quietUntil = now + 180; }
   }
   window.__pos = pos;
-  const room = $("#room"), dots = $("#sceneDots");
-  if (pos < 1) {
-    room.style.visibility = "visible";
-    setDive(smooth(0.1, 1, pos));
-    room.style.filter = `brightness(${1 - 0.8 * smooth(0.72, 1, pos)})`;
-  } else room.style.visibility = "hidden";
-  const dOp = smooth(0.74, 1, pos);
-  dots.style.opacity = dOp;
-  dots.classList.toggle("on", dOp > 0);
 
   chapEl.forEach((sec, k) => {
     const a = clamp(Math.abs(pos - k) * 2.4);
@@ -553,24 +535,42 @@ $(".brand").addEventListener("click", (e) => { e.preventDefault(); go(0); });
 $("#prev").addEventListener("click", () => go(cur - 1));
 $("#next").addEventListener("click", () => go(cur + 1));
 
-/* ---------- carregando: fotos da sala + teus dados ---------- */
-let etapas = 0;
-const TOTAL = 3;
-function etapa() {
-  etapas++;
-  $("#pct").textContent = String(Math.round((etapas / TOTAL) * 100)).padStart(2, "0");
-  if (etapas >= TOTAL) setTimeout(() => {
-    $("#loader").classList.add("done"); measureCards();
-    const cap = +new URLSearchParams(location.search).get("cap"); // atalho: corpo.html?cap=3 abre no capítulo 3
-    if (cap > 0) go(cap);
-  }, 400);
+/* ---------- carregando: teus dados + o boneco 3D ---------- */
+// o número anda sozinho até perto da próxima etapa (nunca fica parado) e fecha em 100 quando tudo chegou
+const ETAPAS = { dados: "lendo teus dias", boneco: "montando o boneco" };
+const feito = new Set();
+let shown = 0, loaderOff = false;
+function etapa(nome) {
+  if (feito.has(nome)) return;
+  feito.add(nome);
+  const falta = Object.keys(ETAPAS).find((k) => !feito.has(k));
+  $("#ldStep").textContent = falta ? ETAPAS[falta] : "pronto";
 }
-[$("#roomPhoto"), $("#paintingPhoto")].forEach((im) => (im.complete && im.naturalWidth ? etapa() : (im.addEventListener("load", etapa, { once: true }), im.addEventListener("error", etapa, { once: true }))));
+const ldTimer = setInterval(() => {
+  const n = Object.keys(ETAPAS).length, k = feito.size;
+  const teto = k >= n ? 100 : ((k + 0.9) / n) * 100;
+  shown = Math.min(teto, shown + Math.max(0.4, (teto - shown) * 0.08));
+  $("#pct").textContent = String(Math.floor(shown)).padStart(2, "0");
+  $("#ldFill").style.clipPath = `inset(${100 - shown}% 0 0 0)`;
+  if (shown >= 100 && !loaderOff) {
+    loaderOff = true; clearInterval(ldTimer);
+    setTimeout(() => {
+      $("#loader").classList.add("done"); measureCards();
+      const cap = +new URLSearchParams(location.search).get("cap"); // atalho: corpo.html?cap=3 abre no capítulo 3
+      if (cap > 0) go(cap);
+    }, 250);
+  }
+}, 40);
+addEventListener("pdv:avatar", () => etapa("boneco"));
+if (window.__avatarPronto) etapa("boneco");
+setTimeout(() => etapa("boneco"), 15000); // sem WebGL ou internet lenta: a página abre mesmo assim
 function portao(msg) {
   $("#gate").hidden = false;
   if (msg) $("#gateMsg").textContent = msg;
+  clearInterval(ldTimer);
   $(".loader-note").hidden = true;
   $(".loader-pct").hidden = true;
+  $(".ld-pulse").hidden = true;
 }
 
 /* ---------- banco: o mesmo do painel ---------- */
@@ -602,8 +602,8 @@ async function iniciar() {
   try { await banco.carregar(); }
   catch (e) { console.error(e); portao("não deu pra ler teus dados. confere a internet e recarrega."); return; }
   D.pronto = true;
-  renderAll();
-  etapa();
+  renderAll(); afterRender();
+  etapa("dados");
 }
 
 /* ---------- modo exemplo (?demo): nada é gravado ---------- */
@@ -643,8 +643,8 @@ function dadosDemo() {
 }
 
 /* ---------- liga tudo ---------- */
-layoutRoom();
-addEventListener("resize", layoutRoom);
+layout();
+addEventListener("resize", layout);
 document.fonts?.ready.then(measureCards);
 requestAnimationFrame(frame);
 iniciar();

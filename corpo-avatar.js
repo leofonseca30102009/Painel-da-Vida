@@ -1,26 +1,29 @@
 // O boneco: manequim humano em malha (argila + wireframe) que corre sozinho, em pontos de LED.
 // A câmera visita uma parte do corpo por capítulo (como os closes no casco da referência),
 // e a postura vem da semana: quanto mais dias cumpridos, mais erguido e mais rápido.
-// Modelo provisório: X Bot (Mixamo), dos exemplos do Three.js.
+// Corpo: manequim masculino realista; as animações do X Bot (Mixamo) são transferidas para o esqueleto dele.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const MODEL = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb";
+// corpo: manequim masculino do Mixamo (corpo.glb, só malha e esqueleto) · animações: X Bot (Mixamo)
+const MODEL = "corpo.glb?v=1";
+const ANIMS = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb";
 const canvas = document.getElementById("runner");
 const ring = document.getElementById("focusRing");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// capítulos 0–7 do app.js: sala, você, mente, fôlego, energia, mãos, recuperação, desafio
+// capítulos 0–7 do corpo.js: início, você, mente, fôlego, energia, mãos, recuperação, desafio
 // bone: onde a câmera olha · dist: distância · shift: quanto o corpo fica à direita da tela (o card fica à esquerda)
+// distN: distância no celular (corpo inteiro maior, ocupando a tela)
 const SHOTS = [
-  { bone: null, dist: 6, shift: 0 },
-  { bone: null, dist: 6, shift: 0 },
+  { bone: null, dist: 5.8, distN: 4.6, shift: 0, feetW: 0.58, feet: "__feetN" },
+  { bone: null, dist: 5, distN: 4.2, shift: 0 },
   { bone: "Head", dist: 1.25, shift: 0.13, up: 0.07, key: "mente" },
   { bone: "Spine2", dist: 1.9, shift: 0.13, key: "folego" },
   { bone: "Spine", dist: 1.9, shift: 0.13, key: "energia" },
   { bone: "RightHand", dist: 1.5, shift: 0.13, key: "maos" },
   { bone: "LeftLeg", dist: 2.1, shift: 0.13, key: "recuperacao" },
-  { bone: null, dist: 8.5, shift: 0.17 },
+  { bone: null, dist: 7, distN: 9, shift: 0.17, feet: "__feetD" },
 ];
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -84,16 +87,19 @@ function nod(name) {
   a.reset().setLoop(THREE.LoopOnce, 1).setEffectiveWeight(1).fadeIn(0.15).play();
 }
 
-new GLTFLoader().load(MODEL, (gltf) => {
-  model = gltf.scene;
+// o corpo (pessoa real, masculino) e as animações (do X Bot) vêm de arquivos diferentes:
+// as animações são transferidas osso a osso para o esqueleto do corpo (mesmos nomes do Mixamo).
+const loader = new GLTFLoader();
+const ld = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
+Promise.all([ld(MODEL), ld(ANIMS)]).then(([body, anim]) => {
+  model = body.scene;
   model.scale.setScalar(0.8);
-  model.rotation.y = FACING;
   scene.add(model);
   const skinned = [];
   model.traverse((o) => {
-    if (o.isBone) SHOTS.forEach((s) => { if (s.bone && o.name.endsWith(s.bone) && !bones[s.bone]) bones[s.bone] = o; });
-    if (o.isBone && /Head$/.test(o.name)) head = o;
-    if (o.isSkinnedMesh) skinned.push(o);
+    if (o.isBone) SHOTS.forEach((s) => { if (s.bone && o.name === s.bone && !bones[s.bone]) bones[s.bone] = o; });
+    if (o.isBone && o.name === "Head") head = o;
+    if (o.isMesh) { o.frustumCulled = false; if (o.isSkinnedMesh) skinned.push(o); }
   });
   skinned.forEach((m) => {
     m.material = clay;
@@ -102,8 +108,10 @@ new GLTFLoader().load(MODEL, (gltf) => {
     w.renderOrder = 1;
     m.parent.add(w);
   });
+  const clips = retarget(anim.scene, model, anim.animations);
+  model.rotation.y = FACING;
   mixer = new THREE.AnimationMixer(model);
-  gltf.animations.forEach((clip) => {
+  clips.forEach((clip) => {
     const n = clip.name;
     if (["idle", "walk", "run"].includes(n)) {
       const a = mixer.clipAction(clip);
@@ -122,7 +130,77 @@ new GLTFLoader().load(MODEL, (gltf) => {
   E = Enow = (window.__energy || { E: 0.5 }).E;
   play(E >= 0.62 ? "run" : "walk", 0);
   canvas.classList.add("ready");
-}, undefined, () => canvas.remove());
+  window.__avatarPronto = true;
+  dispatchEvent(new Event("pdv:avatar"));
+}).catch((e) => { console.error(e); canvas.remove(); dispatchEvent(new Event("pdv:avatar")); });
+
+// transfere clipes de um esqueleto Mixamo (src, "mixamorig:Osso") para outro (dst, "Osso") com pose de repouso diferente:
+// 1) dobra os ossos do dst até cada um apontar na mesma direção que no src (os dois ficam na mesma pose),
+// 2) a cada quadro, rotação no mundo do dst = rotação no mundo do src × diferença fixa entre os dois em repouso.
+function retarget(src, dst, clips) {
+  const S = {}, T = {};
+  src.traverse((o) => { if (o.isBone) S[o.name.replace(/^mixamorig:?/, "")] = o; });
+  dst.traverse((o) => { if (o.isBone) T[o.name] = o; });
+  const names = Object.keys(T).filter((n) => S[n]);
+  const order = names.slice().sort((a, b) => depth(T[a]) - depth(T[b]));
+  function depth(o) { let d = 0; while (o.parent) { d++; o = o.parent; } return d; }
+  const MAIN = { Hips: "Spine", Spine2: "Neck", LeftHand: "LeftHandMiddle1", RightHand: "RightHandMiddle1", Head: "HeadTop_End" };
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
+  const q = new THREE.Quaternion(), qp = new THREE.Quaternion(), qw = new THREE.Quaternion();
+  src.updateMatrixWorld(true); dst.updateMatrixWorld(true);
+  // 1) mesma pose
+  for (const n of order) {
+    if (n === "Hips") continue;
+    const c = MAIN[n] || names.find((k) => T[k].parent === T[n]);
+    if (!c || !S[c]) continue;
+    S[n].getWorldPosition(v1); S[c].getWorldPosition(v2); v2.sub(v1).normalize();
+    T[n].getWorldPosition(v3); T[c].getWorldPosition(v4); v4.sub(v3).normalize();
+    if (v2.lengthSq() < 0.5 || v4.lengthSq() < 0.5) continue;
+    q.setFromUnitVectors(v4, v2);
+    T[n].getWorldQuaternion(qw); qw.premultiply(q);
+    T[n].parent.getWorldQuaternion(qp);
+    T[n].quaternion.copy(qp.invert().multiply(qw));
+    T[n].updateMatrixWorld(true);
+  }
+  // 2) diferença fixa em repouso
+  const off = {};
+  for (const n of names) {
+    const a = S[n].getWorldQuaternion(new THREE.Quaternion()).invert();
+    off[n] = a.multiply(T[n].getWorldQuaternion(new THREE.Quaternion()));
+  }
+  const hipsT0 = T.Hips.position.clone(), hipsS0 = S.Hips.position.clone();
+  const ratio = (T.Hips.getWorldPosition(v1).y) / Math.max(1e-6, S.Hips.getWorldPosition(v2).y);
+  const sScale = S.Hips.parent.getWorldScale(v3).y / T.Hips.parent.getWorldScale(v4).y;
+  const dstRootQ = T.Hips.parent.getWorldQuaternion(new THREE.Quaternion());
+  const mix = new THREE.AnimationMixer(src);
+  const out = clips.map((clip) => {
+    mix.stopAllAction();
+    const act = mix.clipAction(clip); act.play();
+    const fps = 30, nF = Math.max(2, Math.round(clip.duration * fps) + 1);
+    const times = new Float32Array(nF), vals = {}, hipsY = new Float32Array(nF * 3);
+    names.forEach((n) => (vals[n] = new Float32Array(nF * 4)));
+    const world = {};
+    for (let f = 0; f < nF; f++) {
+      const t = Math.min(clip.duration, f / fps);
+      times[f] = t; mix.setTime(t); src.updateMatrixWorld(true);
+      for (const n of order) {
+        const w = S[n].getWorldQuaternion(new THREE.Quaternion()).multiply(off[n]);
+        world[n] = w;
+        const pn = T[n].parent && T[n].parent.isBone ? T[n].parent.name : null;
+        const pw = pn && world[pn] ? world[pn].clone() : dstRootQ.clone();
+        const l = pw.invert().multiply(w);
+        l.toArray(vals[n], f * 4);
+      }
+      const dy = (S.Hips.position.y - hipsS0.y) * sScale * ratio;
+      hipsY[f * 3] = hipsT0.x; hipsY[f * 3 + 1] = hipsT0.y + dy; hipsY[f * 3 + 2] = hipsT0.z;
+    }
+    const tracks = names.map((n) => new THREE.QuaternionKeyframeTrack(n + ".quaternion", times, vals[n]));
+    tracks.push(new THREE.VectorKeyframeTrack("Hips.position", times, hipsY));
+    return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+  });
+  mix.stopAllAction();
+  return out;
+}
 
 addEventListener("pdv:energy", (e) => {
   E = e.detail.E;
@@ -145,19 +223,20 @@ resize();
 const tmp = new THREE.Vector3();
 function shotFor(i, out) {
   const s = SHOTS[i];
-  const half = s.dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const narrow = w <= 760;
+  const dist = narrow && s.distN ? s.distN : s.dist;
+  const half = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const shiftW = (narrow ? 0 : s.shift) * 2 * half * camera.aspect;
   let T;
   if (s.bone && smoothBone[s.bone]) {
     T = smoothBone[s.bone].clone();
     if (narrow) T.y -= half * 0.35; // no celular o card fica embaixo: a parte do corpo sobe
   } else {
-    // corpo inteiro: pés na linha da régua (68% da altura)
-    const feetY = narrow ? 0.56 : 0.68;
+    // corpo inteiro: pés na linha da régua (no celular ela fica logo acima do card de números)
+    const feetY = narrow ? Math.min(0.75, Math.max(0.3, window[s.feet || "__feetN"] || 0.62)) : s.feetW || 0.68;
     T = new THREE.Vector3(0, (feetY - 0.5) * 2 * half, 0);
   }
-  out.cam.set(T.x - shiftW, T.y + 0.08 * s.dist * 0.3, T.z + s.dist);
+  out.cam.set(T.x - shiftW, T.y + 0.08 * dist * 0.3, T.z + dist);
   out.look.set(T.x - shiftW, T.y, T.z);
   return out;
 }
@@ -170,7 +249,7 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   const pos = window.__pos || 0;
-  if (!mixer || pos < 0.6) return; // na sala ele ainda não aparece: não gasta GPU
+  if (!mixer) return;
 
   // postura contínua: a energia anda devagar até o valor novo (a melhora aparece aos poucos)
   Enow += (E - Enow) * (1 - Math.exp(-dt * 1.5));

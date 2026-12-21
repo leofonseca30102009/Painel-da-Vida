@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg">
-  <link rel="stylesheet" href="corpo.css?v=9">
+  <link rel="stylesheet" href="corpo.css?v=10">
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -68,10 +68,11 @@
     <!-- 07 desafio -->
     <section class="chap" data-ch="7" aria-labelledby="t-desafio">
       <div class="card card-part">
-        <header class="card-head"><h2 id="t-desafio">desafio de 21 dias</h2><p class="tally"><b id="streakDay">0</b> de 21</p></header>
+        <header class="card-head"><h2 id="t-desafio">dias completos</h2><p class="tally"><b id="streakDay">0</b> de 21</p></header>
+        <p class="rule">o dia conta quando os <b>5 hábitos</b> estão feitos. faltou um, recomeça do dia 1.</p>
         <div class="days" id="days"></div>
         <p class="streak-foot" id="streakFoot"></p>
-        <p class="micro sub-label">tua semana</p>
+        <p class="micro sub-label">hábitos feitos por dia</p>
         <div class="week-bars" id="weekBars"></div>
       </div>
     </section>
@@ -102,7 +103,7 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/banco.js"></script>
-  <script src="corpo.js?v=7"></script>
+  <script src="corpo.js?v=9"></script>
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",

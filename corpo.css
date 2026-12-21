@@ -219,6 +219,8 @@ em { font-style: normal; color: var(--ink-2); }
 .days i.today { outline: 1.5px solid var(--red); outline-offset: 2px; }
 .streak-foot { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
 .streak-foot b { color: var(--ink); font-weight: 600; }
+.rule { margin: 4px 0 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.rule b { color: var(--ink); font-weight: 600; }
 .streak-foot .broke { display: block; color: var(--red); margin-bottom: 4px; }
 .week-bars { margin-top: 10px; height: 74px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; }
 .week-bars span { display: grid; gap: 5px; height: 100%; grid-template-rows: 1fr auto; justify-items: center; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--ink-3); }

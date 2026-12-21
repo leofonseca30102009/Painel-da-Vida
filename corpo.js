@@ -90,9 +90,9 @@ async function write(fn, ok) {
 const CH = [
   { key: "inicio", name: "início" },
   { key: "voce", name: "você", kicker: "energia · teus dados ao vivo", title: "como tu tá<em>indo.</em>",
-    desc: "ele corre no ritmo da tua semana. cada tarefa cumprida e cada dia fechado no painel endireita a postura e levanta a cabeça." },
-  ...PARTS.map((p) => ({ key: p.key, name: p.label, part: p, kicker: p.label === p.part ? p.label : `${p.label} · ${p.part}`, title: p.title, desc: H[p.habit].name + ". " + H[p.habit].sub + "." })),
-  { key: "desafio", name: "desafio", kicker: "constância · 21 dias", title: "a regra<em>é a regra.</em>", desc: "os cinco, todo dia. faltou um, volta pro dia 1." },
+    desc: "ele anda no ritmo da tua semana: quanto mais tu cumpre, mais firme ele fica." },
+  ...PARTS.map((p) => ({ key: p.key, name: p.label, part: p, kicker: p.label === p.part ? p.label : `${p.label} · ${p.part}`, title: p.title })), // o hábito aparece só no cartão
+  { key: "desafio", name: "desafio", kicker: "desafio", title: "21 dias<em>seguidos.</em>", desc: "o dia conta quando tu faz os 5 hábitos. faltou um, volta pro dia 1." },
 ];
 const LAST = CH.length - 1;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,7 +103,7 @@ $("#partChaps").innerHTML = PARTS.map((p, i) => {
   const h = H[p.habit];
   return `<section class="chap" data-ch="${i + 2}" aria-labelledby="t-${p.key}">
     <div class="card card-part" data-part="${p.key}">
-      <p class="micro part-top"><span>${p.label === p.part ? p.label : `${p.label} · ${p.part}`}</span><span>${h.time}</span></p>
+      <p class="micro part-top"><span>hoje</span><span>${h.time}</span></p>
       <h2 class="habit-name" id="t-${p.key}">${h.name}</h2>
       <p class="habit-state"></p>
       <div class="habit-actions">
@@ -112,7 +112,7 @@ $("#partChaps").innerHTML = PARTS.map((p, i) => {
       </div>
       <p class="micro sub-label">esta semana</p>
       <div class="week"></div>
-      <p class="micro sub-label">metas de ${p.label}</p>
+      <p class="micro sub-label">metas</p>
       <ul class="part-goals goals"></ul>
     </div>
   </section>`;
@@ -178,7 +178,7 @@ function renderGoals() {
   PARTS.forEach((p) => {
     const list = $(`.card-part[data-part="${p.key}"] .part-goals`);
     const mine = lista.filter((g) => areaDe(g) === p.key);
-    list.innerHTML = mine.length ? mine.map((g) => goalLi(g, false)).join("") : `<li class="empty">nenhuma meta de ${p.label} no painel.</li>`;
+    list.innerHTML = mine.length ? mine.map((g) => goalLi(g, false)).join("") : `<li class="empty">nenhuma ainda. cria na aba Planos do painel.</li>`;
     fillGoalText(list);
   });
 }
@@ -219,7 +219,7 @@ function renderHabits() {
     const h = H[p.habit], c = habitInfo(k, h.id);
     partDone[p.key] = !!c;
     const card = $(`.card-part[data-part="${p.key}"]`);
-    card.querySelector(".habit-state").textContent = c ? (c.viaTreino ? "feito: teu treino de hoje está no painel" : `feito às ${c.hora}`) : "ainda não, hoje.";
+    card.querySelector(".habit-state").textContent = c ? (c.viaTreino ? "feito pelo treino do painel" : `feito às ${c.hora}`) : h.sub;
     const b = card.querySelector('[data-act="toggle"]');
     b.innerHTML = c ? `${ICON.x} desfazer` : `${ICON.check} marcar feito`;
     b.classList.toggle("ghost", !!c);
@@ -346,7 +346,7 @@ function renderStreak() {
   $("#streakFoot").innerHTML = broke
     ? `<span class="broke">quebrou no dia ${broke.dia} (${fmtD(broke.falhou)}). regra é regra: recomeçou hoje.</span>${best ? `melhor tentativa: ${best} dias.` : ""}`
     : dayN > 21 ? "<b>21 dias seguidos.</b> desafio concluído."
-    : `dia ${dayN}, <b>${run} ${run === 1 ? "dia" : "dias"} seguidos</b>, faltam ${21 - dayN}.${best ? ` recorde: ${best}.` : ""}`;
+    : `hoje é o <b>dia ${dayN}</b>. faltam ${21 - dayN}.${best ? ` recorde: ${best} dias.` : ""}`;
   $("#weekBars").innerHTML = [6, 5, 4, 3, 2, 1, 0].map((back) => {
     const d = addDays(new Date(), -back), k = dayKey(d);
     const n = HABITS.filter((h) => habitInfo(k, h.id)).length;

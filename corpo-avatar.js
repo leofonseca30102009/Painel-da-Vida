@@ -4,9 +4,12 @@
 // Corpo: manequim masculino realista; as animações do X Bot (Mixamo) são transferidas para o esqueleto dele.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 
 // corpo: manequim masculino do Mixamo (corpo.glb, só malha e esqueleto) · animações: X Bot (Mixamo)
 const MODEL = "corpo.glb?v=1";
+// andar e correr: do Mixamo, feitos para este manequim (sem malha, no lugar) · gestos (sim, não, cabisbaixo): do X Bot
+const ANDAR = "corpo-andar.fbx?v=1", CORRER = "corpo-correr.fbx?v=1";
 const ANIMS = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb";
 const canvas = document.getElementById("runner");
 const ring = document.getElementById("focusRing");
@@ -87,11 +90,12 @@ function nod(name) {
   a.reset().setLoop(THREE.LoopOnce, 1).setEffectiveWeight(1).fadeIn(0.15).play();
 }
 
-// o corpo (pessoa real, masculino) e as animações (do X Bot) vêm de arquivos diferentes:
-// as animações são transferidas osso a osso para o esqueleto do corpo (mesmos nomes do Mixamo).
-const loader = new GLTFLoader();
+// o corpo e as animações vêm de arquivos diferentes: as animações são transferidas
+// osso a osso para o esqueleto do corpo (mesmos nomes do Mixamo).
+const loader = new GLTFLoader(), fbx = new FBXLoader();
 const ld = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
-Promise.all([ld(MODEL), ld(ANIMS)]).then(([body, anim]) => {
+const ldF = (url, nome) => new Promise((res, rej) => fbx.load(url, (o) => { o.animations.forEach((c) => (c.name = nome)); res(o); }, undefined, rej));
+Promise.all([ld(MODEL), ld(ANIMS), ldF(ANDAR, "walk"), ldF(CORRER, "run")]).then(([body, anim, andar, correr]) => {
   model = body.scene;
   model.scale.setScalar(0.8);
   scene.add(model);
@@ -108,7 +112,12 @@ Promise.all([ld(MODEL), ld(ANIMS)]).then(([body, anim]) => {
     w.renderOrder = 1;
     m.parent.add(w);
   });
-  const clips = retarget(anim.scene, model, anim.animations);
+  const gestos = anim.animations.filter((c) => ["sad_pose", "agree", "headShake"].includes(c.name));
+  const clips = [
+    ...retarget(anim.scene, model, gestos),
+    ...retarget(andar, model, andar.animations),
+    ...retarget(correr, model, correr.animations),
+  ];
   model.rotation.y = FACING;
   mixer = new THREE.AnimationMixer(model);
   clips.forEach((clip) => {
@@ -139,7 +148,7 @@ Promise.all([ld(MODEL), ld(ANIMS)]).then(([body, anim]) => {
 // 2) a cada quadro, rotação no mundo do dst = rotação no mundo do src × diferença fixa entre os dois em repouso.
 function retarget(src, dst, clips) {
   const S = {}, T = {};
-  src.traverse((o) => { if (o.isBone) S[o.name.replace(/^mixamorig:?/, "")] = o; });
+  src.traverse((o) => { if (o.isBone) S[o.name.replace(/^mixamorig\d*:?/, "")] = o; });
   dst.traverse((o) => { if (o.isBone) T[o.name] = o; });
   const names = Object.keys(T).filter((n) => S[n]);
   const order = names.slice().sort((a, b) => depth(T[a]) - depth(T[b]));
@@ -254,10 +263,10 @@ renderer.setAnimationLoop(() => {
   // postura contínua: a energia anda devagar até o valor novo (a melhora aparece aos poucos)
   Enow += (E - Enow) * (1 - Math.exp(-dt * 1.5));
   play(Enow >= 0.62 ? "run" : "walk");
-  const speed = lerp(0.6, 1.05, sm(0.15, 0.6, Enow));
+  const speed = lerp(0.8, 1, sm(0.15, 0.6, Enow));
   mixer.update(dt * speed * (reduce ? 0.5 : 1));
-  if (add.sad_pose) add.sad_pose.setEffectiveWeight(1 - sm(0.2, 0.55, Enow));
-  if (head) head.rotation.x += lerp(0.38, -0.12, sm(0.15, 0.85, Enow));
+  if (add.sad_pose) add.sad_pose.setEffectiveWeight(0.55 * (1 - sm(0.2, 0.55, Enow)));
+  if (head) head.rotation.x += lerp(0.22, -0.06, sm(0.15, 0.85, Enow));
   travelled += dt * (Enow >= 0.62 ? 3.2 : lerp(0.7, 1.3, sm(0.15, 0.6, Enow))) * (reduce ? 0.5 : 1);
   ground.material.uniforms.uOff.value.set(travelled * Math.sin(FACING), -travelled * Math.cos(FACING));
 

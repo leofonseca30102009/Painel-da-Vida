@@ -8,17 +8,21 @@
   <meta name="theme-color" content="#0c1a20">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://images.unsplash.com">
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg">
-  <link rel="stylesheet" href="corpo.css">
+  <link rel="stylesheet" href="corpo.css?v=7">
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
-    <p class="micro">painel pessoal · 2026</p>
-    <p class="loader-logo">Painel<i>/</i>da Vida</p>
-    <p class="micro loader-note">preparando o teu dia</p>
+    <div class="ld-fig" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><g class="ld-base"><circle cx="14" cy="4" r="2.4"/><path d="M7.5 21.5l3.4-6 3.2 2.6v3.4M10.9 15.5l1.3-5.8 3.8 3.2 3.3.5M12.2 9.7L8.2 11.3 6.3 14.4"/></g></svg>
+      <svg viewBox="0 0 24 24" class="ld-fill" id="ldFill"><g><circle cx="14" cy="4" r="2.4"/><path d="M7.5 21.5l3.4-6 3.2 2.6v3.4M10.9 15.5l1.3-5.8 3.8 3.2 3.3.5M12.2 9.7L8.2 11.3 6.3 14.4"/></g></svg>
+    </div>
+    <svg class="ld-pulse" viewBox="0 0 240 40" aria-hidden="true"><path pathLength="100" d="M0 22h70l8-14 10 28 9-20 6 6h137"/></svg>
+    <p class="micro ld-kicker">corpo · aquecendo</p>
+    <p class="ld-title">preparando <em>teu corpo.</em></p>
+    <p class="micro loader-note" id="ldStep">lendo teus dias</p>
     <p class="loader-pct"><b id="pct">00</b>%</p>
     <div class="gate" id="gate" hidden>
       <p class="gate-msg" id="gateMsg">entra no Painel da Vida primeiro. o boneco usa a mesma conta.</p>
@@ -29,10 +33,6 @@
 
   <!-- palco -->
   <div class="stage" aria-hidden="true">
-    <div class="room" id="room">
-      <img class="room-photo" id="roomPhoto" alt="">
-      <div class="painting"><img id="paintingPhoto" alt=""></div>
-    </div>
     <div class="scene-dots" id="sceneDots">
       <canvas id="runner"></canvas>
       <div class="focus-ring" id="focusRing"><i></i><i></i><i></i><b></b></div>
@@ -41,13 +41,13 @@
   </div>
 
   <main class="chapters">
-    <!-- 00 a sala: só o quadro (metas e tarefas ficam no painel) -->
+    <!-- 00 abertura: o boneco inteiro e a saudação -->
     <section class="chap chap-room" data-ch="0" aria-labelledby="t-room">
       <div class="room-center">
         <p class="micro rule-label" id="heroDate"></p>
         <h1 class="room-title" id="t-room">cada passo é <em>um dia</em>.</h1>
         <p class="room-sub"><span id="greet">bom dia</span>, Leo.</p>
-        <p class="micro scroll-cue"><span class="mouse" aria-hidden="true"><i></i></span>rola uma vez pra entrar</p>
+        <p class="micro scroll-cue"><span class="mouse" aria-hidden="true"><i></i></span>rola ou arrasta pra começar</p>
       </div>
     </section>
 
@@ -78,7 +78,7 @@
   </main>
 
   <header class="hud">
-    <a class="brand" href="#" aria-label="Painel da Vida, voltar à sala">Painel<i>/</i>da Vida</a>
+    <a class="brand" href="#" aria-label="Painel da Vida, voltar ao começo">Painel<i>/</i>da Vida</a>
     <nav class="timeline" aria-label="Capítulos">
       <div class="rail" aria-hidden="true"><i id="railFill"></i></div>
       <ol id="timelineDots"></ol>
@@ -102,13 +102,13 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/banco.js"></script>
-  <script src="corpo.js"></script>
+  <script src="corpo.js?v=7"></script>
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
     } }
   </script>
-  <script type="module" src="corpo-avatar.js?v=5"></script>
+  <script type="module" src="corpo-avatar.js?v=9"></script>
 </body>
 </html>

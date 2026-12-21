@@ -1924,6 +1924,79 @@ body:has(#cn-cta:not([hidden])) .lado-claude { display: grid; }
   .hj-hero .ag-rod { justify-content: center; }
   .hj-hero .cn-cta { width: 100%; justify-content: center; padding: 10px 14px; }
 }
+/* ===================================================================
+   Carbono (dez/2026): fibra de carbono feita só com CSS, um fio vermelho
+   de detalhe e uma malha de pontos em onda que se mexe devagar.
+   Tudo para quieto com "reduzir movimento".
+   =================================================================== */
+:root:root:root {
+  --vermelho: #d6283a; --vermelho-2: #ff4757;
+  /* trama de carbono: quadradinhos em diagonal, bem escuros */
+  --carbono:
+    linear-gradient(27deg, #121212 5px, transparent 5px) 0 5px,
+    linear-gradient(207deg, #121212 5px, transparent 5px) 10px 0,
+    linear-gradient(27deg, #1b1b1b 5px, transparent 5px) 0 10px,
+    linear-gradient(207deg, #1b1b1b 5px, transparent 5px) 10px 5px,
+    linear-gradient(90deg, #161616 10px, transparent 10px),
+    linear-gradient(#171717 25%, #141414 25%, #141414 50%, transparent 50%, transparent 75%, #1e1e1e 75%, #1e1e1e);
+  --malha: radial-gradient(circle, rgba(255, 255, 255, .22) 0 1.1px, transparent 1.6px);
+}
+html, body { background-color: #070707; }
+/* a placa vira carbono, com uma vinheta escura por cima */
+#app.wrap { isolation: isolate; background: radial-gradient(120% 70% at 80% 0%, rgba(255, 255, 255, .05), transparent 60%), linear-gradient(180deg, rgba(8, 8, 8, .55), rgba(8, 8, 8, .82)), var(--carbono); background-color: #121212; background-size: auto, auto, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px; }
+@media (max-width: 48rem) { #app.wrap { background: radial-gradient(120% 40% at 90% 0%, rgba(255, 255, 255, .05), transparent 60%), linear-gradient(180deg, rgba(8, 8, 8, .5), rgba(8, 8, 8, .85) 60%), var(--carbono); background-color: #121212; background-size: auto, auto, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px; } }
+/* o "V" da foto: uma faixa cinza e um fio vermelho cruzando o canto de cima */
+#app.wrap::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto 0; height: 460px; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent calc(80% - 1px), rgba(214, 40, 58, .75) 80%, rgba(214, 40, 58, .75) calc(80% + 3px), transparent calc(80% + 4px)),
+    linear-gradient(118deg, transparent 82%, rgba(214, 40, 58, .12) 82%, rgba(214, 40, 58, .04) 92%, transparent 92%),
+    linear-gradient(62deg, transparent 87%, rgba(255, 255, 255, .05) 87%, rgba(255, 255, 255, .02) 93%, transparent 93%);
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent); mask-image: linear-gradient(180deg, #000 40%, transparent); }
+/* brilho que passa devagar pela placa, como luz batendo no carbono */
+#app.wrap::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .045) 50%, transparent 60%) 0 0 / 300% 100% no-repeat; }
+.lado { background: linear-gradient(180deg, rgba(10, 10, 10, .6), rgba(10, 10, 10, .92)), var(--carbono); background-size: auto, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px; }
+
+/* vermelho só nos detalhes: aba ativa, contador, ofensiva acesa */
+.lado .tab[aria-selected="true"] { position: relative; }
+.lado .tab[aria-selected="true"]::before { content: ""; position: absolute; left: -1px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--vermelho-2); box-shadow: 0 0 12px rgba(255, 71, 87, .7); }
+.lado .tab[aria-selected="true"] svg { color: var(--vermelho-2); }
+.badge { background: var(--vermelho); color: #fff; }
+.lado-nome i { color: var(--vermelho-2); }
+@media (max-width: 48rem) { .bnav button[aria-current="page"]:not(.casa) svg { color: var(--vermelho-2); } }
+.hj-hero .ag-ic { color: var(--vermelho-2); background: rgba(214, 40, 58, .12); box-shadow: inset 0 0 0 1px rgba(214, 40, 58, .35); }
+
+/* hero: malha de pontos em onda (a segunda foto) */
+.hj-hero::after { inset: 0; right: 0; top: 0; width: auto; height: auto; border: 0; border-radius: inherit; box-shadow: none;
+  background: var(--malha) 0 0 / 9px 9px;
+  -webkit-mask-image: radial-gradient(55% 140% at 78% 40%, #000 0%, rgba(0, 0, 0, .45) 35%, transparent 70%); mask-image: radial-gradient(55% 140% at 78% 40%, #000 0%, rgba(0, 0, 0, .45) 35%, transparent 70%);
+  -webkit-mask-size: 160% 100%; mask-size: 160% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; opacity: .55; }
+.hj-hero { background: radial-gradient(90% 120% at 100% 0%, rgba(255, 255, 255, .06), transparent 60%), linear-gradient(180deg, #151515, #0e0e0e); }
+
+/* cartões: borda que acende de leve ao passar a setinha */
+@media (hover: hover) and (pointer: fine) {
+  .card, .modulo, .hj-hero { transition: border-color .25s ease, box-shadow .25s ease, transform .34s var(--pop, ease); }
+  .card:hover, .modulo:hover { border-color: rgba(255, 255, 255, .16); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #app.wrap::before { animation: brilhoCarbono 16s ease-in-out infinite; }
+  @keyframes brilhoCarbono { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
+  .hj-hero::after { animation: ondaMalha 12s ease-in-out infinite alternate; }
+  @keyframes ondaMalha { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0% 0; mask-position: 0% 0; } }
+  /* o fio vermelho entra desenhando ao abrir */
+  #app.wrap::after { animation: fioEntra 1.1s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes fioEntra { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+  /* a aba ativa da barra lateral acende */
+  .lado .tab[aria-selected="true"]::before { animation: acende .45s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes acende { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* a seta do próximo passo dá um empurrãozinho de tempos em tempos */
+  .hj-hero .ag-ic svg { animation: empurra 3.6s ease-in-out infinite; }
+  @keyframes empurra { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(3px); } 90% { transform: translateX(-1px); } }
+  /* saudação e cartão do próximo passo entram em sequência */
+  .entra .hj-hero .lead { animation: entra .5s var(--spring) .05s both; }
+  .entra .hj-hero #hj-agora { animation: entra .5s var(--spring) .14s both; }
+}
 </style>
 </head>
 <body>

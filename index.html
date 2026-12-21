@@ -2541,6 +2541,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   const METRICAS = [['abordados', 'Abordados', 'Leads que você contatou', 'abordado'], ['respostas', 'Responderam', 'Qualquer resposta', 'respondeu'], ['interessados', 'Interessados', 'Pediu preço ou exemplo', 'interessado'], ['propostas', 'Propostas', 'Proposta enviada', 'proposta'], ['fechados', 'Fechados', 'Virou cliente', 'fechado']];
   const nichos = () => listaPerfil('nichos', []).filter((n) => n && n.id && n.nome);
   const metaLeads = () => (S.perfil && isNum(S.perfil.meta_leads_dia) ? S.perfil.meta_leads_dia : 10);
+  // a missão diária "Abordar N leads" pode ser desligada em Configurações (padrão: ligada)
+  const missaoLeads = () => !(S.perfil && S.perfil.missao_leads === false);
   const PERFIL_PADRAO = { meta_sono: 7, meta_exercicio: 30, meta_leitura: 10, meta_agua: 2 };
   const P = () => ({ ...PERFIL_PADRAO, ...(S.perfil || {}) });
   const fH = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm ? `${hh} h ${mm} min` : `${hh} h`; };
@@ -4874,7 +4876,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     const alvoT = Math.min(3, ts.length);
     const l = [{ k: 'tarefas', nome: alvoT ? `Concluir ${alvoT} ${alvoT === 1 ? 'tarefa' : 'tarefas'}` : 'Planejar e concluir uma tarefa', feito: alvoT > 0 && feitas >= alvoT, prog: alvoT ? `${Math.min(feitas, alvoT)}/${alvoT}` : '0/1', principal: true }];
     const reg = !!S.dias.get(d); l.push({ k: 'registro', nome: 'Registrar o dia', feito: reg, prog: reg ? '1/1' : '0/1' });
-    if (abasVisiveis().includes('trabalho') && nichos().length && ehUtil(d)) { const n = somaProspEntre(d, d, 'abordados'); const m = metaLeads(); l.push({ k: 'leads', nome: `Abordar ${m} leads`, feito: n >= m, prog: `${Math.min(n, m)}/${m}` }); }
+    if (missaoLeads() && abasVisiveis().includes('trabalho') && nichos().length && ehUtil(d)) { const n = somaProspEntre(d, d, 'abordados'); const m = metaLeads(); l.push({ k: 'leads', nome: `Abordar ${m} leads`, feito: n >= m, prog: `${Math.min(n, m)}/${m}` }); }
     return l;
   }
   const diaCumprido = (d) => missoesDo(d)[0].feito;
@@ -5026,7 +5028,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       const abreP = () => { S.workView = 'prosp'; try { localStorage.setItem('pv-workview', 'prosp'); } catch (e) { /* sem armazenamento */ } showTab('trabalho'); };
       const fus = S.projetos.filter((p) => etapaDe(p) === 'Mensagem enviada' && p.datas && p.datas.abordado).filter((p) => { const n = diasEntre(p.datas.abordado, hoje); const fx = p.fu || []; return (n >= 2 && n <= 4 && !fx.includes('f1')) || (n >= 5 && n <= 8 && !fx.includes('f2')); });
       if (fus.length) out.push({ k: 'Follow-up', t: fus.length === 1 ? `Chamar de novo: ${fus[0].academia}` : `${fus.length} follow-ups para mandar hoje`, s: 'quem não respondeu', bt: 'Abrir', fn: abreP });
-      if (ehUtil(hoje)) { const n = somaProspEntre(hoje, hoje, 'abordados'); const m = metaLeads(); if (n < m) out.push({ k: 'Prospecção', t: `Abordar mais ${m - n} ${m - n === 1 ? 'lead' : 'leads'}`, s: `${n} de ${m} hoje`, bt: 'Abrir', fn: abreP }); }
+      if (missaoLeads() && ehUtil(hoje)) { const n = somaProspEntre(hoje, hoje, 'abordados'); const m = metaLeads(); if (n < m) out.push({ k: 'Prospecção', t: `Abordar mais ${m - n} ${m - n === 1 ? 'lead' : 'leads'}`, s: `${n} de ${m} hoje`, bt: 'Abrir', fn: abreP }); }
     }
     if (!out.length && noite() && !lidoEm(hoje)) out.push({ k: 'Antes de dormir', t: 'Ler a palavra de hoje', s: leituraDe(hoje)[1], bt: 'Ler', fn: () => openPalavra(hoje) });
     if (!out.length && !S.tarefas.some((t) => t.data === hoje)) out.push({ k: 'Planejar', t: 'Nada planejado para hoje', s: 'monte o seu dia', bt: 'Planejar', fn: () => showTab('tarefas') });
@@ -6399,6 +6401,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       return { node: w, get: () => { const nm = a1.value.trim(); if (!nm) return null; const ex = n.id ? n : nichos().find((x) => x.nome.toLowerCase() === nm.toLowerCase()); return { id: ex && ex.id ? ex.id : 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nome: nm, desc: a2.value.trim() }; } };
     }, 'Nicho', 6);
     const metaL = field('Meta de leads por dia útil', 'cfg-leads', { type: 'number', inputmode: 'numeric', min: '1', max: '200', value: String(metaLeads()) });
+    const missaoL = el('label', 'chk'); { const c = el('input'); c.type = 'checkbox'; c.id = 'cfg-missao-leads'; c.checked = missaoLeads(); missaoL.append(c, document.createTextNode(' Mostrar "Abordar leads" nas missões do dia')); }
     const nomesCli = Array.from(new Set(S.clientes.map((c) => c.nome).filter(Boolean)));
     const dl = el('datalist'); dl.id = 'cfg-cli-dl'; nomesCli.forEach((n) => dl.appendChild(new Option(n, n)));
     const recEd = linhasEd('Entregas que se repetem toda semana', recorrentes(), (r) => {
@@ -6412,7 +6415,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     const frasesEd = linhasEd('Frases do dia (aparecem em Planos)', frases(), (f) => { const t = el('textarea', 'field'); t.rows = 2; t.value = f || ''; t.placeholder = 'Uma frase que te move'; t.maxLength = 300; t.setAttribute('aria-label', 'Frase'); return { node: t, get: () => t.value.trim() || null }; }, 'Frase', 60);
     const vis = (k) => visiveis.includes(k);
     const corpo = [h('Você'), nome, blocoAvisos(), blocoConector(), abasBox, h('Tarefas'), areasEd.node, fixEd.node];
-    if (vis('trabalho')) corpo.push(h('Trabalho'), nichosEd.node, metaL, recEd.node);
+    if (vis('trabalho')) corpo.push(h('Trabalho'), nichosEd.node, missaoL, metaL, recEd.node);
     if (vis('dinheiro')) corpo.push(h('Dinheiro'), catSEd.node, catEEd.node);
     corpo.push(h('Inspiração'), frasesEd.node);
     sheet('Configurações', corpo, () => {
@@ -6425,7 +6428,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       const fixMudou = JSON.stringify(fx) !== JSON.stringify(fixasAtivas());
       const frasesL = frasesEd.get().slice(0, 200);
       const doc = { ...(S.perfil || {}), frases: frasesL.length && JSON.stringify(frasesL) !== JSON.stringify(FRASES_PADRAO) ? frasesL : null, nome: $('#cfg-nome').value.trim(), abas, abasV: 6, areas: areasL.length ? areasL : AREAS_PADRAO, recorrentes: recs, fixas: fx,
-        nichos: nichosL, meta_leads_dia: isNum(ml) && ml > 0 ? Math.round(ml) : metaLeads(), cats_saida: cs.length ? cs : CATS_SAIDA, cats_entrada: ce.length ? ce : CATS_ENTRADA };
+        nichos: nichosL, meta_leads_dia: isNum(ml) && ml > 0 ? Math.round(ml) : metaLeads(), missao_leads: $('#cfg-missao-leads') ? $('#cfg-missao-leads').checked : missaoLeads(), cats_saida: cs.length ? cs : CATS_SAIDA, cats_entrada: ce.length ? ce : CATS_ENTRADA };
       if (fixMudou && fx.length && !(S.perfil && S.perfil.fixas && S.perfil.fixas.length)) doc.fixasDesde = HOJE();
       return write((db) => db.doc('config/perfil').set(doc), 'Configurações salvas');
     });

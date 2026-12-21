@@ -35,10 +35,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
-scene.add(new THREE.HemisphereLight(0xdff0ff, 0x1d3550, 2.2));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2a2a, 2.2));
 const key = new THREE.DirectionalLight(0xffffff, 3);
 key.position.set(2.5, 4, 3);
-const rim = new THREE.DirectionalLight(0x7cc4ff, 3.2);
+const rim = new THREE.DirectionalLight(0xffd9dc, 2.4); // contraluz levemente quente
 rim.position.set(-3, 2.5, -3);
 scene.add(key, rim);
 
@@ -48,7 +48,7 @@ const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(14, 14),
   new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uOff: { value: new THREE.Vector2() }, uColor: { value: new THREE.Color(0x8fcaff) } },
+    uniforms: { uOff: { value: new THREE.Vector2() }, uColor: { value: new THREE.Color(0xd8d8d8) } },
     vertexShader: "varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: `uniform vec2 uOff; uniform vec3 uColor; varying vec2 vP;
       void main(){
@@ -63,7 +63,7 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
-const clay = new THREE.MeshStandardMaterial({ color: 0xb9c9d8, roughness: 0.5, metalness: 0.05 });
+const clay = new THREE.MeshStandardMaterial({ color: 0xd6d6d6, roughness: 0.5, metalness: 0.05 });
 const wire = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.35, depthWrite: false });
 
 let model, mixer, head;

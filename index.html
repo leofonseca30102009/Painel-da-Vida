@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://bible-api.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://bible-api.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Painel da Vida</title>
 <meta name="description" content="Rotina, tarefas, treinos, trabalho, planos e dinheiro num lugar só.">
 <script>try { var t = localStorage.getItem('pv-tema'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
-<meta name="theme-color" content="#e4e4e9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#080706">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Painel">
@@ -18,6 +17,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
 <style>
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
@@ -1616,6 +1618,239 @@ body { overscroll-behavior-y: contain; }
 .pp-funil div { background: var(--fill); border-radius: 12px; padding: 10px 12px; }
 .pp-funil b { display: block; font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; }
 .pp-funil span { font-size: 12.5px; color: var(--fg-2); }
+/* ===================================================================
+   Visual do Previo (dez/2026): o mesmo layout, com a pele do Previo.
+   Fundo quase preto, o conteúdo numa placa de âmbar escuro e os cartões
+   pretos suspensos em cima dela. Âmbar vivo só na ação principal, no ativo
+   e nos botões flutuantes. Verde para dinheiro que entra, vermelho para erro.
+   Onest no texto; Sora nos títulos e números. Sempre escuro.
+   =================================================================== */
+:root:root:root {
+  color-scheme: dark;
+  --font: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Sora", "Onest", system-ui, sans-serif;
+  --breu: #080706; --carvao: #0e0c0a; --carvao-2: #171410; --carvao-3: #211d17;
+  --linha: rgba(255, 236, 210, .08); --linha-2: rgba(255, 236, 210, .14); --linha-forte: rgba(255, 236, 210, .40);
+  --tx: #f6f1e9; --tx-2: #bdb4a6; --tx-3: #958b7d;
+  --ambar: #ffb020; --ambar-claro: #ffd27a; --on-ambar: #1f1400;
+  --grad-ambar: linear-gradient(135deg, #ffd27a 0%, #ffb020 42%, #ff8a1f 100%);
+  --grad-ativo: linear-gradient(100deg, rgba(255, 186, 60, .34) 0%, rgba(255, 150, 40, .12) 55%, rgba(255, 150, 40, 0) 100%);
+  --grad-pressionado: linear-gradient(135deg, rgba(255, 200, 100, .34), rgba(255, 138, 31, .12)), #15110c;
+  --placa-1: #6f6347; --placa-2: #5a5039; --placa-3: #3a3326; --brilho-placa: rgba(255, 214, 140, .10);
+  --tx-placa: #f6f1e9; --tx-placa-2: #ebe3d2; --vidro-placa: rgba(14, 12, 10, .42);
+  --grad-placa: radial-gradient(70% 55% at 85% -10%, var(--brilho-placa), rgba(255, 176, 32, 0) 70%), linear-gradient(172deg, var(--placa-1) 0%, var(--placa-2) 42%, var(--placa-3) 100%);
+  --grad-placa-cel: radial-gradient(90% 30% at 90% 0%, var(--brilho-placa), rgba(255, 176, 32, 0) 70%), linear-gradient(180deg, var(--placa-1) 0%, var(--placa-2) 520px, var(--placa-3) 100%);
+  --luz-borda: inset 0 1px 0 rgba(255, 236, 210, .09);
+  --sombra-card: var(--luz-borda), 0 1px 2px rgba(0, 0, 0, .35), 0 6px 14px -4px rgba(0, 0, 0, .40), 0 22px 44px -18px rgba(0, 0, 0, .62);
+  --sombra-peca: var(--luz-borda), 0 1px 2px rgba(0, 0, 0, .3), 0 8px 18px -8px rgba(0, 0, 0, .55);
+  --sombra-btn: inset 0 1px 0 rgba(255, 236, 210, .10), 0 1px 2px rgba(0, 0, 0, .3), 0 6px 14px -6px rgba(0, 0, 0, .55);
+  --brilho-ambar: 0 8px 22px -8px rgba(255, 150, 30, .65), 0 2px 6px -2px rgba(255, 150, 30, .4);
+  --r-placa: 28px; --r-card: 22px; --r-peca: 16px; --r-ctl: 14px;
+  /* nomes que o resto do CSS usa */
+  --bg: var(--breu); --panel: var(--carvao); --panel-2: var(--carvao-2);
+  --fg: var(--tx); --fg-2: var(--tx-2); --fg-3: var(--tx-3);
+  --sep: var(--linha); --fill: rgba(255, 236, 210, .05); --fill-2: rgba(255, 236, 210, .09);
+  --accent: var(--ambar); --on-accent: var(--on-ambar);
+  --ok: #4fd894; --bad: #ff7a6e; --warn: #f5a524; --muted-bar: #3a3127;
+  /* cores dos dados: quentes e legíveis no preto; âmbar fica para tarefas (a ação do dia) */
+  --sono: #a493ff; --exercicio: #4fd894; --humor: #ff9a62; --energia: #63c9e2; --dinheiro: #ffc24a; --tarefas: #ffb020;
+  --shadow: var(--sombra-card);
+  --glass-hi: rgba(255, 236, 210, .10); --glass-edge: var(--linha-2); --glass-fill: var(--carvao-2); --glass-shadow: var(--sombra-btn);
+  --lg-top: rgba(255, 236, 210, .07); --lg-bot: rgba(255, 236, 210, .02); --lg-borda: rgba(255, 236, 210, .12); --lg-sombra: 0 8px 22px -8px rgba(0, 0, 0, .6);
+}
+html { background: var(--breu); scrollbar-color: #3a3127 transparent; }
+body { background: var(--breu); color: var(--tx); font-family: var(--font); line-height: 1.5; caret-color: var(--ambar); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(50% 40% at 0% 100%, rgba(255, 138, 31, .10), transparent 70%), radial-gradient(40% 30% at 100% 0%, rgba(255, 176, 32, .06), transparent 70%); }
+::selection { background: rgba(255, 176, 32, .32); color: #fff; }
+:focus-visible { outline: 2px solid var(--ambar); }
+h1, h2, h3, .hj-h, .sec-h h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; }
+
+/* ---------- placa: o conteúdo de cada tela fica nela ---------- */
+#app.wrap { position: relative; background: var(--grad-placa); border: 1px solid var(--linha); border-radius: var(--r-placa); box-shadow: inset 0 1px 0 rgba(255, 236, 210, .14), 0 30px 80px -30px rgba(0, 0, 0, .9); margin-block: 16px 24px; padding-block: 28px 48px; padding-inline: 32px; --fg: var(--tx-placa); --fg-2: var(--tx-placa-2); --fg-3: var(--tx-placa-2); color: var(--tx-placa); }
+@media (max-width: 48rem) {
+  #app.wrap { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 100dvh; background: var(--grad-placa-cel); padding-inline: max(16px, env(safe-area-inset-left, 0px)); padding-top: 20px; padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+}
+/* dentro de cartão, janela e lista volta o cinza de sempre */
+:is(.card, .sheet, .modulo, .gv-painel, .lat-lista, .lq, .toast, .es, .auth-card, .frase, .palavra, .ofen, .bnav, .mes-card) { --fg: var(--tx); --fg-2: var(--tx-2); --fg-3: var(--tx-3); color: var(--tx); }
+
+/* ---------- topo ---------- */
+.date { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--tx-placa-2); }
+h1 { font-size: clamp(26px, 4.2vw, 32px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+.lead { color: var(--tx-placa-2); font-size: 15px; }
+#resumo .lead b, .lead b { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ambar-claro); }
+/* botões redondos do topo: menu, ofensiva, conta */
+.menu-btn, .ofs-btn, .conta-btn { background: var(--carvao-2) !important; background-image: none !important; border: 1px solid var(--linha-2) !important; box-shadow: var(--sombra-btn) !important; color: var(--tx) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.menu-btn, .conta-btn { width: 44px; height: 44px; }
+.ofs-btn { height: 44px; font-family: var(--font-display); font-weight: 600; font-size: 16px; color: var(--tx-2) !important; }
+.ofs-btn.on { color: var(--ambar) !important; border-color: rgba(255, 196, 90, .5) !important; }
+.ofs-btn.on b { color: var(--tx); }
+@media (hover: hover) and (pointer: fine) { .menu-btn:hover, .ofs-btn:hover, .conta-btn:hover { transform: translateY(-2px); background: var(--carvao-3) !important; } }
+/* abas do computador: trilho escuro, ativa com brilho âmbar */
+.tabs { background: rgba(14, 12, 10, .5) !important; border: 1px solid var(--linha) !important; box-shadow: none !important; border-radius: 999px; padding: 4px; }
+.tab { color: var(--tx-2); font-weight: 500; border-radius: 999px; }
+.tab:hover { color: var(--tx); }
+.tab:not([aria-selected="true"]):hover { background: rgba(255, 236, 210, .06) !important; box-shadow: none !important; }
+.tab[aria-selected="true"] { background: var(--grad-pressionado) !important; color: var(--tx); box-shadow: inset 0 0 0 1px rgba(255, 196, 90, .6), inset 0 1px 0 rgba(255, 230, 180, .22), 0 8px 20px -10px rgba(255, 160, 40, .55) !important; }
+.tab[aria-selected="true"] svg { color: var(--ambar); }
+.badge { background: var(--ambar); color: var(--on-ambar); font-weight: 700; }
+
+/* ---------- cartões: pretos suspensos ---------- */
+.card, .modulo, .mes-card, .frase, .palavra, .ofen.card, #resumo .card, #resumo .card.sw, #resumo .card.gasto, #resumo #hj-lemb, #resumo #hj-entregas, #resumo #hj-din, #resumo .ofen.viva {
+  background: var(--carvao) !important; border: 1px solid var(--linha); border-radius: var(--r-card); box-shadow: var(--sombra-card); }
+.card h3, .card-h h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; }
+.sec-h h2, .hj-h { font-size: 20px; color: var(--tx-placa); }
+.sub { color: var(--fg-2); }
+.big, .saldo2 b, .hj-cont b, .of-n b, .vs-it b, .es .v, .ring-num .n, .pp-funil b, .emp-kpi .v { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; }
+.hj-cont b { color: var(--ambar); }
+.es { background: var(--carvao-2); border: 1px solid var(--linha); border-radius: var(--r-peca); }
+.es.en svg, .es.en .v { color: var(--ok); }
+.saldo2 b.vazio { color: var(--ambar); }
+/* "E agora?": cartão preto com o botão âmbar (no lugar do azul animado) */
+#resumo .agora { background: var(--carvao) !important; animation: none; color: var(--tx); border: 1px solid var(--linha); box-shadow: var(--sombra-card); }
+#resumo .agora::before { display: none; }
+#resumo .agora .ag-t { color: var(--tx); font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; }
+#resumo .agora .ag-s, #resumo .agora .ag-k { color: var(--tx-2); }
+#resumo .agora .ag-ic { background: rgba(255, 176, 32, .14); color: var(--ambar); box-shadow: inset 0 0 0 1px rgba(255, 196, 90, .3); }
+#resumo .agora .btn:not(.soft) { background: var(--grad-ambar) !important; color: var(--on-ambar) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--brilho-ambar); }
+#resumo .agora .btn.soft { background: var(--vidro-placa); color: var(--tx); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.agora { border-left: 1px solid var(--linha); }
+.ag-k { color: var(--ambar); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+/* módulos (atalhos da Hoje) */
+.modulo { border-radius: var(--r-peca) !important; box-shadow: var(--sombra-peca); font-weight: 500 !important; }
+.modulo i { background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent); }
+/* frase do dia e palavra da noite */
+.frase .fq { color: var(--ambar); font-family: var(--font-display); }
+.palavra .pv-go { background: var(--grad-ambar); color: var(--on-ambar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--brilho-ambar); }
+.palavra .pv-ic { background: rgba(255, 176, 32, .14); color: var(--ambar); }
+.ofen.ok .of-fogo, .mp-head .of-fogo, #resumo .ofen.viva .of-fogo, #resumo .ofen.viva .of-n b { color: var(--ambar); }
+
+/* ---------- botões ---------- */
+.btn { min-height: 44px; padding: 0 20px; font-weight: 600; background: var(--grad-ambar); color: var(--on-ambar); border: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--brilho-ambar); }
+.btn:hover { opacity: 1; }
+.btn:disabled { opacity: .45; }
+.btn.sm { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.btn.soft, .btn.tint { background: var(--vidro-placa); background-image: none; color: var(--fg); border: 0; box-shadow: inset 0 0 0 1px var(--linha-forte), var(--sombra-btn); }
+.card .btn.soft, .sheet .btn.soft, .card .btn.tint, .sheet .btn.tint { background: rgba(255, 236, 210, .04); box-shadow: inset 0 0 0 1px var(--linha-2), var(--sombra-btn); }
+.btn.soft:hover, .btn.tint:hover { background: rgba(255, 236, 210, .08); }
+/* botão pequeno no título de uma seção ou cartão é ação secundária: contorno (o âmbar fica para a ação principal) */
+:is(.sec-h, .card-h) .btn.sm:not(.danger):not(.soft) { background: rgba(255, 236, 210, .04); color: var(--tx); box-shadow: inset 0 0 0 1px var(--linha-forte), var(--sombra-btn); }
+:is(.sec-h, .card-h) .btn.sm:not(.danger):not(.soft) svg { color: var(--ambar); }
+.btn.danger { background: rgba(255, 122, 110, .12); background-image: none; color: var(--bad); border: 0; box-shadow: inset 0 0 0 1px rgba(255, 122, 110, .35); }
+.btn.google { background: var(--carvao-2); color: var(--tx); box-shadow: inset 0 0 0 1px var(--linha-2); }
+.pp-acoes .btn.ok { background: var(--ok); color: #04210f; }
+.btn::after { background: radial-gradient(120% 90% at var(--gx, 50%) var(--gy, 0%), rgba(255, 245, 225, .35), rgba(255, 255, 255, 0) 60%); }
+.icon-btn { color: var(--tx-3); }
+.icon-btn:hover { background: rgba(255, 236, 210, .06); color: var(--tx); }
+.sw-arr, .mes-seta { background: var(--carvao-2); color: var(--tx); border: 1px solid var(--linha-2); box-shadow: var(--sombra-btn); }
+.mes-seta { border-radius: 50%; }
+.link { color: var(--ambar); }
+.link.strong { color: var(--ambar); }
+/* Conectar ao Claude e Pedir ao Claude: pílula escura com o ícone na cor do Claude */
+.cn-cta { background: var(--vidro-placa); color: var(--tx); font-weight: 600; box-shadow: inset 0 0 0 1px var(--linha-forte), var(--sombra-btn); }
+.cn-cta svg { color: #e8916f; }
+.claude-bt { background: var(--carvao) !important; background-image: none !important; border: 1px solid var(--linha) !important; box-shadow: var(--sombra-peca) !important; color: var(--tx); font-weight: 600; border-radius: var(--r-peca); }
+
+/* ---------- pílulas e segmentos ---------- */
+.seg, .wseg { background: rgba(14, 12, 10, .5) !important; border: 1px solid var(--linha) !important; border-radius: 999px !important; padding: 3px; box-shadow: none !important; }
+.seg button, .wseg button { border-radius: 999px; color: var(--tx-2); font-weight: 500; }
+.seg button:hover { color: var(--tx); }
+.seg button[aria-pressed="true"], .wseg button[aria-pressed="true"] { background: var(--grad-pressionado) !important; color: var(--tx); box-shadow: inset 0 0 0 1px rgba(255, 196, 90, .6), inset 0 1px 0 rgba(255, 230, 180, .22), 0 8px 20px -10px rgba(255, 160, 40, .55) !important; }
+.pill-b { min-height: 36px; padding: 0 16px; border: 1px solid var(--linha-2); background: var(--vidro-placa); box-shadow: var(--sombra-btn); color: var(--fg-2); font-weight: 500; }
+.card .pill-b, .sheet .pill-b { background: rgba(255, 236, 210, .04); }
+.pill-b:hover { color: var(--fg); border-color: var(--linha-forte); }
+.pill-b[aria-pressed="true"] { color: var(--tx); border-color: rgba(255, 196, 90, .6); background: var(--grad-pressionado); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .22), 0 8px 20px -10px rgba(255, 160, 40, .55); }
+.pill-b .n, .pill-b[aria-pressed="true"] .n { background: rgba(0, 0, 0, .25); color: inherit; }
+.pill-b[aria-pressed="true"] .n { color: var(--ambar-claro); }
+.chk { background: var(--carvao-2); border: 1px solid var(--linha); border-radius: var(--r-ctl); }
+.chk input { accent-color: var(--ambar); }
+select.st { background: color-mix(in srgb, var(--c) 14%, transparent); }
+
+/* ---------- campos ---------- */
+.field, select.field, textarea.field { background: var(--carvao-2); border: 1px solid var(--linha-2); border-radius: var(--r-ctl); color: var(--tx); transition: border-color .18s, box-shadow .18s; }
+.field::placeholder, input::placeholder, textarea::placeholder { color: var(--tx-3); opacity: 1; }
+.field:hover { border-color: rgba(255, 236, 210, .22); }
+.field:focus { background: var(--carvao-2); border-color: rgba(255, 176, 32, .7); box-shadow: 0 0 0 3px rgba(255, 176, 32, .15); }
+.row > label, .row > .lbl { color: var(--tx-2); font-weight: 500; font-size: 14px; }
+.task .edit { background: var(--carvao-2); border-color: rgba(255, 176, 32, .7); }
+
+/* ---------- marcar feito ---------- */
+.check { border: 2px solid var(--tx-3); }
+.task.done .check, .hj-tf.done .check, .lemb-it.done .check { background: var(--grad-ambar); border-color: transparent; color: var(--on-ambar); box-shadow: 0 4px 12px -4px rgba(255, 150, 30, .6); }
+.check svg { color: var(--on-ambar); }
+.ring .track { stroke: rgba(255, 176, 32, .16); }
+.ring .arc { stroke: var(--ambar); }
+.hj-barra { background: rgba(255, 236, 210, .08); }
+.hj-barra i { background: var(--grad-ambar); }
+
+/* ---------- janelas (folhas), menu, aviso ---------- */
+.scrim { background: rgba(4, 3, 2, .62); }
+.sheet { background: var(--carvao); border: 1px solid var(--linha-2); border-bottom: 0; border-radius: var(--r-placa) var(--r-placa) 0 0; box-shadow: 0 24px 64px -16px rgba(0, 0, 0, .85); }
+.sheet-h { background: var(--carvao); }
+.sheet-h h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; }
+.grabber { background: rgba(255, 236, 210, .16); }
+.toast { background: #1c1813 !important; color: var(--tx) !important; border: 1px solid var(--linha-2) !important; box-shadow: 0 12px 30px -6px rgba(0, 0, 0, .6); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.gv-fundo { background: rgba(4, 3, 2, .62); }
+.gv-painel { background: #0b0a08; border-right: 1px solid var(--linha); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .9); }
+.gv-av { background: var(--grad-ambar); color: var(--on-ambar); font-family: var(--font-display); font-weight: 600; }
+.gv-nome { font-family: var(--font-display); font-weight: 600; }
+.gv-item { border-radius: var(--r-peca); border: 1px solid transparent; color: var(--tx-2); font-size: 15px; }
+.gv-item svg { color: var(--tx-3); }
+.gv-item:hover, .gv-item:focus-visible { background: rgba(255, 236, 210, .04); color: var(--tx); }
+.gv-item[aria-current="page"] { background: var(--grad-ativo); border-color: rgba(255, 196, 90, .22); color: var(--tx); font-weight: 600; }
+.gv-item[aria-current="page"] svg { color: var(--ambar); }
+.gv-item.cl svg { color: #e8916f; }
+.notice { background: rgba(245, 165, 36, .12); border: 1px solid rgba(245, 165, 36, .3); color: var(--tx); }
+.loading { background: var(--breu); color: var(--tx-3); }
+.ptr { background: var(--carvao-2); color: var(--ambar); box-shadow: var(--sombra-btn), inset 0 0 0 1px var(--linha-2); }
+
+/* ---------- estados vazios ---------- */
+.empty, .hj-vazio { color: var(--tx-3); }
+.empty-chart { color: var(--tx-3); }
+/* cartão vazio: borda tracejada direto na placa, como as colunas vazias do Previo */
+.card.empty-goal { background: rgba(14, 12, 10, .22) !important; border: 1px dashed rgba(255, 236, 210, .24); box-shadow: none; justify-items: center; text-align: center; padding: 28px 18px; --fg: var(--tx-placa); --fg-2: var(--tx-placa-2); --fg-3: var(--tx-placa-2); }
+.card.empty-goal .empty { color: var(--tx-placa-2); font-size: 15px; padding: 0; }
+.card.empty-goal .actions:empty { display: none; }
+
+/* ---------- barra de baixo flutuante (celular) ---------- */
+@media (max-width: 48rem) {
+  .bnav { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); height: 68px; padding: 0 6px; align-items: center !important; border-radius: 24px; border: 1px solid var(--linha-2) !important; background: rgba(14, 12, 10, .86) !important; -webkit-backdrop-filter: blur(18px) saturate(140%) !important; backdrop-filter: blur(18px) saturate(140%) !important; box-shadow: var(--luz-borda), 0 18px 40px -12px rgba(0, 0, 0, .8) !important; }
+  .bnav button { min-height: 56px; border-radius: 16px; color: var(--tx-3); font-size: 12px; font-weight: 500; gap: 3px; }
+  .bnav button svg { width: 22px; height: 22px; }
+  .bnav button[aria-current="page"]:not(.casa) { color: var(--tx); }
+  .bnav button[aria-current="page"]:not(.casa) svg { color: var(--ambar); }
+  .bnav button.casa { flex: 0 0 64px; min-height: 56px; align-content: center; }
+  .bnav button.casa i { width: 54px; height: 54px; margin-top: 0; border-radius: 18px; background: var(--grad-ambar); color: var(--on-ambar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--brilho-ambar); }
+  .bnav button.casa i svg { width: 26px; height: 26px; }
+  .casa-dica { display: none; }
+  .bnav .badge { top: 6px; }
+  .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  #dinheiro .fab { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+.leque-fundo { background: rgba(4, 3, 2, .55); }
+.lq > span { background: var(--carvao-2); border: 1px solid var(--linha-2); color: var(--tx); box-shadow: var(--sombra-btn); font-weight: 500; }
+.lq i { background: var(--carvao-2); border: 1px solid var(--linha-2); box-shadow: var(--sombra-peca); }
+.lq[aria-current="page"] i { box-shadow: 0 0 0 2px var(--ambar), var(--sombra-peca); }
+
+/* ---------- botões flutuantes: âmbar, quadrado arredondado ---------- */
+.fab { width: 56px; height: 56px; border-radius: 18px; background: var(--grad-ambar); color: var(--on-ambar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--brilho-ambar), 0 12px 28px -10px rgba(0, 0, 0, .7); }
+.fab svg { width: 26px; height: 26px; }
+.lat-alca { background: var(--grad-ambar) !important; color: var(--on-ambar) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), -3px 6px 18px -6px rgba(255, 150, 30, .7) !important; }
+.lat-lista { background: rgba(14, 12, 10, .92); border: 1px solid var(--linha-2); border-right: 0; -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: var(--luz-borda), -12px 18px 40px -12px rgba(0, 0, 0, .8); }
+.lat-lista .acao { color: var(--tx-2); font-weight: 500; }
+.acao i { border-radius: var(--r-peca); background: color-mix(in srgb, var(--c) 18%, var(--carvao-2)); color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent), var(--sombra-peca); }
+
+/* ---------- gráficos ---------- */
+.tick, .ref-t { fill: var(--tx-3); font-family: var(--font); }
+.gridl { stroke: var(--linha); }
+
+/* ---------- entrar ---------- */
+.auth { background: var(--breu); }
+.auth-card { background: var(--carvao); border: 1px solid var(--linha); border-radius: var(--r-placa); box-shadow: var(--sombra-card); }
+.auth-logo { background: var(--grad-ambar); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--brilho-ambar); }
+.auth-logo svg circle { stroke: rgba(31, 20, 0, .3); }
+.auth-logo svg path { stroke: var(--on-ambar); }
+.auth-card h1 { font-family: var(--font-display); font-weight: 600; }
+.auth-msg { background: var(--carvao-2); }
 </style>
 </head>
 <body>
@@ -5847,8 +6082,8 @@ body { overscroll-behavior-y: contain; }
   function aplicaTema(t) {
     try { if (t === 'auto') localStorage.removeItem('pv-tema'); else localStorage.setItem('pv-tema', t); } catch (e) { /* sem armazenamento */ }
     if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
-    const escuro = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    $$('meta[name="theme-color"]').forEach((m) => { m.setAttribute('content', escuro ? '#000000' : '#e4e4e9'); m.removeAttribute('media'); });
+    // o visual é sempre o escuro do Previo: a barra do celular fica na cor do fundo
+    $$('meta[name="theme-color"]').forEach((m) => { m.setAttribute('content', '#080706'); m.removeAttribute('media'); });
     renderAll();
   }
   try { const t0 = localStorage.getItem('pv-tema'); if (t0) aplicaTema(t0); } catch (e) { /* sem armazenamento */ }
@@ -5910,12 +6145,9 @@ body { overscroll-behavior-y: contain; }
     recEd.node.appendChild(dl);
     const catSEd = chips('Categorias de saída', catsDe('saida'), 'Nova categoria', 20);
     const catEEd = chips('Categorias de entrada', catsDe('entrada'), 'Nova categoria', 20);
-    let temaAtual = 'auto'; try { temaAtual = localStorage.getItem('pv-tema') || 'auto'; } catch (e) { /* sem armazenamento */ }
-    const temaF = segField('Aparência', 'cfg-tema', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']], temaAtual);
-    temaF.addEventListener('click', () => setTimeout(() => aplicaTema($('#cfg-tema').dataset.value || 'auto'), 0));
     const frasesEd = linhasEd('Frases do dia (aparecem em Planos)', frases(), (f) => { const t = el('textarea', 'field'); t.rows = 2; t.value = f || ''; t.placeholder = 'Uma frase que te move'; t.maxLength = 300; t.setAttribute('aria-label', 'Frase'); return { node: t, get: () => t.value.trim() || null }; }, 'Frase', 60);
     const vis = (k) => visiveis.includes(k);
-    const corpo = [h('Você'), nome, temaF, blocoAvisos(), blocoConector(), abasBox, h('Tarefas'), areasEd.node, fixEd.node];
+    const corpo = [h('Você'), nome, blocoAvisos(), blocoConector(), abasBox, h('Tarefas'), areasEd.node, fixEd.node];
     if (vis('trabalho')) corpo.push(h('Trabalho'), nichosEd.node, metaL, recEd.node);
     if (vis('dinheiro')) corpo.push(h('Dinheiro'), catSEd.node, catEEd.node);
     corpo.push(h('Inspiração'), frasesEd.node);

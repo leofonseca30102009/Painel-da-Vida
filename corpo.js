@@ -536,6 +536,8 @@ addEventListener("touchstart", (e) => {
   tq = { x: t.clientX, y: t.clientY, dx: 0, t0: performance.now(), eixo: null, sobe: canScrollInside(e.target, -1), desce: canScrollInside(e.target, 1) };
 }, { passive: true });
 addEventListener("touchmove", (e) => {
+  // tela parada: o dedo só rola algo quando começou em cima de um card com conteúdo sobrando
+  if (e.cancelable && !(tq && (tq.sobe || tq.desce)) && !e.target.closest("input, select")) e.preventDefault();
   if (!tq) return;
   const t = e.touches[0], dx = t.clientX - tq.x, dy = t.clientY - tq.y;
   if (!tq.eixo && Math.hypot(dx, dy) > 10) tq.eixo = Math.abs(dx) > Math.abs(dy) ? "x" : "y";

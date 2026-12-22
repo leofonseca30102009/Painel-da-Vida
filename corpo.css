@@ -280,6 +280,7 @@ button.chip:hover { border-color: var(--accent); color: var(--ink); }
 @media (max-width: 760px) {
   :root { --inset: 14px; --foot: 72px; }
   html, body { touch-action: none; }
+  body { position: fixed; inset: 0; width: 100%; }
   .card { touch-action: pan-y; }
   .so-pc, .mouse { display: none; }
   .so-cel { display: inline; }

@@ -457,14 +457,42 @@ addEventListener("wheel", (e) => {
   quietUntil = now + 180;
   go(cur + Math.sign(e.deltaY));
 }, { passive: false });
-let touchY = null;
-addEventListener("touchstart", (e) => { touchY = canScrollInside(e.target, 1) || canScrollInside(e.target, -1) ? null : e.touches[0].clientY; }, { passive: true });
+// dedo na tela: pro lado sempre troca de capítulo (mesmo em cima do card) e o boneco gira junto com o dedo;
+// pra cima e pra baixo também troca, menos quando o card ainda tem o que rolar
+let tq = null;
+addEventListener("touchstart", (e) => {
+  if (tq?.eixo === "x") soltar(0);
+  tq = null;
+  if (e.touches.length > 1 || anim || !$("#loader").classList.contains("done")) return;
+  const t = e.touches[0];
+  tq = { x: t.clientX, y: t.clientY, dx: 0, t0: performance.now(), eixo: null, sobe: canScrollInside(e.target, -1), desce: canScrollInside(e.target, 1) };
+}, { passive: true });
+addEventListener("touchmove", (e) => {
+  if (!tq) return;
+  const t = e.touches[0], dx = t.clientX - tq.x, dy = t.clientY - tq.y;
+  if (!tq.eixo && Math.hypot(dx, dy) > 10) tq.eixo = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+  if (tq.eixo !== "x") return;
+  if (e.cancelable) e.preventDefault();
+  tq.dx = dx;
+  if (!reduce) pos = clamp(cur - clamp(dx / W, -1, 1) * 0.6, 0, LAST);
+}, { passive: false });
+function soltar(passo) {
+  const alvo = Math.max(0, Math.min(LAST, cur + passo));
+  cur = alvo;
+  if (pos !== alvo) anim = { from: pos, to: alvo, t0: performance.now(), dur: reduce ? 1 : 300 + Math.abs(alvo - pos) * 600, solto: true };
+}
 addEventListener("touchend", (e) => {
-  if (touchY == null) return;
-  const dy = touchY - e.changedTouches[0].clientY;
-  if (Math.abs(dy) > 40 && !anim) go(cur + Math.sign(dy));
-  touchY = null;
+  const q = tq; tq = null;
+  if (!q || !q.eixo) return;
+  if (q.eixo === "x") {
+    const rapido = performance.now() - q.t0 < 300;
+    soltar(Math.abs(q.dx) > (rapido ? 30 : W * 0.18) ? -Math.sign(q.dx) : 0);
+    return;
+  }
+  const dy = q.y - e.changedTouches[0].clientY;
+  if (Math.abs(dy) > 40 && !(dy > 0 ? q.desce : q.sobe)) go(cur + Math.sign(dy));
 });
+addEventListener("touchcancel", () => { if (tq?.eixo === "x") soltar(0); tq = null; });
 addEventListener("keydown", (e) => {
   if (e.target.closest("input, select, textarea")) return;
   if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); if (!anim) go(cur + 1); }
@@ -478,7 +506,7 @@ let hudIdx = -1;
 function frame(now) {
   if (anim) {
     const k = clamp((now - anim.t0) / anim.dur);
-    pos = lerp(anim.from, anim.to, ease(k));
+    pos = lerp(anim.from, anim.to, anim.solto ? 1 - Math.pow(1 - k, 3) : ease(k)); // solto pelo dedo: já vem em movimento
     if (k >= 1) { pos = anim.to; anim = null; quietUntil = now + 180; }
   }
   window.__pos = pos;

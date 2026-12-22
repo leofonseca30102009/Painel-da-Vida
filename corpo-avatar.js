@@ -18,15 +18,17 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // capítulos 0–7 do corpo.js: início, você, mente, fôlego, energia, mãos, recuperação, desafio
 // bone: onde a câmera olha · dist: distância · shift: quanto o corpo fica à direita da tela (o card fica à esquerda)
 // distN: distância no celular (corpo inteiro maior, ocupando a tela)
+// yaw: de que lado a câmera olha, em graus (0 = perfil, 90 = de frente, negativo = por trás) · pitch: altura (negativo = de baixo)
+// cada capítulo tem o seu ângulo: a câmera gira em volta do boneco ao passar de um para o outro
 const SHOTS = [
-  { bone: null, dist: 5.8, distN: 4.6, shift: 0, feetW: 0.58, feet: "__feetN" },
-  { bone: null, dist: 5, distN: 4.2, shift: 0 },
-  { bone: "Head", dist: 1.25, shift: 0.13, up: 0.07, key: "mente" },
-  { bone: "Spine2", dist: 1.9, shift: 0.13, key: "folego" },
-  { bone: "Spine", dist: 1.9, shift: 0.13, key: "energia" },
-  { bone: "RightHand", dist: 1.5, shift: 0.13, key: "maos" },
-  { bone: "LeftLeg", dist: 2.1, shift: 0.13, key: "recuperacao" },
-  { bone: null, dist: 7, distN: 9, shift: 0.17, feet: "__feetD" },
+  { bone: null, dist: 5.8, distN: 4.6, shift: 0, feetW: 0.58, feet: "__feetN", yaw: 20, pitch: 2 },
+  { bone: null, dist: 5, distN: 4.2, shift: 0, yaw: 58, pitch: 2 },
+  { bone: "Head", dist: 1.25, shift: 0.13, up: 0.07, key: "mente", yaw: 82, pitch: 4 },
+  { bone: "Spine2", dist: 1.9, shift: 0.13, key: "folego", yaw: 38, pitch: -8 },
+  { bone: "Spine", dist: 1.9, shift: 0.13, key: "energia", yaw: 108, pitch: 10 },
+  { bone: "RightHand", dist: 1.5, shift: 0.13, key: "maos", yaw: 62, pitch: 12 },
+  { bone: "LeftLeg", dist: 2.1, shift: 0.13, key: "recuperacao", yaw: -52, pitch: 4 },
+  { bone: null, dist: 7, distN: 9, shift: 0.17, feet: "__feetD", yaw: 42, pitch: 2 },
 ];
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -228,30 +230,31 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-// onde a câmera fica e pra onde olha em cada capítulo
+// alvo, distância e ângulo da câmera em cada capítulo
 const tmp = new THREE.Vector3();
+const RAD = Math.PI / 180;
 function shotFor(i, out) {
   const s = SHOTS[i];
   const narrow = w <= 760;
   const dist = narrow && s.distN ? s.distN : s.dist;
   const half = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const shiftW = (narrow ? 0 : s.shift) * 2 * half * camera.aspect;
-  let T;
   if (s.bone && smoothBone[s.bone]) {
-    T = smoothBone[s.bone].clone();
-    if (narrow) T.y -= half * 0.35; // no celular o card fica embaixo: a parte do corpo sobe
+    out.look.copy(smoothBone[s.bone]);
+    if (narrow) out.look.y -= half * 0.35; // no celular o card fica embaixo: a parte do corpo sobe
   } else {
     // corpo inteiro: pés na linha da régua (no celular ela fica logo acima do card de números)
     const feetY = narrow ? Math.min(0.75, Math.max(0.3, window[s.feet || "__feetN"] || 0.62)) : s.feetW || 0.68;
-    T = new THREE.Vector3(0, (feetY - 0.5) * 2 * half, 0);
+    out.look.set(0, (feetY - 0.5) * 2 * half, 0);
   }
-  out.cam.set(T.x - shiftW, T.y + 0.08 * dist * 0.3, T.z + dist);
-  out.look.set(T.x - shiftW, T.y, T.z);
+  out.dist = dist;
+  out.yaw = s.yaw * RAD;
+  out.pitch = s.pitch * RAD;
+  out.shift = (narrow ? 0 : s.shift) * 2 * half * camera.aspect;
   return out;
 }
-const A = { cam: new THREE.Vector3(), look: new THREE.Vector3() };
-const B = { cam: new THREE.Vector3(), look: new THREE.Vector3() };
-const camPos = new THREE.Vector3(0, 1, 6), camLook = new THREE.Vector3(0, 0.5, 0);
+const shot = () => ({ look: new THREE.Vector3(0, 0.5, 0), dist: 6, yaw: 0, pitch: 0, shift: 0 });
+const A = shot(), B = shot(), cam = shot();
+const NUMS = ["dist", "yaw", "pitch", "shift"];
 let first = true;
 
 const clock = new THREE.Clock();
@@ -283,12 +286,15 @@ renderer.setAnimationLoop(() => {
   // câmera entre os dois capítulos vizinhos, conforme o passo da rolagem
   const a = Math.floor(pos), b = Math.min(SHOTS.length - 1, a + 1), f = pos - a;
   shotFor(a, A); shotFor(b, B);
-  const tc = A.cam.clone().lerp(B.cam, f), tl = A.look.clone().lerp(B.look, f);
   const k = first ? 1 : 1 - Math.exp(-dt * 9);
-  camPos.lerp(tc, k); camLook.lerp(tl, k);
   first = false;
-  camera.position.copy(camPos);
-  camera.lookAt(camLook);
+  // interpola o ângulo (e não a posição): a câmera dá a volta no corpo sem atravessar ele
+  cam.look.lerp(tmp.copy(A.look).lerp(B.look, f), k);
+  NUMS.forEach((n) => (cam[n] = lerp(cam[n], lerp(A[n], B[n], f), k)));
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch);
+  const lx = cam.look.x - cam.shift * cy, lz = cam.look.z + cam.shift * sy; // desloca para o lado da tela
+  camera.position.set(lx + cam.dist * cp * sy, Math.max(0.06, cam.look.y + cam.dist * Math.sin(cam.pitch)), lz + cam.dist * cp * cy);
+  camera.lookAt(lx, cam.look.y, lz);
 
   // anel de foco na parte do corpo do capítulo mais perto
   const near = Math.round(pos), s = SHOTS[near];

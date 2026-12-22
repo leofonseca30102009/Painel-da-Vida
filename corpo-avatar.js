@@ -15,21 +15,25 @@ const canvas = document.getElementById("runner");
 const ring = document.getElementById("focusRing");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// capítulos 0–7 do corpo.js: início, você, mente, fôlego, energia, mãos, recuperação, desafio
-// bone: onde a câmera olha · dist: distância · shift: quanto o corpo fica à direita da tela (o card fica à esquerda)
-// distN: distância no celular (corpo inteiro maior, ocupando a tela)
+// partes do corpo que um hábito pode ocupar (mesmas chaves do LUGARES no corpo.js)
+// bone: onde a câmera olha · dist: distância · distN: distância no celular · shift: quanto o corpo fica à direita (o card fica à esquerda)
 // yaw: de que lado a câmera olha, em graus (0 = perfil, 90 = de frente, negativo = por trás) · pitch: altura (negativo = de baixo)
-// cada capítulo tem o seu ângulo: a câmera gira em volta do boneco ao passar de um para o outro
+const VIEWS = {
+  cabeca: { bone: "Head", dist: 1.4, distN: 1.5, up: 0.07, yaw: 52, pitch: 4 },
+  peito: { bone: "Spine2", dist: 2, yaw: 34, pitch: -8 },
+  barriga: { bone: "Spine", dist: 2, yaw: 112, pitch: 10 },
+  maos: { bone: "RightHand", dist: 2.1, yaw: 84, pitch: 6 },
+  pernas: { bone: "LeftLeg", dist: 2.6, yaw: -48, pitch: 4 },
+};
+// capítulos 0–7 do corpo.js: início, você, os 5 hábitos (a parte do corpo vem de window.__lugar) e o desafio
 const SHOTS = [
-  { bone: null, dist: 5.8, distN: 4.6, shift: 0, feetW: 0.58, feet: "__feetN", yaw: 20, pitch: 2 },
-  { bone: null, dist: 5, distN: 4.2, shift: 0, yaw: 58, pitch: 2 },
-  { bone: "Head", dist: 1.25, shift: 0.13, up: 0.07, key: "mente", yaw: 82, pitch: 4 },
-  { bone: "Spine2", dist: 1.9, shift: 0.13, key: "folego", yaw: 38, pitch: -8 },
-  { bone: "Spine", dist: 1.9, shift: 0.13, key: "energia", yaw: 108, pitch: 10 },
-  { bone: "RightHand", dist: 1.5, shift: 0.13, key: "maos", yaw: 62, pitch: 12 },
-  { bone: "LeftLeg", dist: 2.1, shift: 0.13, key: "recuperacao", yaw: -52, pitch: 4 },
-  { bone: null, dist: 7, distN: 9, shift: 0.17, feet: "__feetD", yaw: 42, pitch: 2 },
+  { dist: 5.8, shift: 0, feetW: 0.6, yaw: 20, pitch: 2 },
+  { dist: 5, shift: 0.13, feetW: 0.82, yaw: 58, pitch: 2 },
+  { key: "mente" }, { key: "folego" }, { key: "energia" }, { key: "maos" }, { key: "recuperacao" },
+  { dist: 5, shift: 0.13, feetW: 0.82, yaw: 30, pitch: 2 },
 ];
+const shotOf = (i) => (SHOTS[i].key ? { shift: 0.13, ...(VIEWS[window.__lugar?.[SHOTS[i].key]] || VIEWS.peito), key: SHOTS[i].key } : SHOTS[i]);
+const ALTURA = 1.5; // altura do boneco na cena, com folga
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -103,7 +107,7 @@ Promise.all([ld(MODEL), ld(ANIMS), ldF(ANDAR, "walk"), ldF(CORRER, "run")]).then
   scene.add(model);
   const skinned = [];
   model.traverse((o) => {
-    if (o.isBone) SHOTS.forEach((s) => { if (s.bone && o.name === s.bone && !bones[s.bone]) bones[s.bone] = o; });
+    if (o.isBone) Object.values(VIEWS).forEach((s) => { if (o.name === s.bone && !bones[s.bone]) bones[s.bone] = o; });
     if (o.isBone && o.name === "Head") head = o;
     if (o.isMesh) { o.frustumCulled = false; if (o.isSkinnedMesh) skinned.push(o); }
   });
@@ -234,18 +238,20 @@ resize();
 const tmp = new THREE.Vector3();
 const RAD = Math.PI / 180;
 function shotFor(i, out) {
-  const s = SHOTS[i];
+  const s = shotOf(i);
   const narrow = w <= 760;
-  const dist = narrow && s.distN ? s.distN : s.dist;
-  const half = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const [y0, y1] = window.__livre?.[i] || [0.1, 0.55]; // celular: faixa livre da tela, acima do texto
+  let dist = narrow && s.distN ? s.distN : s.dist;
   if (s.bone && smoothBone[s.bone]) {
     out.look.copy(smoothBone[s.bone]);
-    if (narrow) out.look.y -= half * 0.35; // no celular o card fica embaixo: a parte do corpo sobe
+    if (narrow) out.look.y -= (0.5 - (y0 + y1) / 2) * 2 * dist * tan; // a parte do corpo fica no meio da faixa livre
   } else {
-    // corpo inteiro: pés na linha da régua (no celular ela fica logo acima do card de números)
-    const feetY = narrow ? Math.min(0.75, Math.max(0.3, window[s.feet || "__feetN"] || 0.62)) : s.feetW || 0.68;
-    out.look.set(0, (feetY - 0.5) * 2 * half, 0);
+    // corpo inteiro: no celular ele cabe na faixa livre, com os pés logo acima do texto
+    if (narrow) dist = Math.max(3.2, ALTURA / (Math.max(0.15, y1 - y0) * 2 * tan));
+    out.look.set(0, ((narrow ? y1 : s.feetW) - 0.5) * 2 * dist * tan, 0);
   }
+  const half = dist * tan;
   out.dist = dist;
   out.yaw = s.yaw * RAD;
   out.pitch = s.pitch * RAD;
@@ -277,7 +283,7 @@ renderer.setAnimationLoop(() => {
   model.updateMatrixWorld(true);
   for (const [n, b] of Object.entries(bones)) {
     b.getWorldPosition(tmp);
-    const up = SHOTS.find((s) => s.bone === n)?.up || 0;
+    const up = Object.values(VIEWS).find((s) => s.bone === n)?.up || 0;
     tmp.y += up;
     if (!smoothBone[n]) smoothBone[n] = tmp.clone();
     else smoothBone[n].lerp(tmp, 1 - Math.exp(-dt * 3));
@@ -297,7 +303,7 @@ renderer.setAnimationLoop(() => {
   camera.lookAt(lx, cam.look.y, lz);
 
   // anel de foco na parte do corpo do capítulo mais perto
-  const near = Math.round(pos), s = SHOTS[near];
+  const near = Math.round(pos), s = shotOf(near);
   if (ring) {
     if (s?.bone && smoothBone[s.bone]) {
       const p = smoothBone[s.bone].clone().project(camera);

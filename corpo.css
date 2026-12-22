@@ -254,8 +254,11 @@ em { font-style: normal; color: var(--ink-2); }
 
 .hud-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: 64px; padding: 0 var(--inset); display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); pointer-events: none; }
 .hud-foot::before { content: ""; position: absolute; inset: -40px 0 0; z-index: -1; background: linear-gradient(0deg, rgba(7, 7, 7, .75), rgba(7, 7, 7, 0)); }
-.corner { pointer-events: auto; display: flex; flex-direction: column; gap: 2px; text-align: left; font-size: 14px; color: var(--ink); min-height: 44px; justify-content: center; }
-.corner.next { text-align: right; align-items: flex-end; margin-left: auto; }
+.corner { pointer-events: auto; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14px; color: var(--ink); min-height: 44px; }
+.corner svg { flex: none; }
+.corner-txt { display: flex; flex-direction: column; gap: 2px; }
+.corner.next { text-align: right; margin-left: auto; }
+.so-cel { display: none; }
 .corner .micro { color: var(--ink-3); transition: color .2s; }
 .corner:hover .micro { color: var(--accent-2); }
 .corner[hidden] { display: none; }
@@ -280,7 +283,11 @@ button.chip:hover { border-color: var(--accent); color: var(--ink); }
 
 /* ---------- celular: boneco ocupando a tela, título curto em cima, card compacto embaixo ---------- */
 @media (max-width: 760px) {
-  :root { --inset: 14px; --foot: 58px; }
+  :root { --inset: 14px; --foot: 72px; }
+  html, body { touch-action: none; }
+  .card { touch-action: pan-y; }
+  .so-pc { display: none; }
+  .so-cel { display: inline; }
   .hud { height: 56px; gap: 12px; }
   .brand { font-size: 16px; }
   .timeline button span { display: none; }
@@ -300,7 +307,16 @@ button.chip:hover { border-color: var(--accent); color: var(--ink); }
   .scroll-cue { margin-top: 10px; }
   .mouse { display: none; }
   .hud-foot { height: var(--foot); }
-  .corner { font-size: 13px; }
+  /* passar de capítulo: botões grandes, com fundo, ao alcance do polegar */
+  .hud-foot { gap: 10px; border-top: 0; }
+  .corner { height: 52px; border-radius: 999px; border: 1px solid var(--line-2); background: #1d1d1d; font-size: 15px; font-weight: 600; transition: transform .2s var(--out), background .2s; }
+  .corner:active { transform: scale(.97); background: #2a2a2a; }
+  .corner svg { width: 22px; height: 22px; }
+  .corner.prev { flex: none; width: 52px; justify-content: center; }
+  .corner.prev .corner-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .corner.next { flex: 1; justify-content: space-between; padding: 0 18px 0 20px; text-align: left; }
+  .corner.next .corner-txt { flex-direction: row; align-items: baseline; gap: 8px; }
+  .corner.next .micro { color: var(--ink-2); }
 
   /* 01 você: números em grade de 3, régua logo acima */
   .card-stats { left: var(--inset); right: var(--inset); width: auto; top: auto; bottom: calc(var(--foot) + 10px); padding: 12px 14px; }

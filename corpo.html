@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg">
-  <link rel="stylesheet" href="corpo.css?v=11">
+  <link rel="stylesheet" href="corpo.css?v=12">
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -44,22 +44,22 @@
     <!-- 00 abertura: o boneco inteiro e a saudação -->
     <section class="chap chap-room" data-ch="0" aria-labelledby="t-room">
       <div class="room-center">
-        <p class="micro rule-label" id="heroDate"></p>
         <h1 class="room-title" id="t-room">cada passo é <em>um dia</em>.</h1>
         <p class="room-sub"><span id="greet">bom dia</span>, Leo.</p>
         <p class="micro scroll-cue"><span class="mouse" aria-hidden="true"><i></i></span><span class="so-pc">rola pra começar</span><span class="so-cel">arrasta pro lado pra começar</span></p>
       </div>
     </section>
 
-    <!-- 01 você: corpo inteiro, régua dos 5 -->
-    <section class="chap chap-you" data-ch="1" aria-labelledby="t-you">
-      <h2 class="sr" id="t-you">Você agora</h2>
-      <ol class="ruler" id="ruler" aria-label="Os 5 não-negociáveis de hoje"></ol>
-      <p class="ruler-foot"><span class="micro" id="moodLine"></span><span class="micro dim" id="moodSub"></span></p>
-      <aside class="card card-stats" aria-label="Teus números">
-        <p class="micro">teus números</p>
+    <!-- 01 você: corpo inteiro, como tá a semana e os 5 de hoje -->
+    <section class="chap chap-you" data-ch="1" aria-labelledby="moodLine">
+      <div class="card card-you">
+        <p class="card-top"><span class="micro">você agora</span></p>
+        <h2 class="habit-name" id="moodLine"></h2>
+        <p class="habit-state" id="moodSub"></p>
+        <p class="sub-label"><span>hábitos de hoje</span><span class="dim">toca pra marcar</span></p>
+        <ol class="ruler" id="ruler" aria-label="Os 5 hábitos de hoje"></ol>
         <dl class="stats" id="stats"></dl>
-      </aside>
+      </div>
     </section>
 
     <!-- 02–06 as partes do corpo (geradas pelo app.js) -->
@@ -67,12 +67,13 @@
 
     <!-- 07 desafio -->
     <section class="chap" data-ch="7" aria-labelledby="t-desafio">
-      <div class="card card-part">
-        <header class="card-head"><h2 id="t-desafio">dias completos</h2><p class="tally"><b id="streakDay">0</b> de 21</p></header>
-        <p class="rule">o dia conta quando os <b>5 hábitos</b> estão feitos. faltou um, recomeça do dia 1.</p>
+      <div class="card card-desafio">
+        <p class="card-top"><span class="micro">desafio de 21 dias</span></p>
+        <h2 class="habit-name" id="t-desafio"><span id="streakDay">0</span> de 21 dias</h2>
+        <p class="habit-state">um dia conta com os 5 hábitos feitos. faltou um, volta pro dia 1.</p>
         <div class="days" id="days"></div>
         <p class="streak-foot" id="streakFoot"></p>
-        <p class="micro sub-label">hábitos feitos por dia</p>
+        <p class="sub-label"><span>hábitos feitos por dia</span></p>
         <div class="week-bars" id="weekBars"></div>
       </div>
     </section>
@@ -87,11 +88,6 @@
     <a class="to-panel" href="index.html" id="toPanel">painel ↗</a>
     <p class="counter" aria-live="polite"><span id="chNum">00</span></p>
   </header>
-  <div class="chapter-text" id="chapter" aria-live="polite">
-    <p class="micro kicker" id="chKicker"></p>
-    <p class="chapter-title" id="chTitle"></p>
-    <p class="chapter-desc" id="chDesc"></p>
-  </div>
   <footer class="hud-foot">
     <button class="corner prev" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span class="corner-txt"><span class="micro">anterior</span><span id="prevName"></span></span></button>
     <button class="corner next" id="next"><span class="corner-txt"><span class="micro">próximo</span><span id="nextName"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -103,13 +99,13 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/banco.js"></script>
-  <script src="corpo.js?v=10"></script>
+  <script src="corpo.js?v=11"></script>
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
     } }
   </script>
-  <script type="module" src="corpo-avatar.js?v=12"></script>
+  <script type="module" src="corpo-avatar.js?v=13"></script>
 </body>
 </html>

@@ -9,11 +9,14 @@
 // Coleções novas (só desta tela):
 //   habitos_feitos/AAAA-MM-DD  {data, itens: {planejar: {hora}, ...}}
 //   habito_fotos/AAAA-MM-DD_id {data, habito, foto}            ← foto pequena (cabe no limite de 64 KB por registro)
+//   config/habitos             {itens: {ler: {name, sub, time, lugar}, ...}}  ← os 5 hábitos como o Leo editou
 //   config/desafio             {inicio, tentativas: [], quebra}
 // ?demo abre com dados de exemplo, sem conta e sem gravar nada.
 const $ = (s, el = document) => el.querySelector(s);
 const ICON = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  seta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  lapis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.2L16.2 4.6a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.2 19z"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg>',
@@ -26,24 +29,40 @@ if (EMBED) {
   document.querySelectorAll(".gate a, #toPanel").forEach((a) => (a.target = "_top"));
 }
 
-/* ---------- os 5 não-negociáveis e a parte do corpo de cada um ---------- */
-const HABITS = [
-  { id: "planejar", name: "planejar o dia", sub: "3 prioridades no papel, antes do celular", time: "06:30" },
-  { id: "treinar", name: "treinar 45 min", sub: "academia, corrida ou casa", time: "07:00" },
-  { id: "comer", name: "comer limpo", sub: "comida de verdade, zero açúcar", time: "12:00" },
-  { id: "ler", name: "ler 10 páginas", sub: "livro de papel, sem tela", time: "21:30" },
-  { id: "dormir", name: "dormir até as 23h", sub: "celular fora do quarto", time: "23:00" },
+/* ---------- os 5 hábitos (o Leo edita na própria aba; aqui ficam só os valores de fábrica) ---------- */
+const PADRAO = [
+  { id: "planejar", name: "planejar o dia", sub: "3 prioridades no papel, antes do celular", time: "06:30", lugar: "maos" },
+  { id: "treinar", name: "treinar 45 min", sub: "academia, corrida ou casa", time: "07:00", lugar: "pernas" },
+  { id: "comer", name: "comer limpo", sub: "comida de verdade, zero açúcar", time: "12:00", lugar: "barriga" },
+  { id: "ler", name: "ler 10 páginas", sub: "livro de papel, sem tela", time: "21:30", lugar: "cabeca" },
+  { id: "dormir", name: "dormir até as 23h", sub: "celular fora do quarto", time: "23:00", lugar: "peito" },
 ];
+const HABITS = PADRAO.map((h) => ({ ...h }));
 const H = Object.fromEntries(HABITS.map((h) => [h.id, h]));
-// mesma ordem dos SHOTS do corpo-avatar.js
+// partes do corpo que a câmera sabe visitar (mesmas chaves do VIEWS no corpo-avatar.js)
+const LUGARES = { cabeca: "cabeça", peito: "peito", barriga: "barriga", maos: "mãos", pernas: "pernas" };
+function aplicarHabitos(itens) {
+  HABITS.forEach((h, i) => {
+    const x = (itens || {})[h.id] || {}, p = PADRAO[i];
+    h.name = x.name || p.name;
+    h.sub = x.sub != null ? x.sub : p.sub;
+    h.time = /^\d\d:\d\d$/.test(x.time || "") ? x.time : p.time;
+    h.lugar = LUGARES[x.lugar] ? x.lugar : p.lugar;
+  });
+  window.__lugar = Object.fromEntries(PARTS.map((p) => [p.key, H[p.habit].lugar]));
+}
+// nome curto para a linha do tempo e os botões: "treinar 45 min" → "treinar"
+const curto = (h) => { const w = h.name.trim().split(/\s+/); return h.name.length <= 9 ? h.name : w[0].length >= 3 && !/^não$/i.test(w[0]) ? w[0] : w.slice(0, 2).join(" "); };
+// um capítulo por hábito, na ordem dos SHOTS do corpo-avatar.js. `key` é o que fica gravado nas metas (campo `corpo`)
 const PARTS = [
-  { key: "mente", label: "mente", part: "cabeça", habit: "ler", title: "como anda<em>tua cabeça.</em>" },
-  { key: "folego", label: "fôlego", part: "peito", habit: "treinar", title: "quanto ar<em>tu tem.</em>" },
-  { key: "energia", label: "energia", part: "barriga", habit: "comer", title: "o que<em>te abastece.</em>" },
-  { key: "maos", label: "mãos", part: "mãos", habit: "planejar", title: "o que tuas mãos<em>constroem.</em>" },
-  { key: "recuperacao", label: "recuperação", part: "pernas", habit: "dormir", title: "o corpo<em>se refaz dormindo.</em>" },
+  { key: "mente", label: "mente", habit: "ler" },
+  { key: "folego", label: "fôlego", habit: "treinar" },
+  { key: "energia", label: "energia", habit: "comer" },
+  { key: "maos", label: "mãos", habit: "planejar" },
+  { key: "recuperacao", label: "recuperação", habit: "dormir" },
 ];
 const P = Object.fromEntries(PARTS.map((p) => [p.key, p]));
+aplicarHabitos();
 
 const dayKey = (d = new Date()) => d.toLocaleDateString("sv-SE");
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -76,7 +95,7 @@ const treinoNo = (k) => D.treinos.some((t) => t.data === k);
 function habitInfo(k, id) {
   const it = itensDo(k)[id];
   if (it) return { hora: it.hora, foto: D.fotos.get(`${k}_${id}`)?.foto || null };
-  if (id === "treinar" && treinoNo(k)) return { hora: "treino registrado", viaTreino: true, foto: D.fotos.get(`${k}_${id}`)?.foto || null };
+  if (id === "treinar" && /trein|academ|muscul|corr/i.test(H.treinar.name) && treinoNo(k)) return { hora: "treino registrado", viaTreino: true, foto: D.fotos.get(`${k}_${id}`)?.foto || null };
   return null;
 }
 const dayDone = (k) => HABITS.every((h) => habitInfo(k, h.id));
@@ -88,11 +107,10 @@ async function write(fn, ok) {
 
 /* ---------- capítulos ---------- */
 const CH = [
-  { key: "inicio", name: "início" },
-  { key: "voce", name: "você", kicker: "energia · teus dados ao vivo", title: "como tu tá<em>indo.</em>",
-    desc: "ele anda no ritmo da tua semana: quanto mais tu cumpre, mais firme ele fica." },
-  ...PARTS.map((p) => ({ key: p.key, name: p.label, part: p, kicker: p.label === p.part ? p.label : `${p.label} · ${p.part}`, title: p.title })), // o hábito aparece só no cartão
-  { key: "desafio", name: "desafio", kicker: "desafio", title: "21 dias<em>seguidos.</em>", desc: "o dia conta quando tu faz os 5 hábitos. faltou um, volta pro dia 1." },
+  { name: "início" },
+  { name: "você" },
+  ...PARTS.map((p) => ({ get name() { return curto(H[p.habit]); } })),
+  { name: "desafio" },
 ];
 const LAST = CH.length - 1;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -100,23 +118,76 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 $("#partChaps").innerHTML = PARTS.map((p, i) => {
-  const h = H[p.habit];
+  const id = p.habit;
   return `<section class="chap" data-ch="${i + 2}" aria-labelledby="t-${p.key}">
     <div class="card card-part" data-part="${p.key}">
-      <p class="micro part-top"><span>hoje</span><span>${h.time}</span></p>
-      <h2 class="habit-name" id="t-${p.key}">${h.name}</h2>
-      <p class="habit-state"></p>
-      <div class="habit-actions">
-        <button class="btn" data-act="toggle" data-id="${h.id}"></button>
-        <button class="btn ghost snap" data-act="photo" data-id="${h.id}" hidden>${ICON.camera}</button>
+      <div class="ver">
+        <p class="card-top"><span class="micro lugar"></span><span class="hora"></span><button class="edit" data-act="edit" data-id="${id}">${ICON.lapis}</button></p>
+        <h2 class="habit-name" id="t-${p.key}"></h2>
+        <p class="habit-state"></p>
+        <div class="habit-actions">
+          <button class="btn" data-act="toggle" data-id="${id}"></button>
+          <button class="btn ghost snap" data-act="photo" data-id="${id}" hidden>${ICON.camera}</button>
+        </div>
+        <p class="sub-label"><span>últimos 7 dias</span><span class="week-n"></span></p>
+        <div class="week"></div>
+        <button class="sub-label abre-metas" data-metas aria-expanded="false"><span class="metas-n"></span>${ICON.seta}</button>
+        <div class="metas"><ul class="part-goals goals"></ul><button class="link" data-planos>criar ou mudar na aba Planos</button></div>
       </div>
-      <p class="micro sub-label">esta semana</p>
-      <div class="week"></div>
-      <p class="micro sub-label">metas</p>
-      <ul class="part-goals goals"></ul>
+      <form class="editar" data-id="${id}" hidden>
+        <p class="card-top"><span class="micro">editar hábito</span></p>
+        <label>o que fazer<input name="name" maxlength="40" required autocomplete="off"></label>
+        <label>detalhe<input name="sub" maxlength="60" autocomplete="off"></label>
+        <div class="dupla">
+          <label>horário<input name="time" type="time" required></label>
+          <label>parte do corpo<select name="lugar">${Object.entries(LUGARES).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
+        </div>
+        <div class="habit-actions"><button class="btn" type="submit">salvar</button><button class="btn ghost" type="button" data-cancelar>cancelar</button></div>
+      </form>
     </div>
   </section>`;
 }).join("");
+
+/* ---------- editar um hábito ---------- */
+function fecharEdicao() {
+  document.querySelectorAll(".editar:not([hidden])").forEach((f) => { f.hidden = true; f.previousElementSibling.hidden = false; });
+  afterRender();
+}
+document.addEventListener("click", (e) => {
+  const ed = e.target.closest('[data-act="edit"]');
+  if (ed) {
+    const h = H[ed.dataset.id], f = $(`.editar[data-id="${h.id}"]`);
+    ["name", "sub", "time", "lugar"].forEach((c) => (f.elements[c].value = h[c]));
+    f.hidden = false; f.previousElementSibling.hidden = true;
+    f.closest(".card").scrollTop = 0;
+    afterRender();
+  } else if (e.target.closest("[data-metas]")) {
+    const b = e.target.closest("[data-metas]"), on = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", on);
+    afterRender();
+    if (on) { const c = b.closest(".card"); c.scrollTop = c.scrollHeight; }
+  } else if (e.target.closest("[data-cancelar]")) fecharEdicao();
+  else if (e.target.closest("[data-planos]")) {
+    // dentro do painel troca de aba; em tela cheia abre o painel já em Planos
+    const aba = EMBED && window.parent !== window ? window.parent.document.getElementById("tab-planos") : null;
+    if (aba) aba.click(); else location.href = "index.html#planos";
+  }
+});
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest(".editar");
+  if (!f) return;
+  e.preventDefault();
+  const v = (c) => f.elements[c].value.trim();
+  if (!v("name")) { toast("escreve o que fazer"); return; }
+  if (!D.pronto) return;
+  const itens = { ...((D.habitos || {}).itens || {}), [f.dataset.id]: { name: v("name"), sub: v("sub"), time: v("time"), lugar: v("lugar") } };
+  D.habitos = { itens };
+  aplicarHabitos(itens);
+  document.activeElement?.blur?.();
+  fecharEdicao();
+  renderAll(); afterRender(); updateHud(hudIdx);
+  write((db) => db.doc("config/habitos").set({ itens }), "hábito salvo");
+});
 
 const chapEl = [...document.querySelectorAll(".chap")].sort((a, b) => a.dataset.ch - b.dataset.ch);
 let cardInfo = [];
@@ -127,7 +198,6 @@ function renderRoom() {
   const nome = (D.perfil && D.perfil.nome) || "Leo";
   $("#greet").textContent = (h < 5 ? "boa madrugada" : h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite");
   $(".room-sub").lastChild.textContent = `, ${nome}.${DEMO ? " (exemplo)" : ""}`;
-  $("#heroDate").textContent = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 }
 
 // apagar em dois toques (os dados são reais): o 1º arma, o 2º apaga
@@ -178,8 +248,9 @@ function renderGoals() {
   PARTS.forEach((p) => {
     const list = $(`.card-part[data-part="${p.key}"] .part-goals`);
     const mine = lista.filter((g) => areaDe(g) === p.key);
-    list.innerHTML = mine.length ? mine.map((g) => goalLi(g, false)).join("") : `<li class="empty">nenhuma ainda. cria na aba Planos do painel.</li>`;
+    list.innerHTML = mine.length ? mine.map((g) => goalLi(g, false)).join("") : `<li class="empty">nenhuma meta ligada a este hábito.</li>`;
     fillGoalText(list);
+    $(`.card-part[data-part="${p.key}"] .metas-n`).textContent = mine.length === 1 ? "1 meta ligada" : mine.length ? `${mine.length} metas ligadas` : "metas ligadas";
   });
 }
 document.addEventListener("click", (e) => {
@@ -209,16 +280,24 @@ let lastReason = "init";
 const WD = ["d", "s", "t", "q", "q", "s", "s"];
 function renderHabits() {
   const k = HOJE();
-  $("#ruler").innerHTML = HABITS.map((h, i) => {
+  $("#ruler").innerHTML = HABITS.map((h) => {
     const c = habitInfo(k, h.id);
-    return `<li class="${c ? "done" : ""}"><button data-act="toggle" data-id="${h.id}" aria-pressed="${!!c}" aria-label="${c ? "Desfazer" : "Marcar feito"}: ${h.name}">
-      <span class="pt"></span><span class="num">0${i + 1}</span><span class="lab">${h.id}</span></button></li>`;
+    return `<li class="${c ? "done" : ""}"><button data-act="toggle" data-id="${h.id}" aria-pressed="${!!c}"><span class="pt">${ICON.check}</span><span class="lab"></span></button></li>`;
   }).join("");
+  $("#ruler").querySelectorAll("button").forEach((b, i) => { // texto do usuário entra como texto puro
+    const h = HABITS[i];
+    b.querySelector(".lab").textContent = curto(h);
+    b.setAttribute("aria-label", `${b.getAttribute("aria-pressed") === "true" ? "Desfazer" : "Marcar feito"}: ${h.name}`);
+  });
   const partDone = {};
   PARTS.forEach((p) => {
     const h = H[p.habit], c = habitInfo(k, h.id);
     partDone[p.key] = !!c;
     const card = $(`.card-part[data-part="${p.key}"]`);
+    card.querySelector(".lugar").textContent = LUGARES[h.lugar];
+    card.querySelector(".hora").textContent = h.time;
+    card.querySelector(".habit-name").textContent = h.name;
+    card.querySelector(".edit").setAttribute("aria-label", `Editar: ${h.name}`);
     card.querySelector(".habit-state").textContent = c ? (c.viaTreino ? "feito pelo treino do painel" : `feito às ${c.hora}`) : h.sub;
     const b = card.querySelector('[data-act="toggle"]');
     b.innerHTML = c ? `${ICON.x} desfazer` : `${ICON.check} marcar feito`;
@@ -235,6 +314,7 @@ function renderHabits() {
       if (on) n++;
       return `<span class="${on ? "on" : ""} ${back === 0 ? "today" : ""}"><i></i>${WD[d.getDay()]}</span>`;
     }).join("");
+    card.querySelector(".week-n").textContent = `${n} de 7`;
     card.querySelector(".week").setAttribute("aria-label", `${h.name}: ${n} de 7 dias nesta semana`);
   });
   window.__partDone = partDone;
@@ -338,8 +418,6 @@ function renderStreak() {
   $("#days").innerHTML = cells.join("");
   $("#streakDay").textContent = done;
   const dayN = Math.floor((new Date(hoje + "T12:00:00") - start) / 864e5) + 1;
-  let run = dayDone(hoje) ? 1 : 0;
-  for (let d = addDays(new Date(), -1); dayKey(d) >= des.inicio && dayDone(dayKey(d)); d = addDays(d, -1)) run++;
   const best = Math.max(0, ...(des.tentativas || []).map((a) => a.dias));
   const broke = des.quebra && des.quebra.em === hoje ? des.quebra : null;
   const fmtD = (k) => new Date(k + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
@@ -352,9 +430,9 @@ function renderStreak() {
     const n = HABITS.filter((h) => habitInfo(k, h.id)).length;
     return `<span class="${back === 0 ? "today" : ""}" aria-label="${n} de 5"><i style="height:${(n / 5) * 100}%"></i>${WD[d.getDay()]}</span>`;
   }).join("");
-  emitEnergy(run, broke, done, Math.min(dayN, 21));
+  emitEnergy();
 }
-function emitEnergy(run, broke, chDone, dayN) {
+function emitEnergy() {
   // energia = 40% o dia de hoje + 60% os 7 dias anteriores (tarefas cumpridas e dias fechados no painel)
   const k = HOJE();
   const hojeL = tarefasDo(k), feitasHoje = hojeL.filter((t) => t.feito).length;
@@ -367,18 +445,16 @@ function emitEnergy(run, broke, chDone, dayN) {
   const E = clamp(0.4 * notaDia(k) + 0.6 * (soma / 7));
   const pct = Math.round(E * 100);
   const mood = E >= 0.62 ? "correndo de cabeça erguida" : E >= 0.33 ? "andando firme" : "andando cabisbaixo";
-  $("#moodLine").textContent = `${mood} · energia ${pct}%`;
+  $("#moodLine").textContent = mood;
   const falta = hojeL.length - feitasHoje;
-  $("#moodSub").textContent = falta > 0 ? `pra ele acelerar: ${falta} ${falta === 1 ? "tarefa" : "tarefas"} de hoje${fechadoEm(k) ? "" : " e fechar o dia"}`
+  $("#moodSub").textContent = falta > 0 ? `${falta === 1 ? "falta 1 tarefa" : `faltam ${falta} tarefas`} de hoje${fechadoEm(k) ? "" : " e fechar o dia"}`
     : !hojeL.length ? "nenhuma tarefa hoje no painel. anota o que importa lá."
     : fechadoEm(k) ? "tarefas feitas e dia fechado" : "tarefas feitas. falta fechar o dia no painel";
   const row = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
   $("#stats").innerHTML = row("energia", `${pct}%`) +
     row("tarefas hoje", hojeL.length ? `${feitasHoje} de ${hojeL.length}` : "nenhuma") +
-    row("dia de hoje", fechadoEm(k) ? "fechado" : "aberto") +
-    row("7 dias", total7 ? `${feitas7} de ${total7} tarefas` : "sem tarefas") +
-    row("dias fechados", `${fechou7} de 7`) +
-    row("desafio", `dia ${dayN} · ${chDone}/21`);
+    row("em 7 dias", total7 ? `${feitas7} de ${total7}` : "nenhuma") +
+    row("dias fechados", `${fechou7} de 7`);
   const detail = { E, reason: lastReason };
   lastReason = "render";
   window.__energy = detail;
@@ -390,8 +466,8 @@ function renderAll() {
   aplicarRegra();
   renderRoom(); renderHabits(); renderGoals(); renderStreak();
 }
-let statsH = 0;
-function afterRender() { const h = $(".card-stats").offsetHeight; if (h !== statsH) { statsH = h; layout(); } }
+let alturas = "";
+function afterRender() { const a = [...document.querySelectorAll(".card")].map((c) => c.offsetHeight).join(); if (a !== alturas) { alturas = a; layout(); } }
 let rq = 0;
 const later = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; renderAll(); afterRender(); }); };
 
@@ -402,25 +478,17 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 let W = innerWidth, Hh = innerHeight;
 function layout() {
   W = innerWidth; Hh = innerHeight;
-  // celular: a régua fica logo acima do card de números, e os pés do boneco pisam nela
-  document.documentElement.style.setProperty("--stats-h", $(".card-stats").offsetHeight + "px");
-  const ru = $("#ruler"), prev = ru.style.transform;
-  ru.style.transform = "none";
-  window.__feetN = ru.getBoundingClientRect().top / Hh;
-  ru.style.transform = prev;
-  const cd = $('.chap[data-ch="7"] .card'), pd = cd.style.transform;
-  cd.style.transform = "none";
-  window.__feetD = (cd.getBoundingClientRect().top - 6) / Hh; // desafio: o boneco pisa em cima do card
-  cd.style.transform = pd;
   measureCards();
+  // celular: o espaço livre entre a linha do tempo e o texto de cada capítulo; o boneco é enquadrado dentro dele
+  const topo = $(".hud").offsetHeight;
+  window.__livre = cardInfo.map((c) => [(topo + 8) / Hh, c.length ? (Math.min(...c.map((x) => x.top)) - 8) / Hh : 0.6]);
 }
 function measureCards() {
-  cardInfo = chapEl.map((sec) => [...sec.querySelectorAll(".card, .ruler, .ruler-foot, .room-center")].map((el) => {
+  cardInfo = chapEl.map((sec) => [...sec.querySelectorAll(".card, .room-center")].map((el) => {
     const prev = el.style.transform; el.style.transform = "none";
     const r = el.getBoundingClientRect();
     el.style.transform = prev;
-    const side = el.classList.contains("room-left") ? -1 : el.classList.contains("room-right") ? 1 : 0;
-    return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, isCard: el.classList.contains("card"), side };
+    return { el, top: r.top, cx: r.left + r.width / 2, cy: r.top + r.height / 2, isCard: el.classList.contains("card") };
   }));
 }
 
@@ -463,7 +531,7 @@ let tq = null;
 addEventListener("touchstart", (e) => {
   if (tq?.eixo === "x") soltar(0);
   tq = null;
-  if (e.touches.length > 1 || anim || !$("#loader").classList.contains("done")) return;
+  if (e.target.closest("input, select") || e.touches.length > 1 || anim || !$("#loader").classList.contains("done")) return;
   const t = e.touches[0];
   tq = { x: t.clientX, y: t.clientY, dx: 0, t0: performance.now(), eixo: null, sobe: canScrollInside(e.target, -1), desce: canScrollInside(e.target, 1) };
 }, { passive: true });
@@ -520,8 +588,7 @@ function frame(now) {
     if (vis <= 0.01 || !cardInfo[k]) return;
     const src = k >= 2 && k <= 6 && window.__focusPt ? window.__focusPt : [W / 2, Hh * 0.45];
     const dir = pos > k ? -1 : 1;
-    cardInfo[k].forEach(({ el, cx, cy, isCard, side }) => {
-      if (side) { el.style.transform = `translate3d(${side * a * 140}px, 0, 0)`; el.style.filter = a > 0.02 ? `blur(${a * 8}px)` : "none"; return; }
+    cardInfo[k].forEach(({ el, cx, cy, isCard }) => {
       if (!isCard) { el.style.transform = `translateY(${a * 40 * dir}px)`; return; }
       el.style.transform = `translate3d(${(src[0] - cx) * a}px, ${(src[1] - cy) * a}px, 0) scale(${lerp(1, 0.2, a)})`;
       el.style.filter = a > 0.02 ? `blur(${a * 10}px)` : "none";
@@ -529,39 +596,28 @@ function frame(now) {
   });
   $("#railFill").style.width = (pos / LAST) * 100 + "%";
   const idx = Math.round(pos);
-  if (idx !== hudIdx) updateHud(idx);
+  if (idx !== hudIdx) { fecharEdicao(); updateHud(idx); }
   requestAnimationFrame(frame);
 }
 const dotsNav = CH.map((c, i) => {
   const li = document.createElement("li");
   li.style.left = (i / LAST) * 100 + "%";
-  li.innerHTML = `<button aria-label="Ir para ${c.name}"><span>${c.name}</span></button>`;
+  li.innerHTML = "<button><span></span></button>";
   li.firstChild.addEventListener("click", () => go(i));
   $("#timelineDots").append(li);
   return li.firstChild;
 });
 function updateHud(i) {
   hudIdx = i;
-  dotsNav.forEach((d, k) => { d.classList.toggle("active", k === i); d.classList.toggle("passed", k < i); d.setAttribute("aria-current", k === i ? "step" : "false"); });
+  dotsNav.forEach((d, k) => { d.firstChild.textContent = CH[k].name; d.setAttribute("aria-label", `Ir para ${CH[k].name}`); d.classList.toggle("active", k === i); d.classList.toggle("passed", k < i); d.setAttribute("aria-current", k === i ? "step" : "false"); });
   $("#chNum").textContent = String(i).padStart(2, "0");
   const prev = CH[i - 1], next = CH[i + 1];
   $("#prev").hidden = !prev; $("#prevName").textContent = prev ? prev.name : "";
-  $("#next").hidden = !next; $("#nextName").textContent = next ? next.name : "";
-  const box = $("#chapter"), ch = CH[i];
-  const swap = () => { $("#chKicker").textContent = ch.kicker || ""; $("#chTitle").innerHTML = ch.title || ""; $("#chDesc").textContent = ch.desc || ""; box.hidden = !ch.title; };
-  if (reduce || !box.animate) { swap(); return; }
-  box.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-8px)" }], { duration: 160, easing: "ease-in", fill: "forwards" })
-    .finished.then(() => {
-      swap();
-      box.animate([
-        { opacity: 0, transform: "translateY(16px)", clipPath: "inset(0 0 100% 0)" },
-        { opacity: 1, transform: "none", clipPath: "inset(0 0 0% 0)" },
-      ], { duration: 700, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" });
-    });
+  $("#next .micro").textContent = next ? "próximo" : "voltar ao"; $("#nextName").textContent = next ? next.name : CH[0].name;
 }
 $(".brand").addEventListener("click", (e) => { e.preventDefault(); go(0); });
 $("#prev").addEventListener("click", () => go(cur - 1));
-$("#next").addEventListener("click", () => go(cur + 1));
+$("#next").addEventListener("click", () => go(cur === LAST ? 0 : cur + 1));
 
 /* ---------- carregando: teus dados + o boneco 3D ---------- */
 // o número anda sozinho até perto da próxima etapa (nunca fica parado) e fecha em 100 quando tudo chegou
@@ -612,6 +668,7 @@ function ouvir() {
   banco.collection("habitos_feitos").orderBy("data", "desc").limit(120).onSnapshot((s) => { D.feitos = new Map(lista(s).filter((x) => x.data).map((x) => [x.data, x])); later(); });
   banco.collection("habito_fotos").orderBy("data", "desc").limit(60).onSnapshot((s) => { D.fotos = new Map(lista(s).map((x) => [x.id, x])); later(); });
   banco.doc("config/desafio").onSnapshot((s) => { D.desafio = s.exists ? s.data() : null; later(); });
+  banco.doc("config/habitos").onSnapshot((s) => { D.habitos = s.exists ? s.data() : null; aplicarHabitos((D.habitos || {}).itens); if (hudIdx >= 0) updateHud(hudIdx); later(); });
   banco.doc("config/perfil").onSnapshot((s) => { D.perfil = s.exists ? s.data() : null; later(); });
 }
 async function iniciar() {

@@ -2603,7 +2603,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   // aba Corpo: o boneco (corpo.html) só carrega na primeira vez que a aba abre; a moldura ocupa a altura da tela
   function abrirCorpo() {
     const f = $('#corpo-frame');
-    if (!f.getAttribute('src')) f.src = 'corpo.html?embed&v=11';
+    if (!f.getAttribute('src')) f.src = 'corpo.html?embed&v=12';
     requestAnimationFrame(() => document.documentElement.style.setProperty('--corpo-top', Math.round(f.getBoundingClientRect().top + window.scrollY) + 'px'));
   }
   window.addEventListener('resize', () => { if (S.tab === 'corpo') abrirCorpo(); });

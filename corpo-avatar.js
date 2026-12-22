@@ -73,7 +73,7 @@ const clay = new THREE.MeshStandardMaterial({ color: 0xd6d6d6, roughness: 0.5, m
 const wire = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.35, depthWrite: false });
 
 let model, mixer, head;
-const bones = {}, smoothBone = {};
+const bones = {}, smoothBone = {}, meio = {};
 const base = {}, add = {};
 let current = null, gesture = null;
 let E = 0.5, Enow = 0.5, travelled = 0;
@@ -141,6 +141,8 @@ Promise.all([ld(MODEL), ld(ANIMS), ldF(ANDAR, "walk"), ldF(CORRER, "run")]).then
       add[n] = a;
     }
   });
+  medirMeio("walk"); medirMeio("run");
+  if (add.sad_pose) add.sad_pose.play(); // a medição parou tudo; esta fica sempre ligada
   mixer.addEventListener("finished", (e) => { if (e.action === gesture) { e.action.fadeOut(0.3); gesture = null; } });
   E = Enow = (window.__energy || { E: 0.5 }).E;
   play(E >= 0.62 ? "run" : "walk", 0);
@@ -148,6 +150,27 @@ Promise.all([ld(MODEL), ld(ANIMS), ldF(ANDAR, "walk"), ldF(CORRER, "run")]).then
   window.__avatarPronto = true;
   dispatchEvent(new Event("pdv:avatar"));
 }).catch((e) => { console.error(e); canvas.remove(); dispatchEvent(new Event("pdv:avatar")); });
+
+// ponto médio de cada parte do corpo ao longo de um ciclo do passo: a câmera mira nele e fica parada,
+// em vez de seguir a mão ou a perna indo e voltando
+function medirMeio(nome) {
+  const a = base[nome];
+  if (!a) return;
+  const N = 24, dur = a.getClip().duration, p = new THREE.Vector3();
+  mixer.stopAllAction();
+  a.reset().setEffectiveWeight(1).play();
+  const m = (meio[nome] = {});
+  Object.keys(bones).forEach((n) => (m[n] = new THREE.Vector3()));
+  for (let i = 0; i < N; i++) {
+    mixer.setTime((dur * i) / N);
+    model.updateMatrixWorld(true);
+    for (const [n, b] of Object.entries(bones)) m[n].addScaledVector(b.getWorldPosition(p), 1 / N);
+  }
+  a.stop();
+  a.setEffectiveWeight(0);
+  mixer.setTime(0);
+  for (const n of Object.keys(m)) m[n].y += Object.values(VIEWS).find((v) => v.bone === n)?.up || 0;
+}
 
 // transfere clipes de um esqueleto Mixamo (src, "mixamorig:Osso") para outro (dst, "Osso") com pose de repouso diferente:
 // 1) dobra os ossos do dst até cada um apontar na mesma direção que no src (os dois ficam na mesma pose),
@@ -279,14 +302,11 @@ renderer.setAnimationLoop(() => {
   travelled += dt * (Enow >= 0.62 ? 3.2 : lerp(0.7, 1.3, sm(0.15, 0.6, Enow))) * (reduce ? 0.5 : 1);
   ground.material.uniforms.uOff.value.set(travelled * Math.sin(FACING), -travelled * Math.cos(FACING));
 
-  // ossos suavizados: o balanço da corrida não sacode a câmera
-  model.updateMatrixWorld(true);
-  for (const [n, b] of Object.entries(bones)) {
-    b.getWorldPosition(tmp);
-    const up = Object.values(VIEWS).find((s) => s.bone === n)?.up || 0;
-    tmp.y += up;
-    if (!smoothBone[n]) smoothBone[n] = tmp.clone();
-    else smoothBone[n].lerp(tmp, 1 - Math.exp(-dt * 3));
+  // alvo da câmera: ponto médio fixo; só muda (devagar) quando ele troca de andar para correr
+  const alvo = meio[current === base.run ? "run" : "walk"] || {};
+  for (const n of Object.keys(alvo)) {
+    if (!smoothBone[n]) smoothBone[n] = alvo[n].clone();
+    else smoothBone[n].lerp(alvo[n], 1 - Math.exp(-dt * 3));
   }
 
   // câmera entre os dois capítulos vizinhos, conforme o passo da rolagem

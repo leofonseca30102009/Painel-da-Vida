@@ -1378,7 +1378,12 @@ textarea.field.area { min-height: 88px; padding: 10px 12px; resize: vertical; li
 .conta-btn[hidden] { display: none; }
 .corpo-frame { display: block; width: 100%; height: calc(100dvh - var(--corpo-top, 150px) - 90px); min-height: 480px; border: 0; border-radius: 16px; background: #0b171c; }
 /* celular: a barra de baixo flutua (68px + 10px + área segura do iPhone); a moldura termina antes dela, senão cobre os botões */
-@media (max-width: 48rem) { .corpo-frame { height: calc(100dvh - var(--corpo-top, 150px) - 90px - env(safe-area-inset-bottom, 0px)); min-height: 420px; } }
+@media (max-width: 48rem) { .corpo-frame { height: calc(100dvh - var(--corpo-top, 150px) - 90px - env(safe-area-inset-bottom, 0px)); min-height: 300px; }
+  /* aba Corpo parada: a página do painel não rola por trás do quadro */
+  html.so-corpo, html.so-corpo body { height: 100%; overflow: hidden !important; overscroll-behavior: none; }
+  html.so-corpo .corpo-hint { display: none; }
+  html.so-corpo .corpo-frame { touch-action: none; margin-top: 10px; }
+}
 .corpo-hint { margin-top: 10px; text-align: center; }
 .corpo-hint a { color: inherit; }
 .gv-ver { margin: 8px 10px 0; font-size: 12px; color: var(--fg-3); }
@@ -1874,6 +1879,21 @@ select.st { background: color-mix(in srgb, var(--c) 14%, transparent); }
 #resumo .hj-hero .lead b { display: block; margin-bottom: 4px; color: var(--tx); font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, 6.4vw, 32px); line-height: 1.15; letter-spacing: -.03em; }
 .hj-hero .cn-cta { margin: 0; flex: none; padding: 7px 14px 7px 11px; font-size: 14px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--linha-2); }
 .hj-hero #hj-agora { margin: 0; }
+/* Corpo na hero (só no celular; no computador ele já está na barra lateral) */
+.hj-corpo { display: none; }
+@media (max-width: 48rem) {
+  .hj-corpo:not([hidden]) { appearance: none; width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 12px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 20px; background: linear-gradient(100deg, rgba(214, 40, 58, .2), rgba(255, 255, 255, .06) 60%); color: var(--tx); font: inherit; text-align: left; cursor: pointer; transition: transform .2s ease; }
+  .hj-corpo:active { transform: scale(.98); }
+  .hj-corpo:focus-visible { outline: 2px solid var(--tx); outline-offset: 2px; }
+  .hj-corpo > i { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: #f2f2f2; color: #0a0a0a; }
+  .hj-corpo > i svg { width: 30px; height: 30px; }
+  .hc-t { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 14px; line-height: 1.35; color: var(--tx-2); }
+  .hc-t > b { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; color: var(--tx); }
+  .hc-b { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+  .hc-b em { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
+  .hc-b em.on { background: #f2f2f2; }
+  .hc-ir { flex: none; width: 22px; height: 22px; color: var(--tx-2); }
+}
 .hj-hero .ag-trilho > .card, .hj-hero .agora { background: rgba(255, 255, 255, .045) !important; border: 1px solid var(--linha-2); box-shadow: none; border-radius: 20px; padding: 16px; }
 .hj-hero .ag-rod { margin-top: 10px; }
 .hj-hero .ag-t { font-size: 17px; }
@@ -2167,6 +2187,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     <p class="lead" id="lead">&nbsp;</p>
     <button class="cn-cta" type="button" id="cn-cta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg>Conectar ao Claude</button>
     </div>
+    <button class="hj-corpo" type="button" id="hj-corpo" data-go="corpo">
+      <i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2.4" fill="currentColor"/><path d="M7.5 21.5l3.4-6 3.2 2.6v3.4M10.9 15.5l1.3-5.8 3.8 3.2 3.3.5M12.2 9.7L8.2 11.3 6.3 14.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+      <span class="hc-t"><b>Corpo</b><span id="hc-s">Seus 5 hábitos de hoje</span><span class="hc-b" id="hc-b" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></span></span>
+      <svg class="hc-ir" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <div id="hj-agora"></div>
     </div>
     <nav class="sec" aria-label="Seus módulos" id="hj-mod-sec"><div class="modulos" id="hj-mod"></div></nav>
@@ -2550,7 +2575,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   const fH = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm ? `${hh} h ${mm} min` : `${hh} h`; };
 
   /* ---------- estado ---------- */
-  const S = { relatorios: [], fechamentos: [], biblia: [], ideias: [], fixos: [], lembretes: [], clientes: [], prosp: new Map(), diaP: HOJE(), nichoSel: null, tarefaIds: new Set(), carregouTarefas: false, carregouPerfil: false, dias: new Map(), tarefas: [], lanc: [], metas: [], treinos: [], videos: [], projetos: [], roteiro: [], ferramentas: [], planos: [], rotina: [], rotinaFeita: new Map(), workView: 'videos', db: null, dia: HOJE(), diaT: HOJE(), tab: 'resumo', loaded: false, trDirty: false, mesDin: null, lancTodos: false };
+  const S = { habFeitos: [], habitos: null, relatorios: [], fechamentos: [], biblia: [], ideias: [], fixos: [], lembretes: [], clientes: [], prosp: new Map(), diaP: HOJE(), nichoSel: null, tarefaIds: new Set(), carregouTarefas: false, carregouPerfil: false, dias: new Map(), tarefas: [], lanc: [], metas: [], treinos: [], videos: [], projetos: [], roteiro: [], ferramentas: [], planos: [], rotina: [], rotinaFeita: new Map(), workView: 'videos', db: null, dia: HOJE(), diaT: HOJE(), tab: 'resumo', loaded: false, trDirty: false, mesDin: null, lancTodos: false };
 
   function toast(msg) {
     const t = el('div', 'toast', msg); t.setAttribute('role', 'status');
@@ -2597,13 +2622,14 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     try { history.replaceState(null, '', '#' + name); } catch (e) { /* sem histórico */ }
     if (mudou) window.scrollTo({ top: 0 });
     if (mudou) animaEntrada(document.getElementById(name));
+    document.documentElement.classList.toggle('so-corpo', name === 'corpo');
     if (name === 'corpo') abrirCorpo();
     renderBnav(); renderAll();
   }
   // aba Corpo: o boneco (corpo.html) só carrega na primeira vez que a aba abre; a moldura ocupa a altura da tela
   function abrirCorpo() {
     const f = $('#corpo-frame');
-    if (!f.getAttribute('src')) f.src = 'corpo.html?embed&v=12';
+    if (!f.getAttribute('src')) f.src = 'corpo.html?embed&v=13';
     requestAnimationFrame(() => document.documentElement.style.setProperty('--corpo-top', Math.round(f.getBoundingClientRect().top + window.scrollY) + 'px'));
   }
   window.addEventListener('resize', () => { if (S.tab === 'corpo') abrirCorpo(); });
@@ -2831,6 +2857,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   const somaMes = (ym, tipo) => d3.sum(S.lanc.filter((x) => x.tipo === tipo && x.data.slice(0, 7) === ym), (x) => x.valor);
   const atrasadas = () => { const hoje = HOJE(); const ini = addDays(hoje, -14); return S.tarefas.filter((t) => !t.feito && t.data < hoje && t.data >= ini).sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : ordTarefa(a, b))); };
 
+  // Corpo na hero: quantos dos 5 hábitos já foram feitos hoje (mesma conta da aba Corpo, em corpo.js)
+  function renderHeroCorpo() {
+    const itens = (S.habFeitos.find((x) => x.id === HOJE()) || {}).itens || {};
+    const nomeTreino = ((((S.habitos || {}).itens || {}).treinar) || {}).name || 'treinar';
+    const treinou = /trein|academ|muscul|corr/i.test(nomeTreino) && S.treinos.some((t) => t.data === HOJE());
+    const n = ['planejar', 'treinar', 'comer', 'ler', 'dormir'].filter((k) => itens[k] || (k === 'treinar' && treinou)).length;
+    $('#hc-s').textContent = n === 5 ? 'Os 5 hábitos de hoje feitos' : n ? `${n} de 5 hábitos feitos hoje` : 'Marque seus 5 hábitos de hoje';
+    $$('#hc-b em').forEach((e, i) => e.classList.toggle('on', i < n));
+  }
   function renderResumo() {
     const hoje = HOJE(); const pf = S.perfil || {}; const vis = abasVisiveis();
     const th = S.tarefas.filter((t) => t.data === hoje).sort(ordTarefa); const fe = th.filter((t) => t.feito).length;
@@ -2964,7 +2999,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   }
   function renderModulos() {
     // seus módulos
-    const mods = abasModulos(); $('#hj-mod-sec').hidden = !mods.length;
+    renderHeroCorpo();
+    const mods = abasModulos().filter((k) => k !== 'corpo'); $('#hj-mod-sec').hidden = !mods.length;
     const ne = mods.includes('empresa') ? empNaoLidas() : 0;
     $('#hj-mod').replaceChildren(...mods.map((k) => { const b = el('button', 'modulo'); b.type = 'button'; const i = el('i'); i.style.setProperty('--c', `var(${COR_ABA[k] || '--accent'})`); i.innerHTML = iconeDe(k); b.append(i, el('span', '', TITULOS[k])); if (k === 'empresa' && ne) b.appendChild(el('span', 'badge', String(ne))); if (k === 'tarefas' && pendHoje()) b.appendChild(el('span', 'badge', String(pendHoje()))); b.addEventListener('click', () => showTab(k)); return b; }));
   }
@@ -6139,6 +6175,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     sub(db.collection('biblia').orderBy('data', 'desc').limit(400), (l) => { S.biblia = l; });
     sub(db.collection('ideias').limit(1000), (l) => { S.ideias = l.filter((x) => x.titulo); });
     sub(db.collection('lembretes').orderBy('data', 'desc').limit(500), (l) => { S.lembretes = l.filter((r) => r.data && r.texto); });
+    db.doc('config/habitos').onSnapshot((s) => { S.habitos = s.exists ? s.data() : null; renderAll(); }, () => {});
+    sub(db.collection('habitos_feitos').orderBy('data', 'desc').limit(3), (l) => { S.habFeitos = l; });
     db.doc('config/perfil').onSnapshot((s) => { S.perfil = s.exists ? s.data() : null; S.carregouPerfil = true; renderAll(); gerarFixas(); }, () => {});
     renderBnav();
   };

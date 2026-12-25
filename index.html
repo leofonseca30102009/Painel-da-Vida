@@ -2130,6 +2130,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 .cv-m.meu .cv-anx { justify-content: flex-end; margin-bottom: 8px; }
 .cv.solta .cv-c { box-shadow: inset 0 0 0 2px var(--claude); }
 .cv-m.lista { width: 100%; }
+.cv-fez { margin-bottom: 12px; }
+.cv-fz { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--linha-2); }
+.cv-fz > i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.cv-fz > i svg { width: 14px; height: 14px; }
+.cv-fz > i path { stroke: currentColor; }
+.cv-fz .cv-it-t { flex: 1; }
+.cv-fz.desf .cv-it-t > span { text-decoration: line-through; opacity: .55; }
+.cv-fz.desf > i { background: rgba(255, 255, 255, .08); color: var(--tx-2); opacity: .5; }
+.cv-fz-pe { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
 .cv-it { border-top: 1px solid var(--linha-2); padding: 4px 0; }
 .cv-it-l { display: flex; align-items: center; gap: 10px; }
 .cv-it-l label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
@@ -2388,7 +2397,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     <p class="lead" id="lead">&nbsp;</p>
     <div id="hj-conv">
       <button class="cv-aviso" type="button" id="hj-rec" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg><span></span></button>
-      <form class="cv-c" id="hj-cv"><input type="file" id="hj-arq" accept="image/*,application/pdf" multiple hidden><button class="cv-clip" type="button" id="hj-clip" aria-label="Anexar imagem ou PDF"></button><textarea id="hj-txt" rows="1" maxlength="8000" placeholder="Pergunte ao Claude" aria-label="Mensagem para o Claude"></textarea><button class="cv-env" type="submit" aria-label="Enviar" disabled></button></form>
+      <form class="cv-c" id="hj-cv"><input type="file" id="hj-arq" accept="image/*,application/pdf" multiple hidden><button class="cv-clip" type="button" id="hj-clip" aria-label="Anexar imagem ou PDF"></button><textarea id="hj-txt" rows="1" maxlength="8000" placeholder="Pergunte ou peça ao Claude" aria-label="Mensagem para o Claude"></textarea><button class="cv-env" type="submit" aria-label="Enviar" disabled></button></form>
       <div class="cv-sg" id="hj-sg"></div>
       <div class="cv-lk" id="hj-lk"></div>
     </div>
@@ -6063,6 +6072,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     login: 'Seu login expirou. Saia e entre de novo.', sem_acesso: 'Esta conta ainda não pode conversar com o Claude por aqui.', sem_chave: 'Falta conectar a chave da API do Claude.',
     chave_ruim: 'A chave da API não foi aceita. Confira se ela foi copiada inteira.', sem_credito: 'Os créditos da API acabaram. Coloque mais no Console da Anthropic.',
     muitos: 'Muitos pedidos ao mesmo tempo. Espere um minuto e tente de novo.', grande: 'A mensagem ficou grande demais. Divida em partes.', recusa: 'O Claude não respondeu a este pedido. Tente escrever de outro jeito.',
+    muitas_acoes: 'Fiz bastante coisa de uma vez e parei aqui. Se faltou algo, peça para continuar.',
     cortou: 'A resposta ficou longa e parou no meio. Se for um extrato grande, mande em partes.', lista: 'Não consegui montar a lista. Tente de novo.',
     anexo: 'Não consegui ler o anexo. Se o PDF tiver senha, mande um print dele.', rede: 'Não consegui falar com o Claude. Confira a internet e tente de novo.'
   };
@@ -6083,7 +6093,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     cvVivas.set(cvC.id, cvC); if (cvAqui()) try { localStorage.removeItem(ant); } catch (e) { /* sem armazenamento */ } cvAtual();
   };
   /* os anexos não são guardados; conversa enorme perde o começo */
-  const cvLimpas = (c) => { let l = c.ms.filter((m) => m.texto || m.itens).slice(-200).map(({ anexos, gravando, lendo, ...m }) => m); while (l.length > 2 && JSON.stringify(l).length > 400000) l = l.slice(2); return l; };
+  const cvLimpas = (c) => { let l = c.ms.filter((m) => m.texto || m.itens || m.fez).slice(-200).map(({ anexos, gravando, lendo, faz, rodando, tudo, ...m }) => m); while (l.length > 2 && JSON.stringify(l).length > 400000) l = l.slice(2); return l; };
   const cvAqui = () => { const l = [...cvVivas.values()].filter((c) => !c.apagada && c.ms.length && (c === cvC || c.sujo)).map((c) => ({ id: c.id, titulo: c.titulo, em: c.em, base: c.base, sujo: c.sujo, ms: cvLimpas(c) })); try { localStorage.setItem('pv-conversas-' + cvUid(), JSON.stringify({ id: cvC.id, l })); return true; } catch (e) { return false; /* sem espaço: a conversa segue só nesta tela */ } };
   const cvNomeia = (c) => { if (c.titulo) return; const x = (c.ms.find((m) => m.de === 'eu') || { texto: 'Conversa' }).texto.replace(/\s+/g, ' ').trim() || 'Conversa'; c.titulo = x.length > 60 ? x.slice(0, 59).trimEnd() + '…' : x; };
   function cvGrava(c = cvC) {
@@ -6166,32 +6176,32 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     const hoje = HOJE(), ym = hoje.slice(0, 7), ini = addDays(hoje, -14), fim = addDays(hoje, 21), pf = S.perfil || {}, vis = abasVisiveis(), curto = (t, n) => String(t || '').slice(0, n) || undefined;
     const o = { hoje, dia_da_semana: new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date()), hora_agora: new Date().toTimeString().slice(0, 5), quem_pergunta: pf.nome || null };
     if (vis.includes('tarefas')) {
-      const tar = (t) => ({ data: t.data, hora: t.hora || undefined, periodo: t.periodo, titulo: t.titulo, area: t.area, feita: !!t.feito });
+      const tar = (t) => ({ id: t.id, data: t.data, hora: t.hora || undefined, periodo: t.periodo, titulo: t.titulo, area: t.area, feita: !!t.feito });
       o.tarefas_de_hoje = S.tarefas.filter((t) => t.data === hoje).sort(ordTarefa).map(tar);
       o.tarefas_proximas = S.tarefas.filter((t) => t.data > hoje && t.data <= fim).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 120).map(tar);
       o.tarefas_ultimos_14_dias = S.tarefas.filter((t) => t.data >= ini && t.data < hoje).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 150).map(tar);
-      o.rotina_fixa = (Array.isArray(pf.fixas) ? pf.fixas : []).filter((f) => !f.ate || f.ate >= hoje);
+      o.areas_das_tarefas = areas(); o.rotina_fixa = (Array.isArray(pf.fixas) ? pf.fixas : []).filter((f) => !f.ate || f.ate >= hoje);
       o.rotina_fixa_dias = '0 = domingo, 6 = sábado';
-      o.lembretes = S.lembretes.filter((r) => !r.feito && r.data <= fim).slice(0, 60).map((r) => ({ data: r.data, hora: r.hora || undefined, texto: r.texto }));
+      o.lembretes = S.lembretes.filter((r) => !r.feito && r.data <= fim).slice(0, 60).map((r) => ({ id: r.id, data: r.data, hora: r.hora || undefined, texto: r.texto }));
     }
     o.registro_dos_ultimos_14_dias = [...S.dias.values()].filter((d) => d.data >= ini && d.data <= hoje).sort((a, b) => b.data.localeCompare(a.data)).map((d) => ({ data: d.data, sono_horas: d.sono_h ?? undefined, exercicio_min: d.exercicio_min ?? undefined, agua_litros: d.agua_l ?? undefined, humor: d.humor ?? undefined }));
     o.fechamentos_do_dia = S.fechamentos.filter((f) => f.data >= addDays(hoje, -7)).map((f) => ({ data: f.data, bem: curto(f.bem, 400), travou: curto(f.travou, 400), amanha: curto(f.amanha, 400) }));
-    if (vis.includes('planos')) o.metas = metasTodas().filter((g) => (g.status || 'Ativo') === 'Ativo').slice(0, 50).map((g) => ({ titulo: g.titulo, horizonte: g._hz, periodo: g._per || undefined, area: g.area, alvo: temNumero(g) ? g.alvo : undefined, atual: temNumero(g) ? atualMeta(g) : undefined, unidade: g.unidade || undefined, progresso: Math.round(progMeta(g) * 100) + '%', passos: (g.passos || []).slice(0, 25).map((x) => (x.feito ? '[feito] ' : '[falta] ') + curto(x.texto, 160)) }));
+    if (vis.includes('planos')) o.metas = metasTodas().filter((g) => (g.status || 'Ativo') === 'Ativo').slice(0, 50).map((g) => ({ id: g._col === 'planos' ? g.id : undefined, titulo: g.titulo, horizonte: g._hz, periodo: g._per || undefined, area: g.area, alvo: temNumero(g) ? g.alvo : undefined, atual: temNumero(g) ? atualMeta(g) : undefined, unidade: g.unidade || undefined, progresso: Math.round(progMeta(g) * 100) + '%', conta_sozinha: g.auto ? true : undefined, passos: (g.passos || []).slice(0, 25).map((x) => ({ id: x.id, texto: curto(x.texto, 160), feito: !!x.feito })) }));
     if (vis.includes('dinheiro')) {
       const cat = {}; S.lanc.filter((x) => x.tipo === 'saida' && x.data.slice(0, 7) === ym).forEach((x) => { const k = x.categoria || 'Outros'; cat[k] = Math.round(((cat[k] || 0) + x.valor) * 100) / 100; });
       o.dinheiro_em_reais = { categorias_de_saida: catsDe('saida'), categorias_de_entrada: catsDe('entrada'), saldo_na_conta: saldoAtual(), entrou_no_mes: somaMes(ym, 'entrada'), saiu_no_mes: somaMes(ym, 'saida'), gastos_do_mes_por_categoria: cat,
-        ultimos_lancamentos: S.lanc.slice().sort((a, b) => b.data.localeCompare(a.data)).slice(0, 40).map((x) => ({ data: x.data, tipo: x.tipo, valor: x.valor, categoria: x.categoria, descricao: curto(x.descricao, 120) })),
+        ultimos_lancamentos: S.lanc.slice().sort((a, b) => b.data.localeCompare(a.data)).slice(0, 40).map((x) => ({ id: x.id, data: x.data, tipo: x.tipo, valor: x.valor, categoria: x.categoria, descricao: curto(x.descricao, 120) })),
         contas_fixas: S.fixos.filter((f) => f.ativo !== false).map((f) => ({ nome: f.nome, tipo: f.tipo, valor: f.valor, dia: f.dia })) };
     }
     if (vis.includes('trabalho')) {
       const etapas = {}; S.projetos.forEach((p) => { const k = p.etapa || 'Prospectar'; etapas[k] = (etapas[k] || 0) + 1; });
-      o.trabalho = { entregas_pendentes: S.videos.filter((v) => v.status !== 'Entregue').slice(0, 50).map((v) => ({ titulo: v.titulo, cliente: v.cliente || undefined, entrega: v.entrega || undefined, status: v.status, notas: curto(v.notas, 200) })),
+      o.trabalho = { entregas_pendentes: S.videos.filter((v) => v.status !== 'Entregue').slice(0, 50).map((v) => ({ id: v.id, titulo: v.titulo, cliente: v.cliente || undefined, entrega: v.entrega || undefined, status: v.status, notas: curto(v.notas, 200) })),
         cobrancas_do_mes_em_aberto: cobrancasDo(ym).filter((c) => !c.pago).map((c) => ({ cliente: c.c.nome, tipo: c.tipo, valor: c.valor, vence: c.venc })),
-        meta_de_leads_por_dia: metaLeads(), leads_por_etapa: etapas,
-        leads_em_conversa: S.projetos.filter((p) => ['Respondeu', 'Interessado', 'Proposta enviada', 'Negociando'].includes(p.etapa)).slice(0, 40).map((p) => ({ nome: p.academia, etapa: p.etapa, datas: p.datas, notas: curto(p.notas, 250) })) };
+        clientes: S.clientes.filter((x) => (x.status || 'Ativo') === 'Ativo').slice(0, 60).map((x) => x.nome), nichos: nichos().map((x) => x.nome), meta_de_leads_por_dia: metaLeads(), leads_por_etapa: etapas,
+        leads_em_conversa: S.projetos.filter((p) => ['Respondeu', 'Interessado', 'Proposta enviada', 'Negociando'].includes(p.etapa)).slice(0, 40).map((p) => ({ id: p.id, nome: p.academia, etapa: p.etapa, datas: p.datas, notas: curto(p.notas, 250) })) };
     }
-    if (vis.includes('treinos')) o.treinos_ultimos_14_dias = S.treinos.filter((t) => t.data >= ini).slice(0, 20).map((t) => ({ data: t.data, nome: t.nome, grupos: t.grupos, exercicios: (t.exercicios || []).map((e) => e.nome).filter(Boolean) }));
-    if (vis.includes('ideias')) o.ideias = S.ideias.filter((x) => !x.apagada && !x.arquivada).sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0)).slice(0, 25).map((x) => ({ titulo: x.titulo, inicio: curto(x.texto, 200) }));
+    if (vis.includes('treinos')) o.treinos_ultimos_14_dias = S.treinos.filter((t) => t.data >= ini).slice(0, 20).map((t) => ({ id: t.id, data: t.data, nome: t.nome, grupos: t.grupos, exercicios: (t.exercicios || []).map((e) => e.nome).filter(Boolean) }));
+    if (vis.includes('ideias')) o.ideias = S.ideias.filter((x) => !x.apagada && !x.arquivada).sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0)).slice(0, 40).map((x) => ({ id: x.id, titulo: x.titulo, inicio: curto(x.texto, 200) }));
     let t = JSON.stringify(o);
     if (t.length > 80000) { const corta = (x) => { Object.keys(x).forEach((k) => { if (Array.isArray(x[k])) x[k] = x[k].slice(0, 20); else if (x[k] && typeof x[k] === 'object') corta(x[k]); }); }; corta(o); o.aviso = 'Listas longas foram cortadas: só os primeiros itens de cada uma.'; t = JSON.stringify(o); }
     return t;
@@ -6298,14 +6308,48 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     delete m.gravando; if (ok && m.rec) { m.fim = true; S.db.doc('recebidos/' + m.rec).delete().catch(() => { /* some na próxima vez */ }); }
     if (!m.rec) cvGrava(c); cvPinta(); return ok;
   }
+  /* o que o Claude já fez no Painel. Quem gravou foi o servidor; aqui a tela se atualiza na hora e cada linha pode ser desfeita.
+     Desfazer só devolve os campos que ele mudou, e não passa por cima do que a pessoa mexeu depois. */
+  const CV_FAZ = { criar: 'Anotando no Painel', cadastrar: 'Anotando no Painel', registrar: 'Anotando no Painel', lancar: 'Lançando em Dinheiro', mudar: 'Atualizando o Painel', apagar: 'Apagando', procurar: 'Procurando no Painel', propor: 'Montando a lista' };
+  const CV_VAI = { tarefas: 'tarefas', lembretes: 'tarefas', config: 'tarefas', ideias: 'ideias', planos: 'planos', lancamentos: 'dinheiro', treinos: 'treinos', videos: 'trabalho', projetos: 'trabalho', dias: 'corpo' };
+  const cvCanon = (v) => (Array.isArray(v) ? v.map(cvCanon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => [k, cvCanon(v[k])])) : v ?? null), cvIgual = (a, b) => JSON.stringify(cvCanon(a)) === JSON.stringify(cvCanon(b));
+  const cvFeito = (l) => l.map(({ mud, ...x }) => ({ ...x, mud: (mud || []).map(({ doc, ...y }) => { if (S.db && S.db.recebe) S.db.recebe(y.c, y.id, doc); return y; }) }));
+  async function cvDesfaz(m, linhas) {
+    if (m.gravando || !S.db) return; const c = cvC; m.gravando = true; let feitas = 0, presas = 0; cvPinta();
+    const ok = await write(async (db) => {
+      for (const l of linhas.slice().reverse()) {
+        const agora = []; for (const y of l.mud) { const s = await db.doc(y.c + '/' + y.id).get(); agora.push(s.exists ? s.data() : null); }
+        if (l.mud.some((y, i) => (y.d ? !agora[i] || Object.keys(y.d).some((k) => !cvIgual(agora[i][k], y.d[k])) : !!agora[i]))) { presas++; l.preso = true; continue; }
+        for (const y of l.mud.slice().reverse()) { const r = db.doc(y.c + '/' + y.id); if (!y.a) await r.delete(); else if (!y.d) await r.set(y.a); else await r.update(y.a); }
+        // a rotina voltou: as tarefas que o app já tinha criado para a versão desfeita saem junto
+        const p = l.mud.find((y) => y.c === 'config' && y.a && y.a.fixas !== undefined);
+        if (p) for (const t of S.tarefas.filter((x) => x.fixa && !x.feito && x.data >= HOJE() && !(p.a.fixas || []).some((f) => slug(f.titulo) === slug(x.titulo) && f.dias.includes(parse(x.data).getDay()) && (!f.de || x.data >= f.de) && (!f.ate || x.data <= f.ate)))) await db.doc('tarefas/' + t.id).delete();
+        l.desf = true; delete l.preso; feitas++;
+      }
+    });
+    delete m.gravando; if (ok) toast(presas ? (feitas ? 'Desfiz uma parte. O resto mudou depois, então deixei como está' : 'Isso mudou depois, então deixei como está') : 'Desfeito');
+    cvGrava(c); cvPinta();
+  }
+  function cvFez(m) {
+    const w = el('div', 'cv-fez'), vivas = m.fez.filter((l) => !l.desf), pode = !m.gravando && !m.rodando, mostra = m.tudo || m.fez.length <= 8 ? m.fez : m.fez.slice(0, 6);
+    mostra.forEach((l) => {
+      const r = el('div', 'cv-fz' + (l.desf ? ' desf' : '')), i = el('i'); i.innerHTML = SVG.check; const x = el('span', 'cv-it-t'); x.append(el('small', '', l.desf ? l.v + ', desfeito' : l.v), el('span', '', l.t)); if (l.s) x.appendChild(el('small', '', l.s.charAt(0).toUpperCase() + l.s.slice(1))); if (l.preso && !l.desf) x.appendChild(el('small', 'rep', 'Mudou depois, ficou como está')); r.append(i, x);
+      if (!l.desf && pode) { const b = cvBot('cv-ed', 'Desfazer', () => cvDesfaz(m, [l])); b.setAttribute('aria-label', `Desfazer: ${l.v}, ${l.t}`); r.appendChild(b); } w.appendChild(r);
+    });
+    const pe = el('div', 'cv-fz-pe'); if (mostra.length < m.fez.length) pe.appendChild(cvBot('btn sm soft', `Ver todas (${m.fez.length})`, () => { m.tudo = true; w.replaceWith(cvFez(m)); }));
+    const vai = [...new Set(vivas.map((l) => CV_VAI[(l.mud[0] || {}).c]))]; if (pode && vai.length === 1 && vai[0] && abasVisiveis().includes(vai[0])) pe.appendChild(cvBot('btn sm soft', 'Ver em ' + TITULOS[vai[0]], () => showTab(vai[0])));
+    if (pode && vivas.length > 1) { const b = cvBot('btn sm soft', 'Desfazer tudo', () => confirmInline(b, () => cvDesfaz(m, vivas))); pe.appendChild(b); } if (pe.childElementCount) w.appendChild(pe); return w;
+  }
+  const cvFezNota = (l) => `(Na resposta anterior você fez no app:\n${l.map((x) => `${x.v}: ${x.t}${x.s ? ' (' + x.s + ')' : ''}${x.desf ? ' | a pessoa desfez' : ''}`).join('\n').slice(0, 6000)})\n\n`;
   function cvMsg(m) {
     const dele = m.de === 'claude'; const d = el('div', 'cv-m ' + (dele ? 'dele' : 'meu')); d.appendChild(el('span', 'cv-quem', dele ? 'Claude' : 'Você'));
     if (!dele) { if (m.anexos) d.appendChild(cvMinis(m.anexos)); else if (m.nAnexos) d.appendChild(el('p', '', `[${plural(m.nAnexos, 'anexo', 'anexos')}]`)); d.appendChild(el('p', '', m.texto)); return d; }
-    if (m.texto) d.appendChild(cvTexto(m.texto)); else if (!m.erro && !m.itens) d.appendChild(el('p', 'cv-pensa', m.lendo ? 'Lendo o anexo' : 'Pensando'));
+    if (m.fez) { d.classList.add('lista'); d.appendChild(cvFez(m)); } if (m.texto) d.appendChild(cvTexto(m.texto));
+    if (m.faz) d.appendChild(el('p', 'cv-pensa', m.faz)); else if (!m.texto && !m.erro && !m.itens && (!m.fez || m.rodando)) d.appendChild(el('p', 'cv-pensa', m.lendo ? 'Lendo o anexo' : m.fez ? 'Terminando' : 'Pensando'));
     if (m.itens) { d.classList.add('lista'); d.appendChild(cvLista(m)); }
     if (m.erro) {
       const e = el('div', 'cv-erro'); e.appendChild(el('p', '', CV_ERROS[m.erro] || CV_ERROS.rede));
-      if (!['recusa', 'cortou', 'sem_acesso'].includes(m.erro)) e.appendChild(cvBot('btn sm soft', 'Tentar de novo', () => { if (cvC.ped) return; cvC.ms.pop(); cvPede(); }));
+      if (m.fez) e.appendChild(el('p', '', 'O que está na lista acima já foi feito.')); else if (!['recusa', 'cortou', 'sem_acesso'].includes(m.erro)) e.appendChild(cvBot('btn sm soft', 'Tentar de novo', () => { if (cvC.ped) return; cvC.ms.pop(); cvPede(); }));
       if (['sem_chave', 'chave_ruim', 'sem_credito', 'sem_acesso'].includes(m.erro)) e.appendChild(cvBot('btn sm soft', 'Abrir no Claude', () => pedirAoClaude([...cvC.ms].reverse().find((x) => x.de === 'eu').texto)));
       d.appendChild(e);
     }
@@ -6340,18 +6384,19 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     const n = l.filter((m) => !m.fim && !m.lendo).length, av = $('.cv-lado .cv-aviso', cvNo.parentElement); if (av) { av.hidden = !n; $('span', av).textContent = `${plural(n, 'print', 'prints')} para conferir`; }
     if (novo && S.tab === 'conversa' && !cvC.ms.length && !cvNo.contains(document.activeElement)) requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
   }
-  const cvDesce = (forca) => { if (S.tab !== 'conversa') return; const h = document.documentElement; if (forca || h.scrollHeight - scrollY - innerHeight < 220) scrollTo({ top: h.scrollHeight, behavior: 'instant' }); };
+  const cvPerto = () => document.documentElement.scrollHeight - scrollY - innerHeight < 220;
+  const cvDesce = (forca) => { if (S.tab !== 'conversa') return; const h = document.documentElement; if (forca || cvPerto()) scrollTo({ top: h.scrollHeight, behavior: 'instant' }); };
   async function cvPede() {
-    const c = cvC, comAnexo = [...c.ms].reverse().find((x) => x.anexos), m = { de: 'claude', texto: '', lendo: !!(comAnexo && comAnexo === c.ms[c.ms.length - 1]) }, ab = new AbortController();
+    const c = cvC, comAnexo = [...c.ms].reverse().find((x) => x.anexos), m = { de: 'claude', texto: '', rodando: true, lendo: !!(comAnexo && comAnexo === c.ms[c.ms.length - 1]) }, ab = new AbortController();
     // só os anexos da última mensagem que teve anexo vão de novo; a lista proposta vai como texto, com o que a pessoa já salvou
-    const envia = c.ms.filter((x) => x.texto || x.itens).slice(-CV_MAX).map((x, i, l) => {
-      if (x.de === 'claude') return { de: x.de, texto: x.texto || 'Montei a lista para você conferir.' };
-      const a = l[i - 1], nota = (a && a.itens ? cvNota(a.itens) : '') + (x.nAnexos && x !== comAnexo ? '(Esta mensagem tinha anexo, que não está mais disponível.)\n' : '');
+    const envia = c.ms.filter((x) => x.texto || x.itens || x.fez).slice(-CV_MAX).map((x, i, l) => {
+      if (x.de === 'claude') return { de: x.de, texto: x.texto || (x.fez ? 'Feito.' : 'Montei a lista para você conferir.') };
+      const a = l[i - 1], nota = (a && a.fez ? cvFezNota(a.fez) : '') + (a && a.itens ? cvNota(a.itens) : '') + (x.nAnexos && x !== comAnexo ? '(Esta mensagem tinha anexo, que não está mais disponível.)\n' : '');
       return { de: x.de, texto: nota + x.texto, anexos: x === comAnexo ? x.anexos.flatMap((q) => q.partes) : undefined };
     }); while (envia.length && envia[0].de !== 'eu') envia.shift();
     c.ms.push(m); c.ped = ab; cvPinta(); cvDesce(true);
-    let ag = 0; const pinta = () => { ag = 0; if (c !== cvC || !c.ms.includes(m)) return; const u = $('.cv-log', cvNo).lastElementChild; if (u) u.replaceWith(cvMsg(m)); cvDesce(); };
-    const recebe = (l) => { if (!l) return false; const j = JSON.parse(l); if (j.t) m.texto += j.t; if (j.itens) m.itens = cvPrepara(j.itens); if (j.erro) m.erro = j.erro; return !!j.fim; };
+    let ag = 0; const pinta = () => { ag = 0; if (c !== cvC || !c.ms.includes(m)) return; const u = $('.cv-log', cvNo).lastElementChild, fim = cvPerto(); if (u) u.replaceWith(cvMsg(m)); cvDesce(fim); };
+    const recebe = (l) => { if (!l) return false; const j = JSON.parse(l); if (j.t) { m.texto += j.t; delete m.faz; } if (j.faz) m.faz = CV_FAZ[j.faz.split('_')[0]] || 'Mexendo no Painel'; if (j.fez) { m.fez = [...(m.fez || []), ...cvFeito(j.fez)]; delete m.faz; } if (j.itens) m.itens = cvPrepara(j.itens); if (j.erro) m.erro = j.erro; return !!j.fim; };
     try {
       const cfg = window.PAINEL_CONFIG, { data } = await window.PAINEL_SESSAO.sb.auth.getSession();
       const r = await fetch(String(cfg.url).replace(/\/$/, '') + '/functions/v1/claude-painel', { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + ((data && data.session && data.session.access_token) || '') }, body: JSON.stringify({ contexto: cvDados(), mensagens: envia }) });
@@ -6362,21 +6407,21 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
         if (!fim && !m.erro) m.erro = 'rede';
       }
     } catch (e) { if (e.name !== 'AbortError') m.erro = 'rede'; else if (!m.texto) m.texto = 'Resposta interrompida.'; }
-    delete m.lendo; if (!m.texto && !m.itens && !m.erro) m.erro = 'rede';
-    if (c.ped === ab) c.ped = null; if (c.apagada) return; cvGrava(c); if (c === cvC) { cvPinta(); cvDesce(); } else cvListaPinta();
+    delete m.lendo; delete m.faz; delete m.rodando; if (!m.texto && !m.itens && !m.fez && !m.erro) m.erro = 'rede';
+    if (c.ped === ab) c.ped = null; if (c.apagada) return; cvGrava(c); if (c === cvC) { const fim = cvPerto(); cvPinta(); cvDesce(fim); } else cvListaPinta();
   }
   function cvEnvia(t) {
     t = t.trim(); if (cvC.ped || cvLendo) return; const anexos = cvAnx.length ? cvAnx : null; if (!t && anexos) t = anexos.length > 1 ? 'Veja estes anexos.' : 'Veja este anexo.'; if (!t) return; const ms = cvC.ms, u = ms[ms.length - 1];
-    if (u && u.erro && !u.texto && !u.itens) ms.pop(); if (ms.length && ms[ms.length - 1].de === 'eu') ms.pop();
+    if (u && u.erro && !u.texto && !u.itens && !u.fez) ms.pop(); if (ms.length && ms[ms.length - 1].de === 'eu') ms.pop();
     ms.push({ de: 'eu', texto: t, ...(anexos ? { anexos, nAnexos: anexos.length } : {}) }); cvAnx = []; cvPintaAnx(); const ta = $('.cv-c textarea', cvNo); ta.value = ''; ta.style.height = ''; cvGrava(); cvPede();
   }
   function cvMonta() {
-    const w = el('div', 'cv'), topo = el('p', 'cv-topo'); topo.append(el('b', '', 'Nova conversa'), el('span', '', 'Escreva uma mensagem ou mande um print para eu anotar. A conversa fica guardada na lista.'));
+    const w = el('div', 'cv'), topo = el('p', 'cv-topo'); topo.append(el('b', '', 'Nova conversa'), el('span', '', 'Vá falando e eu anoto: tarefas, lembretes, ideias, gastos. Também mudo e apago o que você pedir.'));
     const barra = el('div', 'cv-barra'), volta = cvBot('btn sm soft cv-volta', 'Conversas', () => cvCasa()), nova = cvBot('btn sm soft cv-mais', '', () => cvCasa(true)); nova.setAttribute('aria-label', 'Nova conversa'); nova.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
     barra.append(el('p', 'cv-tit'), volta, nova);
     addEventListener('scroll', () => { if (S.tab === 'conversa') barra.classList.toggle('presa', barra.getBoundingClientRect().top <= 1); }, { passive: true });
     const rec = el('section', 'cv-rec'); rec.setAttribute('aria-label', 'Prints para conferir'); const log = el('div', 'cv-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'Conversa com o Claude');
-    const f = el('form', 'cv-c'), ta = el('textarea'); ta.id = 'cv-txt'; ta.rows = 1; ta.maxLength = 8000; ta.placeholder = 'Pergunte ao Claude'; ta.setAttribute('aria-label', 'Mensagem para o Claude');
+    const f = el('form', 'cv-c'), ta = el('textarea'); ta.id = 'cv-txt'; ta.rows = 1; ta.maxLength = 8000; ta.placeholder = 'Fale com o Claude'; ta.setAttribute('aria-label', 'Mensagem para o Claude');
     ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; cvBotoes(); });
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); if (!cvC.ped) f.requestSubmit(); } });
     const en = el('button', 'cv-env'); en.type = 'submit';
@@ -6395,8 +6440,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   }
   // topo do Hoje: perguntar por aqui começa uma conversa nova; a anterior fica em Conversas
   const CV_SUG = ['O que eu faço agora?', 'O que está atrasado?', 'Resuma a minha semana', 'Como está meu dinheiro?'];
-  // na aba, pedidos de conversa mais longa; os rápidos ficam no Hoje
-  const CV_SUG_ABA = ['Me ajude a planejar amanhã', 'Onde posso gastar menos este mês?', 'Ideias de Reels para gravar', 'Escreva uma mensagem para um cliente'];
+  // na aba, pedidos que ele resolve mexendo no Painel; os rápidos ficam no Hoje
+  const CV_SUG_ABA = ['Monte o meu dia de amanhã', 'Passe o que está atrasado para hoje', 'Quero ir falando e você anota', 'Onde posso gastar menos este mês?'];
   function hjVai(t, arqs) {
     showTab('conversa'); renderConversa(); if (!cvNo) return false; cvCasa();
     if (arqs && arqs.length) cvAnexa(arqs); else if (t) cvEnvia(t); return true;
@@ -7157,7 +7202,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 </script>
 <script>
 // atualização automática: se existir uma versão mais nova publicada, recarrega uma vez
-window.PAINEL_VERSAO = '2026-12-24-2327';
+window.PAINEL_VERSAO = '2026-12-25-1719';
 (function () {
   async function checar() {
     try {

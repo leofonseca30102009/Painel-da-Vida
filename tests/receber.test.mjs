@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { tipoDe, leArquivo, b64, avisoDe, LIMITE } from '../supabase/functions/claude-painel/receber.ts';
+const by = (...l) => new Uint8Array(l), tx = (s) => new TextEncoder().encode(s);
+assert.equal(tipoDe(by(0x89, 80, 78, 71, 13, 10)), 'image/png'); assert.equal(tipoDe(by(0xff, 0xd8, 0xff, 0xe0)), 'image/jpeg');
+assert.equal(tipoDe(tx('RIFF0000WEBPVP8 ')), 'image/webp'); assert.equal(tipoDe(tx('%PDF-1.7')), 'application/pdf'); assert.equal(tipoDe(tx('0000ftypheic')), 'heic');
+assert.equal(tipoDe(tx('https://instagram.com/p/x')), ''); assert.equal(tipoDe(by()), '');
+const pede = (body, headers) => new Request('http://x/', { method: 'POST', body, headers });
+assert.deepEqual(await leArquivo(pede(by(1, 2, 3))), by(1, 2, 3)); assert.deepEqual(await leArquivo(new Request('http://x/', { method: 'POST' })), by());
+const f = new FormData(); f.append('nome', 'x'); f.append('arquivo', new File([by(9, 8)], 'a.png')); assert.deepEqual(await leArquivo(pede(f)), by(9, 8));
+assert.equal(await leArquivo(pede(new Uint8Array(LIMITE + 1))), null);
+const g = new Uint8Array(70001).map((_, i) => i % 251); assert.equal(b64(g), Buffer.from(g).toString('base64'));
+assert.equal(avisoDe({ lancamentos: [1, 2], ideias: [1] }).corpo, '2 lançamentos e 1 ideia para conferir. Nada foi salvo ainda.'); assert.match(avisoDe({ lancamentos: [], ideias: [] }).corpo, /Não achei/); assert.match(avisoDe(null).titulo, /Não consegui/);
+console.log('receber.test: ok');

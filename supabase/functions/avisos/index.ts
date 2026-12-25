@@ -185,6 +185,9 @@ Deno.serve(async (req) => {
     if (req.method === 'GET') return json({ pub: cfg.vapid_public });
     if (req.headers.get('x-cron')) {
       if (req.headers.get('x-cron') !== cfg.cron_key) return json({ erro: 'proibido' }, 403);
+      const b = await req.json().catch(() => ({}));
+      // chamado pela função claude-painel quando termina de ler um print
+      if (b?.acao === 'recebido') { const { data: l } = await sb.from('push_subs').select('endpoint,user_id,sub,tz').eq('user_id', String(b.uid)); return json({ enviados: await enviar((l || []) as Sub[], { title: String(b.titulo).slice(0, 80), body: String(b.corpo).slice(0, 200), tag: 'recebido', url: './#conversa' }, 24 * 3600) }); }
       return json({ enviados: await ciclo() });
     }
     const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');

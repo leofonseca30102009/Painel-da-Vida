@@ -3,8 +3,11 @@
 // A chave da API fica só aqui, no segredo ANTHROPIC_API_KEY do Supabase; o navegador nunca vê.
 // Responde em linhas JSON: {"t": "pedaço"}, {"itens": {lancamentos, ideias}}, {"erro": "codigo"} e {"fim": true}.
 // Os itens são só uma proposta: quem grava é o app, depois que a pessoa confere e toca em Salvar.
+// POST ?k=CHAVE com uma imagem ou PDF no corpo (botão Compartilhar do iPhone): responde na hora em texto, lê em segundo plano,
+// guarda só a lista proposta em docs/recebidos (nunca o arquivo) e manda um aviso. A chave é a mesma do atalho da Siri.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { avisoDe, b64, CATS, leArquivo, tipoDe } from './receber.ts';
 
 // Só estas contas usam a chave. Qualquer outra pessoa com login no app recebe "sem_acesso".
 const PESSOAS = new Set(['a0be0e09-0107-4b7f-83f6-4a68788d6886', '66cef9c7-78f5-44b0-8673-27a8c5c51826']);
@@ -54,7 +57,69 @@ const IMAGENS = ['image/jpeg', 'image/png', 'image/webp'], MAX_ANEXOS = 12;
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false } });
 
+type Itens = { lancamentos: unknown[]; ideias: unknown[] };
+function itensDe(fim: Anthropic.Beta.BetaMessage): Itens {
+  const itens: Itens = { lancamentos: [], ideias: [] };
+  for (const b of fim.content) if (b.type === 'tool_use' && b.name === FERRAMENTA.name) { const i = b.input as Partial<Itens>; itens.lancamentos.push(...(i.lancamentos || [])); itens.ideias.push(...(i.ideias || [])); }
+  return itens;
+}
+
+// ---------- print mandado pelo celular ----------
+const MAX_DIA = 30;
+const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+const diz = (s: string, status = 200) => new Response(s, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+const guarda = async (user_id: string, colecao: string, id: string, data: unknown) => { const { error } = await admin.from('docs').upsert({ user_id, colecao, id, data }, { onConflict: 'user_id,colecao,id' }); if (error) throw error; };
+async function avisa(uid: string, itens: Itens | null) {
+  const { data: cfg } = await admin.rpc('push_cfg'); if (!cfg?.cron_key) return;
+  await fetch(Deno.env.get('SUPABASE_URL') + '/functions/v1/avisos', { method: 'POST', headers: { 'x-cron': cfg.cron_key, 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'recebido', uid, ...avisoDe(itens) }) });
+}
+async function lePrint(uid: string, id: string, tipo: string, bytes: Uint8Array, hoje: string, em: number, apiKey: string) {
+  let itens: Itens | null = null, doc: Record<string, unknown> = { estado: 'erro', erro: 'falha', em };
+  try {
+    const { data: pf } = await admin.from('docs').select('data').eq('user_id', uid).eq('colecao', 'config').eq('id', 'perfil').maybeSingle(); const p = pf?.data || {}, cats = (l: unknown, d: string[]) => (Array.isArray(l) && l.length ? l : d);
+    const data = b64(bytes), arquivo = tipo === 'application/pdf' ? { type: 'document' as const, source: { type: 'base64' as const, media_type: 'application/pdf' as const, data } } : { type: 'image' as const, source: { type: 'base64' as const, media_type: tipo as 'image/jpeg', data } };
+    const fim = await new Anthropic({ apiKey, timeout: 120_000, maxRetries: 0 }).beta.messages.stream({
+      model: 'claude-opus-5-6', max_tokens: 32000, output_config: { effort: 'medium' }, tools: [FERRAMENTA], betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      system: [{ type: 'text', text: REGRAS }, { type: 'text', text: 'Dados atuais da pessoa (JSON):\n' + JSON.stringify({ hoje, categorias_de_saida: cats(p.cats_saida, CATS.saida), categorias_de_entrada: cats(p.cats_entrada, CATS.entrada) }) }],
+      messages: [{ role: 'user', content: [arquivo, { type: 'text', text: 'Mandei este arquivo pelo botão Compartilhar do celular. Se tiver dinheiro ou uma ideia para guardar, proponha os itens. Se não tiver, diga em uma frase o que é.' }] }],
+    }).finalMessage();
+    if (fim.stop_reason === 'tool_use' || fim.stop_reason === 'end_turn') {
+      itens = itensDe(fim); doc = { estado: 'pronto', texto: fim.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim().slice(0, 4000), itens, em };
+    } else doc.erro = fim.stop_reason === 'refusal' ? 'recusa' : fim.stop_reason === 'max_tokens' ? 'cortou' : 'lista';
+  } catch (e) { doc.erro = codigoDe(e, true); console.error('recebido', doc.erro, e instanceof Anthropic.APIError ? e.status : (e as Error)?.name); }
+  await guarda(uid, 'recebidos', id, doc); await avisa(uid, itens);
+}
+async function receber(req: Request, k: string) {
+  try {
+    const invalido = 'Link do atalho inválido. No Painel, abra o menu, Mandar prints, e copie o link de novo.'; if (req.method !== 'POST') return diz('Use o atalho do iPhone.', 405); if (k.length < 20) return diz(invalido, 401);
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k))), (x) => x.toString(16).padStart(2, '0')).join('');
+    const { data: tk } = await admin.from('siri_tokens').select('user_id').eq('token_hash', hash).maybeSingle(); if (!tk) return diz(invalido, 401);
+    const uid = tk.user_id as string; if (!PESSOAS.has(uid)) return diz('Sua conta não tem acesso ao Claude no Painel.', 403);
+    const apiKey = Deno.env.get('ANTHROPIC_API_KEY'); if (!apiKey) return diz('O Claude ainda não está ligado no Painel.', 503);
+    const bytes = await leArquivo(req); if (!bytes) return diz('Arquivo grande demais. O limite é 7 MB.', 413);
+    const tipo = tipoDe(bytes); if (tipo === 'heic') return diz('Essa foto está em um formato que não consigo ler. Tire um print dela e mande o print.', 415);
+    if (!tipo) return diz('Não recebi uma imagem. Tire um print da tela e compartilhe o print.', 415);
+    const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), em = Date.now();
+    // trava de gasto: quem tiver o link não consegue usar a chave sem limite
+    const { data: v, error } = await admin.from('docs').select('data').eq('user_id', uid).eq('colecao', 'avisos').eq('id', 'prints_' + hoje).maybeSingle(); if (error) throw error; const n = Number(v?.data?.n) || 0;
+    if (n >= MAX_DIA) return diz(`Você já mandou ${MAX_DIA} prints hoje. Amanhã libera de novo.`, 429);
+    await guarda(uid, 'avisos', 'prints_' + hoje, { n: n + 1, em });
+    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20); await guarda(uid, 'recebidos', id, { estado: 'lendo', em });
+    // deno-lint-ignore no-explicit-any
+    (globalThis as any).EdgeRuntime.waitUntil(lePrint(uid, id, tipo, bytes, hoje, em, apiKey).catch((e) => console.error('recebido', (e as Error)?.message)));
+    return diz('Recebido! Aviso quando terminar de ler.');
+  } catch (e) { console.error('receber', (e as Error)?.message); return diz('Não consegui receber agora. Tente de novo.', 500); }
+}
+function codigoDe(e: unknown, anexo: boolean) {
+  if (e instanceof Anthropic.APIUserAbortError) return 'parou';
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return 'chave_ruim';
+  if (e instanceof Anthropic.RateLimitError) return 'muitos';
+  if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) return 'sem_credito';
+  return e instanceof Anthropic.BadRequestError && anexo ? 'anexo' : 'falha';
+}
+
 Deno.serve(async (req: Request) => {
+  const k = new URL(req.url).searchParams.get('k'); if (k !== null) return await receber(req, k);
   const origem = req.headers.get('origin') || '';
   const cors = { 'Access-Control-Allow-Origin': ORIGENS.includes(origem) ? origem : ORIGENS[0], 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
   const erro = (codigo: string, status: number) => new Response(JSON.stringify({ erro: codigo }), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -106,18 +171,11 @@ Deno.serve(async (req: Request) => {
         const fim = await resposta.finalMessage();
         // a lista só vale quando a resposta terminou inteira
         if (fim.stop_reason === 'tool_use') {
-          const itens = { lancamentos: [] as unknown[], ideias: [] as unknown[] };
-          for (const b of fim.content) if (b.type === 'tool_use' && b.name === FERRAMENTA.name) { const i = b.input as Partial<typeof itens>; itens.lancamentos.push(...(i.lancamentos || [])); itens.ideias.push(...(i.ideias || [])); }
-          manda({ itens });
+          manda({ itens: itensDe(fim) });
         } else if (fim.stop_reason === 'refusal') manda({ erro: 'recusa' }); else if (fim.stop_reason === 'max_tokens') manda({ erro: 'cortou' }); else if (fim.stop_reason === 'schema_enforcement_failed') manda({ erro: 'lista' });
         manda({ fim: true });
       } catch (e) {
-        let codigo = 'falha';
-        if (e instanceof Anthropic.APIUserAbortError) codigo = 'parou';
-        else if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) codigo = 'chave_ruim';
-        else if (e instanceof Anthropic.RateLimitError) codigo = 'muitos';
-        else if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) codigo = 'sem_credito';
-        else if (e instanceof Anthropic.BadRequestError && anexos) codigo = 'anexo';
+        const codigo = codigoDe(e, anexos > 0);
         console.error(codigo, e instanceof Anthropic.APIError ? e.status : (e as Error)?.name); manda({ erro: codigo });
       }
       try { c.close(); } catch { /* já fechou */ }

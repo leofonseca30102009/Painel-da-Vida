@@ -1872,9 +1872,8 @@ select.st { background: color-mix(in srgb, var(--c) 14%, transparent); }
   background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 55%), var(--carvao);
   box-shadow: var(--sombra-card); --fg: var(--tx); --fg-2: var(--tx-2); --fg-3: var(--tx-3); color: var(--tx); }
 .hj-hero::after { content: ""; position: absolute; z-index: -1; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .06); box-shadow: 0 0 0 36px rgba(255, 255, 255, .02), 0 0 0 72px rgba(255, 255, 255, .015); pointer-events: none; }
-#resumo > .hj-hero { margin-top: 22px; }
-@media (max-width: 48rem) { #resumo > .hj-hero { margin-top: 16px; } }
-.hj-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+#resumo > .hj-hero { margin-top: 16px; }
+@media (max-width: 48rem) { #resumo > .hj-chat { margin-top: 8px; padding-top: 16px; } }
 #resumo .hj-hero .lead { margin: 0; max-width: 36rem; color: var(--tx-2); font-size: 15px; line-height: 1.5; }
 #resumo .hj-hero .lead b { display: block; margin-bottom: 4px; color: var(--tx); font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, 6.4vw, 32px); line-height: 1.15; letter-spacing: -.03em; }
 .hj-hero .cn-cta { margin: 0; flex: none; padding: 7px 14px 7px 11px; font-size: 14px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--linha-2); }
@@ -2016,7 +2015,8 @@ html, body { background-color: #070707; }
   .hj-hero .ag-ic svg { animation: empurra 3.6s ease-in-out infinite; }
   @keyframes empurra { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(3px); } 90% { transform: translateX(-1px); } }
   /* saudação e cartão do próximo passo entram em sequência */
-  .entra .hj-hero .lead { animation: entra .5s var(--spring) .05s both; }
+  .entra .hj-chat .lead { animation: entra .5s var(--spring) .05s both; }
+  .entra #hj-conv { animation: entra .5s var(--spring) .1s both; }
   .entra .hj-hero #hj-agora { animation: entra .5s var(--spring) .14s both; }
 }
 /* ---------- paleta única (revisão de cores, dez/2026) ----------
@@ -2115,7 +2115,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 .cv-sg button:hover { background: rgba(255, 255, 255, .12); }
 .cv.conversa { justify-content: flex-start; }
 .cv.conversa .cv-topo, .cv.conversa .cv-sg { display: none; }
-.cv.conversa .cv-nova { display: inline-flex; align-self: flex-end; margin-bottom: 14px; }
+.cv.conversa .cv-nova:not([hidden]) { display: inline-flex; align-self: flex-end; margin-bottom: 14px; }
 .cv.conversa .cv-log { flex: 1; align-content: start; }
 .cv.conversa .cv-pe { position: sticky; bottom: 22px; z-index: 5; }
 .cv-m { max-width: 100%; min-width: 0; overflow-wrap: anywhere; line-height: 1.55; font-size: 16px; color: var(--tx); }
@@ -2170,10 +2170,18 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 .mn-l .field { width: auto; min-width: 112px; }
 .mn-r { margin: 10px 0 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .mn-r:empty { display: none; }
-.cv-porta { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 16px; padding: 0 20px; border: 1px solid var(--linha-2); border-radius: 28px; background: rgba(28, 28, 28, .82); color: var(--tx-2); font: inherit; font-size: 16px; text-align: left; cursor: pointer; transition: border-color .2s, color .2s; }
-.cv-porta[hidden] { display: none; }
-.cv-porta:hover { border-color: var(--linha-forte); color: var(--tx); }
-.cv-porta svg { flex: none; width: 20px; height: 20px; color: var(--claude); }
+.hj-chat { display: grid; gap: 18px; margin-top: 22px; padding: 26px 0 6px; }
+.hj-chat .lead { margin: 0; max-width: none; text-align: center; color: var(--tx-2); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+.hj-chat .lead b { display: block; margin-bottom: 8px; color: var(--tx); font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.12; letter-spacing: -.03em; }
+#hj-conv { width: 100%; max-width: 760px; margin: 0 auto; }
+#hj-conv[hidden] { display: none; }
+.cv-aviso { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-bottom: 12px; padding: 8px 20px; border: 1px solid var(--linha-forte); border-radius: 28px; background: rgba(28, 28, 28, .82); color: var(--tx); font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+.cv-aviso[hidden] { display: none; }
+.cv-aviso svg { flex: none; width: 20px; height: 20px; color: var(--claude); }
+.cv-rec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 22px; }
+.cv-rec:empty { display: none; }
+.cv-rec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 6px; }
+.cv-rec-h h2 { margin: 0; font-size: 16px; }
 @media (max-width: 48rem) {
   .cv { min-height: calc(100dvh - 240px); }
   .cv.conversa .cv-pe { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
@@ -2273,20 +2281,24 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 
   <!-- ===== HOJE ===== -->
   <section id="resumo" role="tabpanel" aria-labelledby="tab-resumo">
-    <div class="hj-hero" id="hj-hero">
-    <div class="hj-hero-top">
+    <div class="hj-chat" id="hj-chat">
     <p class="lead" id="lead">&nbsp;</p>
-    <button class="cn-cta" type="button" id="cn-cta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg>Conectar ao Claude</button>
+    <div id="hj-conv">
+      <button class="cv-aviso" type="button" id="hj-rec" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg><span></span></button>
+      <form class="cv-c" id="hj-cv"><input type="file" id="hj-arq" accept="image/*,application/pdf" multiple hidden><button class="cv-clip" type="button" id="hj-clip" aria-label="Anexar imagem ou PDF"></button><textarea id="hj-txt" rows="1" maxlength="8000" placeholder="Pergunte ao Claude" aria-label="Mensagem para o Claude"></textarea><button class="cv-env" type="submit" aria-label="Enviar" disabled></button></form>
+      <div class="cv-sg" id="hj-sg"></div>
     </div>
+    </div>
+    <div class="hj-hero" id="hj-hero">
     <button class="hj-corpo" type="button" id="hj-corpo" data-go="corpo">
       <i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2.4" fill="currentColor"/><path d="M7.5 21.5l3.4-6 3.2 2.6v3.4M10.9 15.5l1.3-5.8 3.8 3.2 3.3.5M12.2 9.7L8.2 11.3 6.3 14.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
       <span class="hc-t"><b>Corpo</b><span id="hc-s">Seus 5 hábitos de hoje</span><span class="hc-b" id="hc-b" aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></span></span>
       <svg class="hc-ir" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div id="hj-agora"></div>
+    <button class="cn-cta" type="button" id="cn-cta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg>Conectar ao Claude</button>
     </div>
     <section class="manha-c" id="hj-manha" aria-labelledby="mn-t" hidden><h2 id="mn-t"></h2><p id="mn-c"></p></section>
-    <button class="cv-porta" type="button" data-go="conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg><span>Pergunte ao Claude</span></button>
     <nav class="sec" aria-label="Seus módulos" id="hj-mod-sec"><div class="modulos" id="hj-mod"></div></nav>
     <div class="sec" id="hj-ofensiva"></div>
     <div class="sec" id="hj-palavra" hidden></div>
@@ -2722,7 +2734,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     if (mudou) animaEntrada(document.getElementById(name));
     document.documentElement.classList.toggle('so-corpo', name === 'corpo');
     if (name === 'corpo') abrirCorpo();
-    if (name === 'conversa' && mudou && cvMs && cvMs.length) requestAnimationFrame(() => cvDesce(true));
+    if (name === 'conversa' && mudou && cvMs && cvMs.length && !cvRecTudo().length) requestAnimationFrame(() => cvDesce(true));
     renderBnav(); renderAll();
   }
   // aba Corpo: o boneco (corpo.html) só carrega na primeira vez que a aba abre; a moldura ocupa a altura da tela
@@ -2966,7 +2978,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     $$('#hc-b em').forEach((e, i) => e.classList.toggle('on', i < n));
   }
   function renderResumo() {
-    renderManha();
+    renderManha(); hjPinta();
     const hoje = HOJE(); const pf = S.perfil || {}; const vis = abasVisiveis();
     const th = S.tarefas.filter((t) => t.data === hoje).sort(ordTarefa); const fe = th.filter((t) => t.feito).length;
     const pend = S.videos.filter((v) => v.status !== 'Entregue' && v.entrega);
@@ -6061,16 +6073,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 
   // lista proposta pelo Claude: nada vai para o banco antes do Salvar
   const cvDataOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !Number.isNaN(Date.parse(d)) && iso(parse(d)) === d;
-  function cvPrepara(it) {
-    const usados = new Set(), lote = 'cv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function cvPrepara(it, fixo) {
+    const usados = new Set(), lote = fixo || 'cv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), tem = (l, id) => !!fixo && l.some((y) => y.id === id);
     const dias = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
     const lanc = (Array.isArray(it.lancamentos) ? it.lancamentos : []).filter((x) => x && isNum(x.valor) && x.valor !== 0).slice(0, 300).map((x, i) => {
       const tipo = x.tipo === 'entrada' ? 'entrada' : 'saida', cats = catsDe(tipo), valor = Math.round(Math.abs(x.valor) * 100) / 100, ok = cvDataOk(x.data), data = ok ? x.data : HOJE();
       // repetido: mesmo tipo e valor em até 1 dia (3 dias se for conta fixa); cada lançamento do app só casa com um da lista
-      const r = S.lanc.find((y) => !usados.has(y.id) && y.tipo === tipo && Math.abs(y.valor - valor) < .005 && dias(y.data, data) <= (y.fixo ? 3 : 1)); if (r) usados.add(r.id);
-      return { id: lote + '-' + i, tipo, valor, data, categoria: cats.find((c) => c.toLowerCase() === String(x.categoria || '').toLowerCase()) || (cats.includes('Outros') ? 'Outros' : cats[cats.length - 1]), descricao: String(x.descricao || '').trim().slice(0, 120), aviso: !ok ? 'confira a data' : r ? 'parece já lançado' : '', on: ok && !r };
+      const ja = tem(S.lanc, lote + '-' + i), r = !ja && S.lanc.find((y) => !usados.has(y.id) && y.tipo === tipo && Math.abs(y.valor - valor) < .005 && dias(y.data, data) <= (y.fixo ? 3 : 1)); if (r) usados.add(r.id);
+      return { id: lote + '-' + i, tipo, valor, data, categoria: cats.find((c) => c.toLowerCase() === String(x.categoria || '').toLowerCase()) || (cats.includes('Outros') ? 'Outros' : cats[cats.length - 1]), descricao: String(x.descricao || '').trim().slice(0, 120), aviso: !ok ? 'confira a data' : r ? 'parece já lançado' : '', on: ok && !r, ...(ja ? { salvo: true } : {}) };
     });
-    const ideias = (Array.isArray(it.ideias) ? it.ideias : []).filter((x) => x && String(x.titulo || '').trim()).slice(0, 30).map((x, i) => ({ id: lote + '-i' + i, titulo: String(x.titulo).trim().slice(0, 140), texto: String(x.texto || '').slice(0, 6000), on: true }));
+    const ideias = (Array.isArray(it.ideias) ? it.ideias : []).filter((x) => x && String(x.titulo || '').trim()).slice(0, 30).map((x, i) => ({ id: lote + '-i' + i, titulo: String(x.titulo).trim().slice(0, 140), texto: String(x.texto || '').slice(0, 6000), on: true, ...(tem(S.ideias, lote + '-i' + i) ? { salvo: true } : {}) }));
     return { lanc, ideias };
   }
   function cvNota(it) {
@@ -6114,7 +6126,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     // o id já nasce com a proposta: se cair no meio, salvar de novo não duplica
     const ok = await write(async (db) => { for (let i = 0; i < l.length; i += 8) await Promise.all(l.slice(i, i + 8).map(async ([x, col], j) => {
       await db.doc(col + '/' + x.id).set(col === 'ideias' ? { titulo: x.titulo, texto: x.texto, area: '', criado: em, atualizado: em } : { tipo: x.tipo, valor: x.valor, data: x.data, categoria: x.categoria, descricao: x.descricao.trim(), criado: em + i + j }); x.salvo = true; })); }, plural(l.length, 'item salvo', 'itens salvos'));
-    delete m.gravando; cvGrava(); cvPinta(); return ok;
+    delete m.gravando; if (ok && m.rec) { m.fim = true; S.db.doc('recebidos/' + m.rec).delete().catch(() => { /* some na próxima vez */ }); }
+    cvGrava(); cvPinta(); return ok;
   }
   function cvMsg(m) {
     const dele = m.de === 'claude'; const d = el('div', 'cv-m ' + (dele ? 'dele' : 'meu')); d.appendChild(el('span', 'cv-quem', dele ? 'Claude' : 'Você'));
@@ -6130,7 +6143,32 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     return d;
   }
   const cvBotoes = () => { const b = $('.cv-env', cvNo); b.disabled = !cvPed && (!!cvLendo || (!cvAnx.length && !$('.cv-c textarea', cvNo).value.trim())); b.setAttribute('aria-label', cvPed ? 'Parar resposta' : 'Enviar'); b.innerHTML = cvPed ? CV_PARA : CV_SETA; $('.cv-nova', cvNo).disabled = !!cvPed; };
-  function cvPinta() { cvNo.classList.toggle('conversa', !!cvMs.length); $('.cv-log', cvNo).replaceChildren(...cvMs.map(cvMsg)); cvBotoes(); }
+  function cvPinta() { cvNo.classList.toggle('conversa', !!cvMs.length); $('.cv-log', cvNo).replaceChildren(...cvMs.map(cvMsg)); cvRecPinta(true); cvBotoes(); }
+
+  // prints mandados pelo botão Compartilhar do celular: a lista chega pronta em docs/recebidos e some ao salvar ou descartar
+  const cvRecs = new Map(); let cvRecVe = '';
+  const cvRecTudo = () => (S.receb || []).filter((r) => !(cvRecs.get(r.id) || {}).fim);
+  function cvRecLe() {
+    if (!S.carregouLanc || !S.carregouPerfil || !S.ideiasOk) return; // sem os lançamentos não dá para achar os repetidos
+    const vivos = new Set((S.receb || []).map((r) => r.id)); [...cvRecs].forEach(([id, m]) => { if (!vivos.has(id) && !m.fim && !m.gravando) cvRecs.delete(id); });
+    (S.receb || []).slice().sort((a, b) => b.em - a.em).forEach((r) => {
+      const a = cvRecs.get(r.id), lendo = r.estado === 'lendo' && Date.now() - r.em < 240000; if (a && a.estado === r.estado && a.lendo === lendo) return;
+      cvRecs.set(r.id, { de: 'claude', rec: r.id, em: r.em, estado: r.estado, lendo, texto: r.estado === 'pronto' ? String(r.texto || '') : '', ...(r.estado === 'pronto' ? { itens: cvPrepara(r.itens || {}, 'rc' + r.id) } : lendo ? {} : { falhou: CV_ERROS[r.erro] || 'Não consegui ler este print. Mande de novo.' }) });
+    });
+    const n = cvRecTudo().filter((r) => r.estado !== 'lendo').length, b = $('#hj-rec'); b.hidden = !n; $('span', b).textContent = `${plural(n, 'print', 'prints')} para conferir`;
+  }
+  function cvRecCartao(m) {
+    const d = el('div', 'cv-m dele lista'), h = el('div', 'cv-rec-h'), dt = new Date(m.em); h.appendChild(el('h2', '', `Print do celular, ${dm(iso(dt))} às ${pad(dt.getHours())}:${pad(dt.getMinutes())}`));
+    if (!m.lendo && !m.fim && !m.gravando) { const x = cvBot('btn sm soft', 'Descartar', () => confirmInline(x, () => { cvRecs.delete(m.rec); S.receb = (S.receb || []).filter((r) => r.id !== m.rec); cvRecPinta(true); cvRecLe(); write((db) => db.doc('recebidos/' + m.rec).delete(), 'Descartado'); })); h.appendChild(x); }
+    d.appendChild(h); if (m.lendo) d.appendChild(el('p', 'cv-pensa', 'Lendo o print')); else if (m.falhou) d.appendChild(el('p', '', m.falhou)); else { if (m.texto) d.appendChild(cvTexto(m.texto)); d.appendChild(cvLista(m)); }
+    return d;
+  }
+  // só repinta quando chega ou sai algo, para não apagar um campo que a pessoa está editando
+  function cvRecPinta(forca) {
+    cvRecLe(); if (!cvNo) return; const l = [...cvRecs.values()].sort((a, b) => b.em - a.em), ve = l.map((m) => m.rec + m.estado + m.lendo).join(); if (!forca && ve === cvRecVe) return;
+    const novo = !forca && l.length && ve !== cvRecVe; cvRecVe = ve; cvNo.classList.toggle('conversa', !!cvMs.length || !!l.length); $('.cv-nova', cvNo).hidden = !cvMs.length; $('.cv-rec', cvNo).replaceChildren(...l.map(cvRecCartao));
+    if (novo && S.tab === 'conversa' && !cvPed && !cvNo.contains(document.activeElement)) requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
+  }
   const cvDesce = (forca) => { if (S.tab !== 'conversa') return; const h = document.documentElement; if (forca || h.scrollHeight - scrollY - innerHeight < 220) scrollTo({ top: h.scrollHeight, behavior: 'instant' }); };
   async function cvPede() {
     const comAnexo = [...cvMs].reverse().find((x) => x.anexos), m = { de: 'claude', texto: '', lendo: !!(comAnexo && comAnexo === cvMs[cvMs.length - 1]) }, ab = new AbortController();
@@ -6164,7 +6202,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   function cvMonta() {
     const w = el('div', 'cv'), topo = el('p', 'cv-topo'); topo.append(el('b'), el('span', '', 'Pergunte sobre o seu dia ou mande um print para eu anotar.'));
     const nova = cvBot('btn sm soft cv-nova', 'Nova conversa', () => { cvMs = []; cvAnx = []; cvPintaAnx(); cvGrava(); cvPinta(); $('.cv-c textarea', cvNo).focus(); });
-    const log = el('div', 'cv-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'Conversa com o Claude');
+    const rec = el('section', 'cv-rec'); rec.setAttribute('aria-label', 'Prints para conferir'); const log = el('div', 'cv-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'Conversa com o Claude');
     const f = el('form', 'cv-c'), ta = el('textarea'); ta.id = 'cv-txt'; ta.rows = 1; ta.maxLength = 8000; ta.placeholder = 'Pergunte ao Claude'; ta.setAttribute('aria-label', 'Mensagem para o Claude');
     ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; cvBotoes(); });
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); if (!cvPed) f.requestSubmit(); } });
@@ -6176,12 +6214,34 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     w.addEventListener('dragover', (e) => { if (traz(e)) { e.preventDefault(); w.classList.add('solta'); } }); w.addEventListener('dragleave', (e) => { if (!w.contains(e.relatedTarget)) w.classList.remove('solta'); });
     w.addEventListener('drop', (e) => { if (traz(e)) { e.preventDefault(); w.classList.remove('solta'); cvAnexa([...e.dataTransfer.files]); } });
     f.append(arq, clip, ta, en); f.addEventListener('submit', (e) => { e.preventDefault(); if (cvPed) cvPed.abort(); else cvEnvia(ta.value); });
-    const sg = el('div', 'cv-sg'); ['O que eu faço agora?', 'O que está atrasado?', 'Resuma a minha semana', 'Como está meu dinheiro?'].forEach((t) => sg.appendChild(cvBot('', t, () => cvEnvia(t))));
-    const pe = el('div', 'cv-pe'); pe.append(el('div', 'cv-anx'), f, sg); w.append(nova, topo, log, pe); return w;
+    const sg = el('div', 'cv-sg'); CV_SUG.forEach((t) => sg.appendChild(cvBot('', t, () => cvEnvia(t))));
+    const pe = el('div', 'cv-pe'); pe.append(el('div', 'cv-anx'), f, sg); w.append(nova, topo, rec, log, pe); return w;
+  }
+  // topo do Hoje: a mesma conversa, começando por aqui
+  const CV_SUG = ['O que eu faço agora?', 'O que está atrasado?', 'Resuma a minha semana', 'Como está meu dinheiro?'];
+  function hjVai(t, arqs) {
+    showTab('conversa'); renderConversa(); if (!cvNo) return false; if (cvPed && t) { toast('Espere o Claude terminar a resposta'); return false; }
+    if (arqs && arqs.length) cvAnexa(arqs); else if (t) cvEnvia(t); return true;
+  }
+  (() => {
+    const f = $('#hj-cv'), ta = $('#hj-txt'), arq = $('#hj-arq'), en = $('.cv-env', f), alt = () => { ta.style.height = 'auto'; if (ta.value) ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; else ta.style.height = ''; en.disabled = !ta.value.trim(); };
+    en.innerHTML = CV_SETA; $('#hj-clip').innerHTML = CV_CLIPE; $('#hj-clip').addEventListener('click', () => arq.click());
+    ta.addEventListener('input', alt); ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); f.requestSubmit(); } });
+    f.addEventListener('submit', (e) => { e.preventDefault(); const t = ta.value.trim(); if (t && hjVai(t)) { ta.value = ''; alt(); } });
+    const leva = (l) => { const t = ta.value; if (!hjVai('', l)) return; if (t.trim()) { const d = $('.cv-c textarea', cvNo); d.value = t; d.dispatchEvent(new Event('input')); ta.value = ''; alt(); } };
+    arq.addEventListener('change', () => { const l = [...arq.files]; arq.value = ''; if (l.length) leva(l); });
+    ta.addEventListener('paste', (e) => { const l = [...((e.clipboardData && e.clipboardData.files) || [])]; if (l.length) { e.preventDefault(); leva(l); } });
+    $('#hj-rec').addEventListener('click', () => showTab('conversa'));
+  })();
+  function hjPinta() {
+    const ve = abasVisiveis().includes('conversa'); $('#hj-conv').hidden = !ve; if (!ve || !S.db) return; cvLe(); cvRecLe();
+    const l = cvMs.length ? ['Continuar a conversa', ...CV_SUG.slice(0, 3)] : CV_SUG, sg = $('#hj-sg'); if (sg.dataset.l === l.join()) return; sg.dataset.l = l.join();
+    sg.replaceChildren(...l.map((t) => cvBot('', t, () => (t === 'Continuar a conversa' ? showTab('conversa') : hjVai(t)))));
   }
   function renderConversa() {
     if (!S.db) return; cvLe();
-    if (!cvNo) { cvNo = cvMonta(); cvPinta(); $('#l-conversa').replaceChildren(cvNo); if (cvMs.length) requestAnimationFrame(() => cvDesce(true)); }
+    if (!cvNo) { cvNo = cvMonta(); cvPinta(); $('#l-conversa').replaceChildren(cvNo); if (cvMs.length && !cvRecTudo().length) requestAnimationFrame(() => cvDesce(true)); }
+    cvRecPinta();
     const nome = (S.perfil && S.perfil.nome) || ''; $('.cv-topo b', cvNo).textContent = saudacao() + (nome ? ', ' + nome.split(' ')[0] : '');
   }
 
@@ -6532,9 +6592,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     sub(db.collection('relatorios').orderBy('inicio', 'desc').limit(60), (l) => { S.relatorios = l; });
     sub(db.collection('fechamentos').orderBy('data', 'desc').limit(400), (l) => { S.fechamentos = l; });
     sub(db.collection('biblia').orderBy('data', 'desc').limit(400), (l) => { S.biblia = l; });
-    sub(db.collection('ideias').limit(1000), (l) => { S.ideias = l.filter((x) => x.titulo); });
+    sub(db.collection('ideias').limit(1000), (l) => { S.ideiasOk = true; S.ideias = l.filter((x) => x.titulo); });
     sub(db.collection('lembretes').orderBy('data', 'desc').limit(500), (l) => { S.lembretes = l.filter((r) => r.data && r.texto); });
     ouveManha();
+    sub(db.collection('recebidos').limit(40), (l) => { S.receb = l.filter((x) => x.em); });
     db.doc('config/habitos').onSnapshot((s) => { S.habitos = s.exists ? s.data() : null; renderAll(); }, () => {});
     sub(db.collection('habitos_feitos').orderBy('data', 'desc').limit(3), (l) => { S.habFeitos = l; });
     db.doc('config/perfil').onSnapshot((s) => { S.perfil = s.exists ? s.data() : null; S.carregouPerfil = true; renderAll(); gerarFixas(); }, () => {});
@@ -6556,6 +6617,45 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   })();
 
   /* ---------- anotar pela Siri ---------- */
+  // um link só por pessoa: serve para a Siri e para mandar prints
+  async function geraLinkAtalho() {
+    const ps = window.PAINEL_SESSAO; if (!window.crypto || !crypto.subtle) { toast('Abra o Painel pelo endereço com https para gerar o link'); return ''; }
+    const k = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('');
+    const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k))), (b) => b.toString(16).padStart(2, '0')).join('');
+    await ps.sb.from('siri_tokens').delete().eq('user_id', ps.uid);
+    const { error } = await ps.sb.from('siri_tokens').insert({ token_hash: h });
+    if (error) { toast('Não consegui gerar agora'); return ''; }
+    const link = ps.fnUrl.replace(/\/avisos$/, '/anotar') + '?k=' + k; try { localStorage.setItem('pv-siri-link', link); } catch (e) { /* sem armazenamento */ } return link;
+  }
+  const ICON_PRINT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function openPrints() {
+    const ps = window.PAINEL_SESSAO, box = el('div', 'siri'), p1 = el('div', 'siri-p'); let siri = ''; try { siri = localStorage.getItem('pv-siri-link') || ''; } catch (e) { /* sem armazenamento */ }
+    box.append(el('p', 'sub siri-int', 'Tire um print, toque em Compartilhar e escolha o Painel. O Claude lê e avisa quando a lista estiver pronta para você conferir.'), p1);
+    const pinta = (temServidor) => {
+      p1.replaceChildren(el('p', 'aj-k', '1. Seu link pessoal'));
+      if (siri) {
+        const link = siri.replace('/anotar?', '/claude-painel?'), campo = el('input', 'field siri-link'); campo.readOnly = true; campo.value = link; campo.setAttribute('aria-label', 'Seu link para mandar prints');
+        const cp = el('button', 'btn sm', 'Copiar link'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado'); } catch (e) { campo.select(); toast('Selecione e copie o link'); } });
+        const bts = el('div', 'emp-bts'); bts.appendChild(cp); p1.append(campo, bts, el('p', 'sub siri-obs', 'Não mande este link para ninguém: com ele dá para mandar prints em seu nome e gastar seus créditos.'));
+      } else {
+        if (temServidor) p1.appendChild(el('p', 'sub', 'Seu link foi criado em outro aparelho. Abra esta tela nele para copiar. Se gerar outro aqui, o atalho da Siri para até você trocar o link nele.'));
+        const g = el('button', 'btn', temServidor ? 'Gerar novo link' : 'Gerar meu link'); g.type = 'button'; g.addEventListener('click', async () => { if (!ps || !ps.sb) { toast('Entre na sua conta primeiro'); return; } g.disabled = true; const n = await geraLinkAtalho(); g.disabled = false; if (n) { siri = n; toast('Link criado'); pinta(true); } }); p1.appendChild(g);
+      }
+    };
+    const C = (t) => `<span class="st-c">${t}</span>`, ol = el('ol', 'st-l');
+    [['Abra o app Atalhos', `Toque em ${C('+')} para criar um atalho novo.`],
+      ['Ligue “Mostrar ao Compartilhar”', `Fica no botão de detalhes ${C('i')}. Depois toque em ${C('OK')}.`],
+      ['Escolha o que ele recebe', `No bloco que apareceu no topo, toque nos tipos e deixe só ${C('Imagens')} e ${C('PDFs')}.`],
+      ['Adicione “Obter Conteúdo do URL”', `Cole o seu link. Abra as opções: Método ${C('POST')}, Corpo ${C('Arquivo')} e, no arquivo, escolha ${C('Entrada do Atalho')}.`],
+      ['Adicione “Mostrar Notificação”', `Com o ${C('Conteúdo do URL')}. Deve aparecer “Recebido!”.`],
+      ['Dê o nome', `${C('Mandar pro Painel')}.`],
+      ['Use', 'Tire um print, toque na miniatura, em Compartilhar e em “Mandar pro Painel”. Um print por vez.']
+    ].forEach(([t, d], i) => { const li = el('li', 'st-i'), tx = el('div', 'st-tx'), p = el('p'); p.innerHTML = d; tx.append(el('b', '', t), p); li.append(el('span', 'st-n', String(i + 1)), tx); ol.appendChild(li); });
+    const pr = el('details', 'st-d'), ul = el('ul', 'st-u'); pr.appendChild(el('summary', '', 'Deu algum problema?'));
+    ['<b>“Link inválido”:</b> copie o link aqui e cole de novo no atalho.', '<b>“Não recebi uma imagem”:</b> o Instagram compartilha o link do post, não a imagem. Tire um print e compartilhe o print.', '<b>Foto da câmera não vai:</b> tire um print dela.', '<b>Não aparece no Compartilhar:</b> role a lista até o fim e toque em Editar Ações.', '<b>O aviso não chega:</b> ligue os avisos em Configurações. A lista aparece no Hoje do mesmo jeito.'].forEach((t) => { const li = el('li'); li.innerHTML = t; ul.appendChild(li); }); pr.appendChild(ul);
+    box.append(el('p', 'aj-k', '2. Monte o atalho no iPhone'), ol, pr); sheet('Mandar prints', [box], null); pinta(false);
+    if (!siri && ps && ps.sb) ps.sb.from('siri_tokens').select('criado').then(({ data }) => { if (data && data.length && !siri) pinta(true); });
+  }
   function openSiri() {
     const ps = window.PAINEL_SESSAO; let link = ''; try { link = localStorage.getItem('pv-siri-link') || ''; } catch (e) { /* sem armazenamento */ }
     const box = el('div', 'siri');
@@ -6576,13 +6676,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     };
     async function gerar() {
       if (!ps || !ps.sb) { toast('Entre na sua conta primeiro'); return; }
-      if (!window.crypto || !crypto.subtle) { toast('Abra o Painel pelo endereço com https para gerar o link'); return; }
-      const k = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('');
-      const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k))), (b) => b.toString(16).padStart(2, '0')).join('');
-      await ps.sb.from('siri_tokens').delete().eq('user_id', ps.uid);
-      const { error } = await ps.sb.from('siri_tokens').insert({ token_hash: h });
-      if (error) { toast('Não consegui gerar agora'); return; }
-      link = ps.fnUrl.replace(/\/avisos$/, '/anotar') + '?k=' + k; try { localStorage.setItem('pv-siri-link', link); } catch (e) { /* sem armazenamento */ }
+      const novo = await geraLinkAtalho(); if (!novo) return; link = novo;
       toast('Link criado'); pinta(true);
     }
     // passos curtos: título + uma linha, nomes das ações em destaque
@@ -6669,6 +6763,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       item(ICON.cfg, 'Configurações', openConfig),
       item(ICON.claude, 'Claude', () => sheet('Conectar ao Claude', [blocoConector()], null), stCl, 'cl'),
       item(ICON.siri, 'Anotar por voz', openSiri),
+      ...(abasVisiveis().includes('conversa') ? [item(ICON_PRINT, 'Mandar prints', openPrints)] : []),
       item(ICON.ajuda, 'Ajuda e suporte', openAjuda),
       item(ICON.dados, 'Seus dados', openConta)
     );

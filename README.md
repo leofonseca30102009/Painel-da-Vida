@@ -86,6 +86,8 @@ Em Configurações → "Conectar ao Claude" → Gerar link do conector. No Claud
 
 ## Conversa com o Claude
 
-A aba **Claude** (e o botão "Pergunte ao Claude" no Hoje) conversa com o Claude dentro do app. Junto da pergunta vai um resumo do que a pessoa já vê no painel (tarefas, metas, dinheiro, trabalho, treinos), sem telefone nem contato de clientes. Dá para anexar, colar ou arrastar prints, fotos e PDFs: o Claude lê e propõe lançamentos (Dinheiro) e notas (Ideias) numa lista, e só o que a pessoa conferir e **Salvar** é gravado. O que parece já lançado vem desmarcado. Os anexos não são guardados. A conversa fica guardada no aparelho e some ao sair da conta.
+A aba **Claude** (e o campo no topo do Hoje, que abre a mesma conversa) conversa com o Claude dentro do app. Junto da pergunta vai um resumo do que a pessoa já vê no painel (tarefas, metas, dinheiro, trabalho, treinos), sem telefone nem contato de clientes. Dá para anexar, colar ou arrastar prints, fotos e PDFs: o Claude lê e propõe lançamentos (Dinheiro) e notas (Ideias) numa lista, e só o que a pessoa conferir e **Salvar** é gravado. O que parece já lançado vem desmarcado. Os anexos não são guardados. A conversa fica guardada no aparelho e some ao sair da conta.
+
+**Mandar prints pelo iPhone:** em Menu → "Mandar prints" fica o link e o passo a passo do atalho. O print vai para `claude-painel?k=CHAVE` (a mesma chave da Siri, guardada só como hash), o Claude lê em segundo plano e a lista fica em `recebidos` até a pessoa salvar ou descartar. O arquivo não é guardado. Limites: 7 MB por arquivo e 30 por dia. Teste: `node tests/receber.test.mjs`.
 
 O servidor é a função `supabase/functions/claude-painel`. A chave da API fica no segredo `ANTHROPIC_API_KEY` do Supabase, o mesmo do app Negócios, e nunca no repositório. Só as contas da lista `PESSOAS` da função podem usar.

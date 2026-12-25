@@ -2093,6 +2093,96 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   [role="tabpanel"].entra { animation: painelEntra .5s var(--spring) both; }
   @keyframes painelEntra { from { opacity: .4; } to { opacity: 1; } }
 }
+/* ---------- conversa com o Claude (igual ao Início do app Negócios) ---------- */
+.cv { position: relative; display: flex; flex-direction: column; justify-content: center; max-width: 760px; margin: 0 auto; min-height: calc(100dvh - 230px); }
+.cv-topo { text-align: center; }
+.cv-topo b { display: block; font-family: var(--font-display); font-size: clamp(30px, 4.4vw, 48px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; color: var(--tx); }
+.cv-topo span { display: block; margin-top: 10px; color: var(--tx-2); font-size: 16px; }
+.cv-nova { display: none; }
+.cv-log { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.cv-log:empty { display: none; }
+.cv-pe { padding-top: 26px; }
+.cv-c { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 22px; border-radius: 28px; background: rgba(28, 28, 28, .82); -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .1), 0 18px 50px -18px rgba(0, 0, 0, .8); }
+.cv-c:focus-within { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5), 0 18px 50px -18px rgba(0, 0, 0, .8); }
+.cv-c textarea { flex: 1; min-width: 0; resize: none; border: 0; background: none; color: var(--tx); font: inherit; font-size: 17px; line-height: 24px; padding: 10px 0; max-height: 180px; outline: none; }
+.cv-c textarea::placeholder { color: var(--tx-2); opacity: 1; }
+.cv-env { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--grad-ambar); color: var(--on-ambar); cursor: pointer; transition: transform .2s; }
+.cv-env:active { transform: scale(.93); }
+.cv-env:disabled { background: rgba(255, 255, 255, .1); color: var(--tx-2); cursor: default; }
+.cv-env svg { width: 20px; height: 20px; }
+.cv-sg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.cv-sg button { min-height: 44px; padding: 0 16px; border: 1px solid var(--linha-2); border-radius: 22px; background: rgba(255, 255, 255, .06); color: var(--tx); font: inherit; font-size: 15px; cursor: pointer; }
+.cv-sg button:hover { background: rgba(255, 255, 255, .12); }
+.cv.conversa { justify-content: flex-start; }
+.cv.conversa .cv-topo, .cv.conversa .cv-sg { display: none; }
+.cv.conversa .cv-nova { display: inline-flex; align-self: flex-end; margin-bottom: 14px; }
+.cv.conversa .cv-log { flex: 1; align-content: start; }
+.cv.conversa .cv-pe { position: sticky; bottom: 22px; z-index: 5; }
+.cv-m { max-width: 100%; min-width: 0; overflow-wrap: anywhere; line-height: 1.55; font-size: 16px; color: var(--tx); }
+.cv-m > p, .cv-m > ul, .cv-m > ol { margin: 0 0 10px; }
+.cv-m > :last-child { margin-bottom: 0; }
+.cv-m ul, .cv-m ol { padding-left: 22px; }
+.cv-m li { margin: 5px 0; }
+.cv-m strong { font-weight: 650; color: #fff; }
+.cv-m code { font-size: .92em; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .1); }
+.cv-m.meu { justify-self: end; max-width: 82%; padding: 11px 17px; border-radius: 22px; background: var(--grad-ambar); color: var(--on-ambar); white-space: pre-wrap; }
+.cv-m.dele { justify-self: start; padding: 16px 20px; border-radius: 22px; background: rgba(20, 20, 20, .88); box-shadow: inset 0 0 0 1px var(--linha); }
+.cv-quem { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cv-pensa { color: var(--tx-2); animation: cv-pisca 1.4s ease-in-out infinite; }
+@keyframes cv-pisca { 50% { opacity: .45; } }
+.cv-erro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--warn); }
+.cv-erro p { flex: 1 0 100%; margin: 0 0 4px; }
+.cv-clip { flex: none; width: 44px; height: 44px; padding: 0; margin-left: -14px; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--tx-2); cursor: pointer; }
+.cv-clip:hover { color: var(--tx); background: rgba(255, 255, 255, .08); }
+.cv-clip svg { width: 21px; height: 21px; }
+.cv-anx { display: flex; flex-wrap: wrap; gap: 8px; }
+.cv-anx:empty { display: none; }
+.cv-pe > .cv-anx { margin-bottom: 10px; padding: 10px; border-radius: 20px; background: #1c1c1c; box-shadow: inset 0 0 0 1px var(--linha-2); }
+.cv-a { position: relative; width: 68px; height: 68px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: var(--carvao-3); color: var(--tx); font-size: 12px; font-weight: 600; text-align: center; }
+.cv-a img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv-a button { position: absolute; top: 0; right: 0; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 0 0 0 12px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.cv-m.meu .cv-anx { justify-content: flex-end; margin-bottom: 8px; }
+.cv.solta .cv-c { box-shadow: inset 0 0 0 2px var(--claude); }
+.cv-m.lista { width: 100%; }
+.cv-it { border-top: 1px solid var(--linha-2); padding: 4px 0; }
+.cv-it-l { display: flex; align-items: center; gap: 10px; }
+.cv-it-l label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.cv-it input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #f2f2f2; }
+.cv-it-t { min-width: 0; display: grid; line-height: 1.35; }
+.cv-it-t small { color: var(--tx-2); font-size: 13px; white-space: pre-line; }
+.cv-it-t small.rep { color: var(--warn); }
+.cv-it-v { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
+.cv-it-v.ent { color: var(--ok); }
+.cv-it.fora .cv-it-t > span, .cv-it.fora .cv-it-v { opacity: .5; }
+.cv-ed { flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--tx-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cv-cp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 0 12px; }
+.cv-cp label { display: grid; gap: 4px; min-width: 0; font-size: 13px; color: var(--tx-2); }
+.cv-cp .field { width: 100%; min-width: 0; }
+.cv-cp .todo { grid-column: 1 / -1; }
+.cv-fim { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px solid var(--linha-2); }
+.cv-fim p { margin: 0; font-size: 14px; color: var(--tx-2); }
+.manha-c { margin-top: 16px; padding: 18px 20px; border: 1px solid var(--linha-2); border-radius: 24px; background: rgba(28, 28, 28, .82); }
+.manha-c h2 { margin: 0 0 6px; font-size: 16px; }
+.manha-c p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--tx); overflow-wrap: anywhere; }
+.mn-l { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.mn-l label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.mn-l input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: #f2f2f2; }
+.mn-l .field { width: auto; min-width: 112px; }
+.mn-r { margin: 10px 0 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.mn-r:empty { display: none; }
+.cv-porta { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 16px; padding: 0 20px; border: 1px solid var(--linha-2); border-radius: 28px; background: rgba(28, 28, 28, .82); color: var(--tx-2); font: inherit; font-size: 16px; text-align: left; cursor: pointer; transition: border-color .2s, color .2s; }
+.cv-porta[hidden] { display: none; }
+.cv-porta:hover { border-color: var(--linha-forte); color: var(--tx); }
+.cv-porta svg { flex: none; width: 20px; height: 20px; color: var(--claude); }
+@media (max-width: 48rem) {
+  .cv { min-height: calc(100dvh - 240px); }
+  .cv.conversa .cv-pe { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+  .cv-c { padding-left: 18px; }
+  .cv-sg { display: grid; grid-template-columns: 1fr 1fr; }
+  .cv-sg button { padding: 8px 10px; font-size: 14px; line-height: 1.25; }
+}
+@media (prefers-reduced-transparency: reduce) { .cv-c { background: #1c1c1c; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { .cv-pensa { animation: none; } }
 </style>
 </head>
 <body>
@@ -2145,6 +2235,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   <div class="lado-marca"><span class="lado-ic" aria-hidden="true"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="11" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="4.5"/><path d="M17 6a11 11 0 0 1 10.5 14.4" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></span><span class="lado-nome">painel<i>.</i></span></div>
   <div class="tabs" role="tablist" aria-label="Seções">
     <button class="tab" role="tab" id="tab-resumo" aria-controls="resumo" aria-selected="true" data-tab="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Hoje</button>
+    <button class="tab" role="tab" id="tab-conversa" aria-controls="conversa" aria-selected="false" tabindex="-1" data-tab="conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg><span>Claude</span></button>
     <button class="tab" role="tab" id="tab-tarefas" aria-controls="tarefas" aria-selected="false" tabindex="-1" data-tab="tarefas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="var(--bgnav, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tarefas<span class="badge" id="badge" hidden></span></button>
     <button class="tab" role="tab" id="tab-trabalho" aria-controls="trabalho" aria-selected="false" tabindex="-1" data-tab="trabalho"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13.5" rx="3" fill="currentColor"/><path d="M8.5 7V5.2A1.7 1.7 0 0 1 10.2 3.5h3.6a1.7 1.7 0 0 1 1.7 1.7V7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Trabalho</button>
     
@@ -2194,6 +2285,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     </button>
     <div id="hj-agora"></div>
     </div>
+    <section class="manha-c" id="hj-manha" aria-labelledby="mn-t" hidden><h2 id="mn-t"></h2><p id="mn-c"></p></section>
+    <button class="cv-porta" type="button" data-go="conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg><span>Pergunte ao Claude</span></button>
     <nav class="sec" aria-label="Seus módulos" id="hj-mod-sec"><div class="modulos" id="hj-mod"></div></nav>
     <div class="sec" id="hj-ofensiva"></div>
     <div class="sec" id="hj-palavra" hidden></div>
@@ -2484,6 +2577,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     <div id="l-empresa"></div>
   </section>
 
+  <section id="conversa" role="tabpanel" aria-labelledby="tab-conversa" hidden>
+    <div id="l-conversa"></div>
+  </section>
+
   <section id="revisao" role="tabpanel" aria-labelledby="tab-revisao" hidden>
     <div id="l-revisao"></div>
   </section>
@@ -2593,14 +2690,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   }
 
   /* ---------- abas ---------- */
-  const TODAS_ABAS = ['tarefas', 'trabalho', 'dinheiro', 'planos', 'ideias', 'treinos', 'revisao', 'corpo']; // a Empresa foi para o app Negócios
-  const TITULOS = { resumo: 'Hoje', tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
+  const TODAS_ABAS = ['conversa', 'tarefas', 'trabalho', 'dinheiro', 'planos', 'ideias', 'treinos', 'revisao', 'corpo']; // a Empresa foi para o app Negócios
+  const TITULOS = { resumo: 'Hoje', conversa: 'Claude', tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
   const abasVisiveis = () => {
     const pf = S.perfil; let a = pf && Array.isArray(pf.abas) ? pf.abas.filter((x) => TODAS_ABAS.includes(x)) : TODAS_ABAS.slice();
     if (pf && Array.isArray(pf.abas) && (pf.abasV || 0) < 2 && !a.includes('dinheiro')) a.push('dinheiro');
     if (pf && Array.isArray(pf.abas) && (pf.abasV || 0) < 3 && !a.includes('ideias')) a.push('ideias');
     if (pf && Array.isArray(pf.abas) && (pf.abasV || 0) < 4 && !a.includes('revisao')) a.push('revisao');
     if (pf && Array.isArray(pf.abas) && (pf.abasV || 0) < 6 && !a.includes('corpo')) a.push('corpo');
+    if (pf && Array.isArray(pf.abas) && (pf.abasV || 0) < 7 && !a.includes('conversa')) a.push('conversa');
     return ['resumo', ...TODAS_ABAS.filter((x) => a.includes(x))];
   };
   const pendHoje = () => S.tarefas.filter((t) => t.data === HOJE() && !t.feito).length;
@@ -2624,6 +2722,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     if (mudou) animaEntrada(document.getElementById(name));
     document.documentElement.classList.toggle('so-corpo', name === 'corpo');
     if (name === 'corpo') abrirCorpo();
+    if (name === 'conversa' && mudou && cvMs && cvMs.length) requestAnimationFrame(() => cvDesce(true));
     renderBnav(); renderAll();
   }
   // aba Corpo: o boneco (corpo.html) só carrega na primeira vez que a aba abre; a moldura ocupa a altura da tela
@@ -2867,6 +2966,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     $$('#hc-b em').forEach((e, i) => e.classList.toggle('on', i < n));
   }
   function renderResumo() {
+    renderManha();
     const hoje = HOJE(); const pf = S.perfil || {}; const vis = abasVisiveis();
     const th = S.tarefas.filter((t) => t.data === hoje).sort(ordTarefa); const fe = th.filter((t) => t.feito).length;
     const pend = S.videos.filter((v) => v.status !== 'Entregue' && v.entrega);
@@ -2942,7 +3042,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     treino: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5M6 7v10M18 7v10M21 9.5v5M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
     ideia: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
-  const COR_ABA = { tarefas: '--tarefas', trabalho: '--energia', empresa: '--sono', dinheiro: '--dinheiro', planos: '--humor', ideias: '--humor', treinos: '--exercicio', revisao: '--sono' };
+  const COR_ABA = { conversa: '--claude', tarefas: '--tarefas', trabalho: '--energia', empresa: '--sono', dinheiro: '--dinheiro', planos: '--humor', ideias: '--humor', treinos: '--exercicio', revisao: '--sono' };
   function renderInicioNovo(hoje, th, fe, vis) {
     renderModulos();
   }
@@ -3000,7 +3100,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   function renderModulos() {
     // seus módulos
     renderHeroCorpo();
-    const mods = abasModulos().filter((k) => k !== 'corpo'); $('#hj-mod-sec').hidden = !mods.length;
+    const mods = abasModulos().filter((k) => k !== 'corpo' && k !== 'conversa'); $('#hj-mod-sec').hidden = !mods.length;
     const ne = mods.includes('empresa') ? empNaoLidas() : 0;
     $('#hj-mod').replaceChildren(...mods.map((k) => { const b = el('button', 'modulo'); b.type = 'button'; const i = el('i'); i.style.setProperty('--c', `var(${COR_ABA[k] || '--accent'})`); i.innerHTML = iconeDe(k); b.append(i, el('span', '', TITULOS[k])); if (k === 'empresa' && ne) b.appendChild(el('span', 'badge', String(ne))); if (k === 'tarefas' && pendHoje()) b.appendChild(el('span', 'badge', String(pendHoje()))); b.addEventListener('click', () => showTab(k)); return b; }));
   }
@@ -3227,7 +3327,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     $('#hoje-label').textContent = dm(HOJE());
     aplicarAbas();
     renderBadge(); renderOfensiva(); renderAcoes();
-    if (S.tab === 'resumo') renderResumo(); else if (S.tab === 'tarefas') renderTarefas(); else if (S.tab === 'dinheiro') renderDinheiro(); else if (S.tab === 'treinos') renderTreinos(); else if (S.tab === 'trabalho') { if (!workEditing()) renderTrabalho(); } else if (S.tab === 'planos') renderPlanos(); else if (S.tab === 'ideias') renderIdeias(); else if (S.tab === 'revisao') renderRevisao(); else if (S.tab === 'empresa') renderEmpresa();
+    if (S.tab === 'resumo') renderResumo(); else if (S.tab === 'conversa') renderConversa(); else if (S.tab === 'tarefas') renderTarefas(); else if (S.tab === 'dinheiro') renderDinheiro(); else if (S.tab === 'treinos') renderTreinos(); else if (S.tab === 'trabalho') { if (!workEditing()) renderTrabalho(); } else if (S.tab === 'planos') renderPlanos(); else if (S.tab === 'ideias') renderIdeias(); else if (S.tab === 'revisao') renderRevisao(); else if (S.tab === 'empresa') renderEmpresa();
     if (S.tab === 'resumo' && !ctaVisto) atualizaCta();
     if (!E.carregado && !E.carregando && abasVisiveis().includes('empresa') && eSb()) empCarregar();
   }
@@ -5161,6 +5261,31 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     };
     pinta(); return r;
   }
+  // só quem está na lista MANHA da função "avisos" recebe (usa a chave da API)
+  const MANHA_PESSOAS = ['a0be0e09-0107-4b7f-83f6-4a68788d6886'];
+  function blocoManha() {
+    const ps = window.PAINEL_SESSAO; if (!ps || !MANHA_PESSOAS.includes(ps.uid)) return null;
+    const r = el('div', 'row av-box'), m = { on: true, hora: '08:00', ...((S.perfil && S.perfil.manha) || {}) };
+    r.append(el('span', 'lbl', 'Resumo da manhã'), el('p', 'av-st', 'Todo dia, até 3 prioridades tiradas do Painel e dos seus projetos. Chega nos aparelhos com os avisos ligados.'));
+    const l = el('div', 'mn-l'), lb = el('label'), ck = el('input'), hr = el('input', 'field'); ck.type = 'checkbox'; ck.id = 'mn-on'; ck.checked = m.on !== false; lb.append(ck, el('span', '', 'Receber às')); hr.type = 'time'; hr.id = 'mn-hora'; hr.value = m.hora; hr.disabled = !ck.checked; hr.setAttribute('aria-label', 'Horário do resumo'); l.append(lb, hr);
+    const salva = async () => {
+      if (!S.carregouPerfil) { toast('Ainda carregando, tente de novo em instantes'); return; }
+      if (!hr.value) hr.value = m.hora; hr.disabled = !ck.checked; const antes = S.perfil, doc = { ...(S.perfil || {}), manha: { on: ck.checked, hora: hr.value } };
+      S.perfil = doc; if (await write((db) => db.doc('config/perfil').set(doc), ck.checked ? `Resumo às ${hr.value}` : 'Resumo da manhã desligado')) { m.on = ck.checked; m.hora = hr.value; } else { S.perfil = antes; ck.checked = m.on !== false; hr.value = m.hora; hr.disabled = !ck.checked; }
+    };
+    ck.addEventListener('change', salva); hr.addEventListener('change', salva);
+    const out = el('p', 'mn-r'); out.setAttribute('role', 'status');
+    const v = el('button', 'btn sm soft', 'Ver o de hoje agora'); v.type = 'button'; v.addEventListener('click', async () => {
+      v.disabled = true; v.textContent = 'Escrevendo…'; out.textContent = '';
+      try {
+        const { data } = await ps.sb.auth.getSession(), tk = data && data.session ? data.session.access_token : '';
+        const j = await (await fetch(ps.fnUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ acao: 'manha' }) })).json();
+        if (!j.corpo) throw new Error(j.erro || 'vazio'); out.textContent = `${j.titulo}. ${j.corpo}${j.ia ? '' : ' (O Claude não respondeu: estes são os primeiros itens da lista.)'}`;
+      } catch (e) { out.textContent = 'Não consegui montar o resumo agora. Tente de novo.'; }
+      v.disabled = false; v.textContent = 'Ver o de hoje agora';
+    });
+    r.append(l, v, out); return r;
+  }
 
 
   /* ---------- conector com o Claude ---------- */
@@ -5216,6 +5341,17 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 
   /* ---------- fechamento do dia ---------- */
   const fechadoEm = (d) => S.fechamentos.some((x) => x.id === d);
+  // resumo da manhã: o texto do aviso fica no Hoje até a noite
+  function renderManha() {
+    const m = S.manha, b = $('#hj-manha'); b.hidden = !m || !m.corpo || m.dia !== HOJE() || noite(); if (b.hidden) return;
+    $('#mn-t').textContent = m.titulo || 'Seu dia'; $('#mn-c').textContent = m.corpo;
+  }
+  let manhaDia = '', manhaSai = null;
+  function ouveManha() {
+    if (!S.db || manhaDia === HOJE()) return; manhaDia = HOJE(); if (typeof manhaSai === 'function') manhaSai();
+    manhaSai = S.db.doc('avisos/resumo_' + manhaDia).onSnapshot((s) => { S.manha = s.exists ? s.data() : null; renderManha(); }, () => {});
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { ouveManha(); renderManha(); } });
   function renderFechamento() {
     const box = $('#hj-fecha'); const hoje = HOJE(); const feito = fechadoEm(hoje);
     box.hidden = !noite() && !feito; if (box.hidden) return;
@@ -5826,6 +5962,229 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   }
   const btnAbrir = (fn) => { const b = el('button', 'btn mc-abrir', 'Abrir no Claude'); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
+  /* ---------- conversa com o Claude ----------
+     A chave da API fica no servidor (função "claude-painel" do Supabase). Aqui só vão o login, a conversa e os dados que a pessoa já vê. */
+  const CV_MAX = 40, CV_ERROS = {
+    login: 'Seu login expirou. Saia e entre de novo.', sem_acesso: 'Esta conta ainda não pode conversar com o Claude por aqui.', sem_chave: 'Falta conectar a chave da API do Claude.',
+    chave_ruim: 'A chave da API não foi aceita. Confira se ela foi copiada inteira.', sem_credito: 'Os créditos da API acabaram. Coloque mais no Console da Anthropic.',
+    muitos: 'Muitos pedidos ao mesmo tempo. Espere um minuto e tente de novo.', grande: 'A mensagem ficou grande demais. Divida em partes.', recusa: 'O Claude não respondeu a este pedido. Tente escrever de outro jeito.',
+    cortou: 'A resposta ficou longa e parou no meio. Se for um extrato grande, mande em partes.', lista: 'Não consegui montar a lista. Tente de novo.',
+    anexo: 'Não consegui ler o anexo. Se o PDF tiver senha, mande um print dele.', rede: 'Não consegui falar com o Claude. Confira a internet e tente de novo.'
+  };
+  const CV_SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CV_PARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>';
+  const CV_CLIPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-8 8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.6-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let cvMs = null, cvNo = null, cvPed = null, cvAnx = [], cvLendo = 0;
+  const cvChave = () => 'pv-conversa-' + ((window.PAINEL_SESSAO || {}).uid || '');
+  const cvLe = () => { if (cvMs) return; try { cvMs = JSON.parse(localStorage.getItem(cvChave()) || '[]'); } catch (e) { cvMs = []; } if (!Array.isArray(cvMs)) cvMs = []; cvMs.forEach((m) => { delete m.gravando; }); };
+  const cvGrava = () => { try { localStorage.setItem(cvChave(), JSON.stringify(cvMs.filter((m) => m.texto || m.itens).slice(-CV_MAX).map(({ anexos, ...m }) => m))); } catch (e) { /* sem espaço: a conversa segue só nesta tela */ } };
+  const cvBot = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+
+  // resumo do painel que vai junto da pergunta: só o que ajuda a responder (sem telefone, contato nem link de ninguém)
+  function cvDados() {
+    const hoje = HOJE(), ym = hoje.slice(0, 7), ini = addDays(hoje, -14), fim = addDays(hoje, 21), pf = S.perfil || {}, vis = abasVisiveis(), curto = (t, n) => String(t || '').slice(0, n) || undefined;
+    const o = { hoje, dia_da_semana: new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(new Date()), hora_agora: new Date().toTimeString().slice(0, 5), quem_pergunta: pf.nome || null };
+    if (vis.includes('tarefas')) {
+      const tar = (t) => ({ data: t.data, hora: t.hora || undefined, periodo: t.periodo, titulo: t.titulo, area: t.area, feita: !!t.feito });
+      o.tarefas_de_hoje = S.tarefas.filter((t) => t.data === hoje).sort(ordTarefa).map(tar);
+      o.tarefas_proximas = S.tarefas.filter((t) => t.data > hoje && t.data <= fim).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 120).map(tar);
+      o.tarefas_ultimos_14_dias = S.tarefas.filter((t) => t.data >= ini && t.data < hoje).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 150).map(tar);
+      o.rotina_fixa = (Array.isArray(pf.fixas) ? pf.fixas : []).filter((f) => !f.ate || f.ate >= hoje);
+      o.rotina_fixa_dias = '0 = domingo, 6 = sábado';
+      o.lembretes = S.lembretes.filter((r) => !r.feito && r.data <= fim).slice(0, 60).map((r) => ({ data: r.data, hora: r.hora || undefined, texto: r.texto }));
+    }
+    o.registro_dos_ultimos_14_dias = [...S.dias.values()].filter((d) => d.data >= ini && d.data <= hoje).sort((a, b) => b.data.localeCompare(a.data)).map((d) => ({ data: d.data, sono_horas: d.sono_h ?? undefined, exercicio_min: d.exercicio_min ?? undefined, agua_litros: d.agua_l ?? undefined, humor: d.humor ?? undefined }));
+    o.fechamentos_do_dia = S.fechamentos.filter((f) => f.data >= addDays(hoje, -7)).map((f) => ({ data: f.data, bem: curto(f.bem, 400), travou: curto(f.travou, 400), amanha: curto(f.amanha, 400) }));
+    if (vis.includes('planos')) o.metas = metasTodas().filter((g) => (g.status || 'Ativo') === 'Ativo').slice(0, 50).map((g) => ({ titulo: g.titulo, horizonte: g._hz, periodo: g._per || undefined, area: g.area, alvo: temNumero(g) ? g.alvo : undefined, atual: temNumero(g) ? atualMeta(g) : undefined, unidade: g.unidade || undefined, progresso: Math.round(progMeta(g) * 100) + '%', passos: (g.passos || []).slice(0, 25).map((x) => (x.feito ? '[feito] ' : '[falta] ') + curto(x.texto, 160)) }));
+    if (vis.includes('dinheiro')) {
+      const cat = {}; S.lanc.filter((x) => x.tipo === 'saida' && x.data.slice(0, 7) === ym).forEach((x) => { const k = x.categoria || 'Outros'; cat[k] = Math.round(((cat[k] || 0) + x.valor) * 100) / 100; });
+      o.dinheiro_em_reais = { categorias_de_saida: catsDe('saida'), categorias_de_entrada: catsDe('entrada'), saldo_na_conta: saldoAtual(), entrou_no_mes: somaMes(ym, 'entrada'), saiu_no_mes: somaMes(ym, 'saida'), gastos_do_mes_por_categoria: cat,
+        ultimos_lancamentos: S.lanc.slice().sort((a, b) => b.data.localeCompare(a.data)).slice(0, 40).map((x) => ({ data: x.data, tipo: x.tipo, valor: x.valor, categoria: x.categoria, descricao: curto(x.descricao, 120) })),
+        contas_fixas: S.fixos.filter((f) => f.ativo !== false).map((f) => ({ nome: f.nome, tipo: f.tipo, valor: f.valor, dia: f.dia })) };
+    }
+    if (vis.includes('trabalho')) {
+      const etapas = {}; S.projetos.forEach((p) => { const k = p.etapa || 'Prospectar'; etapas[k] = (etapas[k] || 0) + 1; });
+      o.trabalho = { entregas_pendentes: S.videos.filter((v) => v.status !== 'Entregue').slice(0, 50).map((v) => ({ titulo: v.titulo, cliente: v.cliente || undefined, entrega: v.entrega || undefined, status: v.status, notas: curto(v.notas, 200) })),
+        cobrancas_do_mes_em_aberto: cobrancasDo(ym).filter((c) => !c.pago).map((c) => ({ cliente: c.c.nome, tipo: c.tipo, valor: c.valor, vence: c.venc })),
+        meta_de_leads_por_dia: metaLeads(), leads_por_etapa: etapas,
+        leads_em_conversa: S.projetos.filter((p) => ['Respondeu', 'Interessado', 'Proposta enviada', 'Negociando'].includes(p.etapa)).slice(0, 40).map((p) => ({ nome: p.academia, etapa: p.etapa, datas: p.datas, notas: curto(p.notas, 250) })) };
+    }
+    if (vis.includes('treinos')) o.treinos_ultimos_14_dias = S.treinos.filter((t) => t.data >= ini).slice(0, 20).map((t) => ({ data: t.data, nome: t.nome, grupos: t.grupos, exercicios: (t.exercicios || []).map((e) => e.nome).filter(Boolean) }));
+    if (vis.includes('ideias')) o.ideias = S.ideias.filter((x) => !x.apagada && !x.arquivada).sort((a, b) => (b.atualizado || 0) - (a.atualizado || 0)).slice(0, 25).map((x) => ({ titulo: x.titulo, inicio: curto(x.texto, 200) }));
+    let t = JSON.stringify(o);
+    if (t.length > 80000) { const corta = (x) => { Object.keys(x).forEach((k) => { if (Array.isArray(x[k])) x[k] = x[k].slice(0, 20); else if (x[k] && typeof x[k] === 'object') corta(x[k]); }); }; corta(o); o.aviso = 'Listas longas foram cortadas: só os primeiros itens de cada uma.'; t = JSON.stringify(o); }
+    return t;
+  }
+  // texto do Claude: parágrafos, listas, negrito e código, sempre como texto (nunca como HTML)
+  function cvTexto(t) {
+    const w = document.createDocumentFragment(); let ls = null, par = null;
+    const linha = (e, x) => x.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach((s) => { if (/^\*\*[^*]+\*\*$/.test(s)) e.appendChild(el('strong', '', s.slice(2, -2))); else if (/^`[^`]+`$/.test(s)) e.appendChild(el('code', '', s.slice(1, -1))); else if (s) e.appendChild(document.createTextNode(s)); });
+    t.split('\n').forEach((l) => {
+      const u = /^\s*[-*•]\s+(.*)$/.exec(l), n = /^\s*(\d{1,3})[.)]\s+(.*)$/.exec(l);
+      if (u || n) { par = null; const tg = u ? 'ul' : 'ol'; if (!ls || ls.localName !== tg) { ls = el(tg); if (n) ls.start = +n[1]; w.appendChild(ls); } const li = el('li'); linha(li, u ? u[1] : n[2]); ls.appendChild(li); return; }
+      if (!l.trim()) { par = null; return; }
+      ls = null; const x = l.replace(/^#{1,4}\s+/, ''); if (par) par.appendChild(el('br')); else { par = el('p'); w.appendChild(par); } linha(par, x);
+    });
+    return w;
+  }
+  // anexos: a imagem é reduzida no aparelho; print muito comprido vira pedaços, para o texto continuar legível
+  const CV_LIM = 6.5e6;
+  const cvB64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
+  async function cvImagem(fl) {
+    const im = await createImageBitmap(fl), W = im.width, H = im.height, n = Math.min(5, H / W > 2.4 ? Math.ceil(H / (W * 2)) : 1), alt = H / n, partes = [];
+    for (let i = 0; i < n; i++) {
+      const y = Math.max(0, i * alt - (i ? alt * .06 : 0)), h = Math.min(H - y, (i + 1) * alt - y), k = Math.min(1, 2000 / Math.max(W, h));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(h * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, y, W, h, 0, 0, c.width, c.height);
+      partes.push({ tipo: 'image/jpeg', dados: c.toDataURL('image/jpeg', .86).split(',')[1] });
+    }
+    if (im.close) im.close(); return { mini: 'data:image/jpeg;base64,' + partes[0].dados, partes };
+  }
+  async function cvAnexa(fls) {
+    cvLendo++; cvBotoes();
+    for (const fl of fls) {
+      try {
+        if (cvAnx.length >= 5) { toast('Até 5 anexos por mensagem'); break; }
+        const pdf = fl.type === 'application/pdf'; if (!pdf && !fl.type.startsWith('image/')) { toast('Só imagem ou PDF'); continue; }
+        if (pdf && fl.size > 4.5e6) { toast('PDF grande demais. O limite é 4 MB'); continue; }
+        const a = pdf ? { partes: [{ tipo: 'application/pdf', dados: await cvB64(fl) }] } : await cvImagem(fl); const todas = [...cvAnx, a].flatMap((x) => x.partes);
+        if (todas.length > 12 || todas.reduce((t, x) => t + x.dados.length, 0) > CV_LIM) { toast('Anexos demais juntos. Mande em partes'); break; }
+        cvAnx.push(a);
+      } catch (e) { toast('Não consegui abrir esse arquivo'); }
+    }
+    cvLendo--; cvPintaAnx(); cvBotoes(); $('.cv-c textarea', cvNo).focus();
+  }
+  function cvMinis(l, tirar) {
+    const w = el('div', 'cv-anx'); l.forEach((a, i) => { const q = el('div', 'cv-a'); if (a.mini) { const im = el('img'); im.src = a.mini; im.alt = 'Anexo ' + (i + 1); q.appendChild(im); } else q.textContent = 'PDF'; if (tirar) { const x = cvBot('', '×', () => tirar(i)); x.setAttribute('aria-label', 'Tirar anexo ' + (i + 1)); q.appendChild(x); } w.appendChild(q); }); return w;
+  }
+  const cvPintaAnx = () => { if (cvNo) $('.cv-pe > .cv-anx', cvNo).replaceChildren(...cvMinis(cvAnx, (i) => { cvAnx.splice(i, 1); cvPintaAnx(); cvBotoes(); }).childNodes); };
+
+  // lista proposta pelo Claude: nada vai para o banco antes do Salvar
+  const cvDataOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !Number.isNaN(Date.parse(d)) && iso(parse(d)) === d;
+  function cvPrepara(it) {
+    const usados = new Set(), lote = 'cv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const dias = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+    const lanc = (Array.isArray(it.lancamentos) ? it.lancamentos : []).filter((x) => x && isNum(x.valor) && x.valor !== 0).slice(0, 300).map((x, i) => {
+      const tipo = x.tipo === 'entrada' ? 'entrada' : 'saida', cats = catsDe(tipo), valor = Math.round(Math.abs(x.valor) * 100) / 100, ok = cvDataOk(x.data), data = ok ? x.data : HOJE();
+      // repetido: mesmo tipo e valor em até 1 dia (3 dias se for conta fixa); cada lançamento do app só casa com um da lista
+      const r = S.lanc.find((y) => !usados.has(y.id) && y.tipo === tipo && Math.abs(y.valor - valor) < .005 && dias(y.data, data) <= (y.fixo ? 3 : 1)); if (r) usados.add(r.id);
+      return { id: lote + '-' + i, tipo, valor, data, categoria: cats.find((c) => c.toLowerCase() === String(x.categoria || '').toLowerCase()) || (cats.includes('Outros') ? 'Outros' : cats[cats.length - 1]), descricao: String(x.descricao || '').trim().slice(0, 120), aviso: !ok ? 'confira a data' : r ? 'parece já lançado' : '', on: ok && !r };
+    });
+    const ideias = (Array.isArray(it.ideias) ? it.ideias : []).filter((x) => x && String(x.titulo || '').trim()).slice(0, 30).map((x, i) => ({ id: lote + '-i' + i, titulo: String(x.titulo).trim().slice(0, 140), texto: String(x.texto || '').slice(0, 6000), on: true }));
+    return { lanc, ideias };
+  }
+  function cvNota(it) {
+    const st = (x) => (x.salvo ? 'salvo' : 'não salvo'); const l = [...it.lanc.map((x) => `${x.data} | ${x.tipo} | ${x.valor} | ${x.categoria} | ${x.descricao} | ${st(x)}`), ...it.ideias.map((x) => `ideia: ${x.titulo} | ${st(x)}`)];
+    return l.length ? `(Situação da lista anterior no app:\n${l.join('\n').slice(0, 14000)})\n\n` : '';
+  }
+  function cvLista(m) {
+    const w = el('div', 'cv-lista'), it = m.itens, todos = [...it.lanc, ...it.ideias]; if (!todos.length) { w.appendChild(el('p', '', 'Não achei nada para anotar.')); return w; }
+    const refaz = () => { cvGrava(); w.replaceWith(cvLista(m)); };
+    const campo = (rot, no, cls) => { const l = el('label', cls || '', rot); no.classList.add('field'); l.appendChild(no); return l; };
+    const entra = (tipo, v) => { const i = el('input'); i.type = tipo; i.value = v; return i; };
+    const linha = (x, tit, sub, val, editor) => {
+      const r = el('div', 'cv-it' + (x.on || x.salvo ? '' : ' fora')), l = el('div', 'cv-it-l'), lb = el('label'), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!(x.on || x.salvo); ck.disabled = !!x.salvo || !!m.gravando; ck.addEventListener('change', () => { x.on = ck.checked; refaz(); });
+      const tx = el('span', 'cv-it-t'); tx.append(el('span', '', tit), el('small', '', sub)); if (x.salvo) tx.appendChild(el('small', '', 'Salvo')); else if (x.aviso) tx.appendChild(el('small', 'rep', x.aviso.charAt(0).toUpperCase() + x.aviso.slice(1)));
+      lb.append(ck, tx); l.appendChild(lb); if (val) l.appendChild(val);
+      if (!x.salvo && !m.gravando) { const b = cvBot('cv-ed', x.ed ? 'Pronto' : 'Editar', () => { if (x.ed && x.erroValor) { toast('Coloque um valor maior que zero'); return; } x.ed = !x.ed; refaz(); }); b.setAttribute('aria-label', (x.ed ? 'Terminar de editar ' : 'Editar ') + tit); l.appendChild(b); }
+      r.appendChild(l); if (x.ed && !x.salvo) r.appendChild(editor()); return r;
+    };
+    it.lanc.forEach((x) => w.appendChild(linha(x, x.descricao || x.categoria, `${dm(x.data)}${x.data.slice(0, 4) !== HOJE().slice(0, 4) ? '/' + x.data.slice(0, 4) : ''} · ${x.categoria}`, el('span', 'cv-it-v' + (x.tipo === 'entrada' ? ' ent' : ''), (x.tipo === 'entrada' ? '+' : '−') + brl.format(x.valor)), () => {
+      const c = el('div', 'cv-cp'), ds = entra('text', x.descricao); ds.maxLength = 120; ds.addEventListener('input', () => { x.descricao = ds.value; });
+      const vl = entra('text', n2.format(x.valor)); vl.inputMode = 'numeric'; mascaraDinheiro(vl); vl.addEventListener('input', () => { const v = Number(vl.value.replace(/[^\d,]/g, '').replace(',', '.')); x.erroValor = !(v > 0); if (v > 0) x.valor = Math.round(v * 100) / 100; });
+      const dt = entra('date', x.data); dt.addEventListener('change', () => { if (cvDataOk(dt.value)) { x.data = dt.value; if (x.aviso === 'confira a data') { x.aviso = ''; x.on = true; } } });
+      const tp = el('select'); [['saida', 'Saída'], ['entrada', 'Entrada']].forEach(([v, n]) => tp.add(new Option(n, v))); tp.value = x.tipo; tp.addEventListener('change', () => { x.tipo = tp.value; if (!catsDe(x.tipo).includes(x.categoria)) x.categoria = catsDe(x.tipo).includes('Outros') ? 'Outros' : catsDe(x.tipo)[0]; refaz(); });
+      const ct = el('select'); catsDe(x.tipo).forEach((n) => ct.add(new Option(n, n))); ct.value = x.categoria; ct.addEventListener('change', () => { x.categoria = ct.value; });
+      c.append(campo('Descrição', ds, 'todo'), campo('Valor (R$)', vl), campo('Dia', dt), campo('Tipo', tp), campo('Categoria', ct)); return c;
+    })));
+    it.ideias.forEach((x) => w.appendChild(linha(x, x.titulo, x.ed ? 'Ideia' : x.texto.length > 220 ? x.texto.slice(0, 220) + '…' : x.texto, null, () => {
+      const c = el('div', 'cv-cp'), ti = entra('text', x.titulo); ti.maxLength = 140; ti.addEventListener('input', () => { if (ti.value.trim()) x.titulo = ti.value.trim(); });
+      const tx = el('textarea'); tx.rows = 5; tx.value = x.texto; tx.addEventListener('input', () => { x.texto = tx.value; }); c.append(campo('Título', ti, 'todo'), campo('Texto', tx, 'todo')); return c;
+    })));
+    const sel = todos.filter((x) => x.on && !x.salvo), sv = todos.filter((x) => x.salvo).length, soma = (t) => d3.sum(it.lanc.filter((x) => x.on && !x.salvo && x.tipo === t), (x) => x.valor);
+    const fim = el('div', 'cv-fim'), res = [soma('entrada') ? 'Entra ' + brl.format(soma('entrada')) : '', soma('saida') ? 'Sai ' + brl.format(soma('saida')) : '', sv ? plural(sv, 'item salvo', 'itens salvos') : ''].filter(Boolean).join(' · '); fim.appendChild(el('p', '', res || (sel.length ? '' : 'Marque o que quer salvar.')));
+    if (sel.length) { const b = cvBot('btn sm', m.gravando ? 'Salvando…' : `Salvar ${plural(sel.length, 'item', 'itens')}`, () => cvSalva(m)); b.disabled = !!m.gravando; fim.appendChild(b); }
+    else if (sv) fim.appendChild(cvBot('btn sm soft', it.lanc.some((x) => x.salvo) ? 'Ver em Dinheiro' : 'Ver em Ideias', () => showTab(it.lanc.some((x) => x.salvo) ? 'dinheiro' : 'ideias')));
+    w.appendChild(fim); return w;
+  }
+  async function cvSalva(m) {
+    if (m.gravando) return; const l = [...m.itens.lanc.map((x) => [x, 'lancamentos']), ...m.itens.ideias.map((x) => [x, 'ideias'])].filter(([x]) => x.on && !x.salvo);
+    if (l.some(([x]) => x.ed && x.erroValor)) { toast('Há um valor em branco na lista'); return; }
+    m.gravando = true; l.forEach(([x]) => { x.ed = false; }); cvPinta(); const em = Date.now();
+    // o id já nasce com a proposta: se cair no meio, salvar de novo não duplica
+    const ok = await write(async (db) => { for (let i = 0; i < l.length; i += 8) await Promise.all(l.slice(i, i + 8).map(async ([x, col], j) => {
+      await db.doc(col + '/' + x.id).set(col === 'ideias' ? { titulo: x.titulo, texto: x.texto, area: '', criado: em, atualizado: em } : { tipo: x.tipo, valor: x.valor, data: x.data, categoria: x.categoria, descricao: x.descricao.trim(), criado: em + i + j }); x.salvo = true; })); }, plural(l.length, 'item salvo', 'itens salvos'));
+    delete m.gravando; cvGrava(); cvPinta(); return ok;
+  }
+  function cvMsg(m) {
+    const dele = m.de === 'claude'; const d = el('div', 'cv-m ' + (dele ? 'dele' : 'meu')); d.appendChild(el('span', 'cv-quem', dele ? 'Claude' : 'Você'));
+    if (!dele) { if (m.anexos) d.appendChild(cvMinis(m.anexos)); else if (m.nAnexos) d.appendChild(el('p', '', `[${plural(m.nAnexos, 'anexo', 'anexos')}]`)); d.appendChild(el('p', '', m.texto)); return d; }
+    if (m.texto) d.appendChild(cvTexto(m.texto)); else if (!m.erro && !m.itens) d.appendChild(el('p', 'cv-pensa', m.lendo ? 'Lendo o anexo' : 'Pensando'));
+    if (m.itens) { d.classList.add('lista'); d.appendChild(cvLista(m)); }
+    if (m.erro) {
+      const e = el('div', 'cv-erro'); e.appendChild(el('p', '', CV_ERROS[m.erro] || CV_ERROS.rede));
+      if (!['recusa', 'cortou', 'sem_acesso'].includes(m.erro)) e.appendChild(cvBot('btn sm soft', 'Tentar de novo', () => { if (cvPed) return; cvMs.pop(); cvPede(); }));
+      if (['sem_chave', 'chave_ruim', 'sem_credito', 'sem_acesso'].includes(m.erro)) e.appendChild(cvBot('btn sm soft', 'Abrir no Claude', () => pedirAoClaude([...cvMs].reverse().find((x) => x.de === 'eu').texto)));
+      d.appendChild(e);
+    }
+    return d;
+  }
+  const cvBotoes = () => { const b = $('.cv-env', cvNo); b.disabled = !cvPed && (!!cvLendo || (!cvAnx.length && !$('.cv-c textarea', cvNo).value.trim())); b.setAttribute('aria-label', cvPed ? 'Parar resposta' : 'Enviar'); b.innerHTML = cvPed ? CV_PARA : CV_SETA; $('.cv-nova', cvNo).disabled = !!cvPed; };
+  function cvPinta() { cvNo.classList.toggle('conversa', !!cvMs.length); $('.cv-log', cvNo).replaceChildren(...cvMs.map(cvMsg)); cvBotoes(); }
+  const cvDesce = (forca) => { if (S.tab !== 'conversa') return; const h = document.documentElement; if (forca || h.scrollHeight - scrollY - innerHeight < 220) scrollTo({ top: h.scrollHeight, behavior: 'instant' }); };
+  async function cvPede() {
+    const comAnexo = [...cvMs].reverse().find((x) => x.anexos), m = { de: 'claude', texto: '', lendo: !!(comAnexo && comAnexo === cvMs[cvMs.length - 1]) }, ab = new AbortController();
+    // só os anexos da última mensagem que teve anexo vão de novo; a lista proposta vai como texto, com o que a pessoa já salvou
+    const envia = cvMs.filter((x) => x.texto || x.itens).slice(-CV_MAX).map((x, i, l) => {
+      if (x.de === 'claude') return { de: x.de, texto: x.texto || 'Montei a lista para você conferir.' };
+      const a = l[i - 1], nota = (a && a.itens ? cvNota(a.itens) : '') + (x.nAnexos && x !== comAnexo ? '(Esta mensagem tinha anexo, que não está mais disponível.)\n' : '');
+      return { de: x.de, texto: nota + x.texto, anexos: x === comAnexo ? x.anexos.flatMap((q) => q.partes) : undefined };
+    }); while (envia.length && envia[0].de !== 'eu') envia.shift();
+    cvMs.push(m); cvPed = ab; cvPinta(); cvDesce(true);
+    let ag = 0; const pinta = () => { ag = 0; if (!cvMs.includes(m)) return; const u = $('.cv-log', cvNo).lastElementChild; if (u) u.replaceWith(cvMsg(m)); cvDesce(); };
+    const recebe = (l) => { if (!l) return false; const j = JSON.parse(l); if (j.t) m.texto += j.t; if (j.itens) m.itens = cvPrepara(j.itens); if (j.erro) m.erro = j.erro; return !!j.fim; };
+    try {
+      const cfg = window.PAINEL_CONFIG, { data } = await window.PAINEL_SESSAO.sb.auth.getSession();
+      const r = await fetch(String(cfg.url).replace(/\/$/, '') + '/functions/v1/claude-painel', { method: 'POST', signal: ab.signal, headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: 'Bearer ' + ((data && data.session && data.session.access_token) || '') }, body: JSON.stringify({ contexto: cvDados(), mensagens: envia }) });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); m.erro = j.erro || 'rede'; }
+      else {
+        const ld = r.body.getReader(), dc = new TextDecoder(); let buf = '', fim = false;
+        for (;;) { const { value, done } = await ld.read(); if (done) break; buf += dc.decode(value, { stream: true }); const ls = buf.split('\n'); buf = ls.pop(); ls.forEach((l) => { if (recebe(l)) fim = true; }); if (!ag) ag = requestAnimationFrame(pinta); }
+        if (!fim && !m.erro) m.erro = 'rede';
+      }
+    } catch (e) { if (e.name !== 'AbortError') m.erro = 'rede'; else if (!m.texto) m.texto = 'Resposta interrompida.'; }
+    delete m.lendo; if (!m.texto && !m.itens && !m.erro) m.erro = 'rede';
+    if (cvPed === ab) cvPed = null; cvGrava(); cvPinta(); cvDesce();
+  }
+  function cvEnvia(t) {
+    t = t.trim(); if (cvPed || cvLendo) return; const anexos = cvAnx.length ? cvAnx : null; if (!t && anexos) t = anexos.length > 1 ? 'Veja estes anexos.' : 'Veja este anexo.'; if (!t) return; const u = cvMs[cvMs.length - 1];
+    if (u && u.erro && !u.texto && !u.itens) cvMs.pop(); if (cvMs.length && cvMs[cvMs.length - 1].de === 'eu') cvMs.pop();
+    cvMs.push({ de: 'eu', texto: t, ...(anexos ? { anexos, nAnexos: anexos.length } : {}) }); cvAnx = []; cvPintaAnx(); const ta = $('.cv-c textarea', cvNo); ta.value = ''; ta.style.height = ''; cvGrava(); cvPede();
+  }
+  function cvMonta() {
+    const w = el('div', 'cv'), topo = el('p', 'cv-topo'); topo.append(el('b'), el('span', '', 'Pergunte sobre o seu dia ou mande um print para eu anotar.'));
+    const nova = cvBot('btn sm soft cv-nova', 'Nova conversa', () => { cvMs = []; cvAnx = []; cvPintaAnx(); cvGrava(); cvPinta(); $('.cv-c textarea', cvNo).focus(); });
+    const log = el('div', 'cv-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'Conversa com o Claude');
+    const f = el('form', 'cv-c'), ta = el('textarea'); ta.id = 'cv-txt'; ta.rows = 1; ta.maxLength = 8000; ta.placeholder = 'Pergunte ao Claude'; ta.setAttribute('aria-label', 'Mensagem para o Claude');
+    ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; cvBotoes(); });
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); if (!cvPed) f.requestSubmit(); } });
+    const en = el('button', 'cv-env'); en.type = 'submit';
+    const arq = el('input'); arq.type = 'file'; arq.multiple = true; arq.accept = 'image/*,application/pdf'; arq.hidden = true; arq.addEventListener('change', () => { cvAnexa([...arq.files]); arq.value = ''; });
+    const clip = cvBot('cv-clip', '', () => arq.click()); clip.innerHTML = CV_CLIPE; clip.setAttribute('aria-label', 'Anexar imagem ou PDF');
+    ta.addEventListener('paste', (e) => { const l = [...((e.clipboardData && e.clipboardData.files) || [])]; if (l.length) { e.preventDefault(); cvAnexa(l); } });
+    const traz = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    w.addEventListener('dragover', (e) => { if (traz(e)) { e.preventDefault(); w.classList.add('solta'); } }); w.addEventListener('dragleave', (e) => { if (!w.contains(e.relatedTarget)) w.classList.remove('solta'); });
+    w.addEventListener('drop', (e) => { if (traz(e)) { e.preventDefault(); w.classList.remove('solta'); cvAnexa([...e.dataTransfer.files]); } });
+    f.append(arq, clip, ta, en); f.addEventListener('submit', (e) => { e.preventDefault(); if (cvPed) cvPed.abort(); else cvEnvia(ta.value); });
+    const sg = el('div', 'cv-sg'); ['O que eu faço agora?', 'O que está atrasado?', 'Resuma a minha semana', 'Como está meu dinheiro?'].forEach((t) => sg.appendChild(cvBot('', t, () => cvEnvia(t))));
+    const pe = el('div', 'cv-pe'); pe.append(el('div', 'cv-anx'), f, sg); w.append(nova, topo, log, pe); return w;
+  }
+  function renderConversa() {
+    if (!S.db) return; cvLe();
+    if (!cvNo) { cvNo = cvMonta(); cvPinta(); $('#l-conversa').replaceChildren(cvNo); if (cvMs.length) requestAnimationFrame(() => cvDesce(true)); }
+    const nome = (S.perfil && S.perfil.nome) || ''; $('.cv-topo b', cvNo).textContent = saudacao() + (nome ? ', ' + nome.split(' ')[0] : '');
+  }
+
   // prospecção: abertura a partir da bio
   $('#cl-abertura').addEventListener('click', () => {
     const bio = textareaField('Cole a bio do Instagram', 'cl-bio', '', 'Nome, o que faz, cidade, link…', 5);
@@ -6175,6 +6534,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     sub(db.collection('biblia').orderBy('data', 'desc').limit(400), (l) => { S.biblia = l; });
     sub(db.collection('ideias').limit(1000), (l) => { S.ideias = l.filter((x) => x.titulo); });
     sub(db.collection('lembretes').orderBy('data', 'desc').limit(500), (l) => { S.lembretes = l.filter((r) => r.data && r.texto); });
+    ouveManha();
     db.doc('config/habitos').onSnapshot((s) => { S.habitos = s.exists ? s.data() : null; renderAll(); }, () => {});
     sub(db.collection('habitos_feitos').orderBy('data', 'desc').limit(3), (l) => { S.habFeitos = l; });
     db.doc('config/perfil').onSnapshot((s) => { S.perfil = s.exists ? s.data() : null; S.carregouPerfil = true; renderAll(); gerarFixas(); }, () => {});
@@ -6395,7 +6755,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   try { const t0 = localStorage.getItem('pv-tema'); if (t0) aplicaTema(t0); } catch (e) { /* sem armazenamento */ }
   function openConfig(foco) {
     const pf = S.perfil || {};
-    const NOMES = { tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
+    const NOMES = { conversa: 'Claude (conversa)', tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
     const visiveis = abasVisiveis();
     const h = (t) => el('p', 'cfg-h', t);
     const nome = field('Seu nome (aparece na saudação)', 'cfg-nome', { type: 'text', value: pf.nome || '', maxlength: '30', placeholder: 'Ex.: Leo' });
@@ -6454,7 +6814,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     const catEEd = chips('Categorias de entrada', catsDe('entrada'), 'Nova categoria', 20);
     const frasesEd = linhasEd('Frases do dia (aparecem em Planos)', frases(), (f) => { const t = el('textarea', 'field'); t.rows = 2; t.value = f || ''; t.placeholder = 'Uma frase que te move'; t.maxLength = 300; t.setAttribute('aria-label', 'Frase'); return { node: t, get: () => t.value.trim() || null }; }, 'Frase', 60);
     const vis = (k) => visiveis.includes(k);
-    const corpo = [h('Você'), nome, blocoAvisos(), blocoConector(), abasBox, h('Tarefas'), areasEd.node, fixEd.node];
+    const corpo = [h('Você'), nome, blocoAvisos(), ...[blocoManha()].filter(Boolean), blocoConector(), abasBox, h('Tarefas'), areasEd.node, fixEd.node];
     if (vis('trabalho')) corpo.push(h('Trabalho'), nichosEd.node, missaoL, metaL, recEd.node);
     if (vis('dinheiro')) corpo.push(h('Dinheiro'), catSEd.node, catEEd.node);
     corpo.push(h('Inspiração'), frasesEd.node);
@@ -6467,7 +6827,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       const cs = catSEd.get().slice(0, 20), ce = catEEd.get().slice(0, 20);
       const fixMudou = JSON.stringify(fx) !== JSON.stringify(fixasAtivas());
       const frasesL = frasesEd.get().slice(0, 200);
-      const doc = { ...(S.perfil || {}), frases: frasesL.length && JSON.stringify(frasesL) !== JSON.stringify(FRASES_PADRAO) ? frasesL : null, nome: $('#cfg-nome').value.trim(), abas, abasV: 6, areas: areasL.length ? areasL : AREAS_PADRAO, recorrentes: recs, fixas: fx,
+      const doc = { ...(S.perfil || {}), frases: frasesL.length && JSON.stringify(frasesL) !== JSON.stringify(FRASES_PADRAO) ? frasesL : null, nome: $('#cfg-nome').value.trim(), abas, abasV: 7, areas: areasL.length ? areasL : AREAS_PADRAO, recorrentes: recs, fixas: fx,
         nichos: nichosL, meta_leads_dia: isNum(ml) && ml > 0 ? Math.round(ml) : metaLeads(), missao_leads: $('#cfg-missao-leads') ? $('#cfg-missao-leads').checked : missaoLeads(), cats_saida: cs.length ? cs : CATS_SAIDA, cats_entrada: ce.length ? ce : CATS_ENTRADA };
       if (fixMudou && fx.length && !(S.perfil && S.perfil.fixas && S.perfil.fixas.length)) doc.fixasDesde = HOJE();
       return write((db) => db.doc('config/perfil').set(doc), 'Configurações salvas');
@@ -6590,7 +6950,7 @@ window.PAINEL_VERSAO = '2026-11-30-2330';
     if (iniciado || !session) return; iniciado = true;
     auth.hidden = true; $('#carregando').hidden = false;
     const banco = window.criarBanco(sb, session.user.id);
-    window.PAINEL_SESSAO = { email: session.user.email, uid: session.user.id, banco, sb, fnUrl: cfg.url + '/functions/v1/avisos', sair: async () => { try { localStorage.removeItem('pv-mcp-link'); } catch (e) { /* sem armazenamento */ } try { await sb.auth.signOut(); } finally { location.hash = ''; location.reload(); } } };
+    window.PAINEL_SESSAO = { email: session.user.email, uid: session.user.id, banco, sb, fnUrl: cfg.url + '/functions/v1/avisos', sair: async () => { try { localStorage.removeItem('pv-mcp-link'); localStorage.removeItem('pv-conversa-' + session.user.id); } catch (e) { /* sem armazenamento */ } try { await sb.auth.signOut(); } finally { location.hash = ''; location.reload(); } } };
     try { await banco.carregar(); }
     catch (e) { $('#aviso-sem-db').hidden = false; }
     banco.ouvirMudancas();

@@ -1539,8 +1539,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i):active { transform: scale(.985); }
 :is(.gasto, .ofen, .goal-mini, .modulo, .card[role="button"], .id-card, .saldo, .saldo2, .palavra, .fecha, #resumo .agora, #resumo .card.metric, #resumo #hj-lemb, #resumo #hj-entregas, #resumo #hj-din, .acao i, .cn-cta, .fab, .lat-alca) { transition: transform .34s var(--pop), box-shadow .2s ease; -webkit-tap-highlight-color: transparent; }
 :is(.gasto, .ofen, .goal-mini, .modulo, .card[role="button"], .id-card, .saldo, .saldo2, .palavra, .fecha, #resumo .agora, #resumo .card.metric, #resumo #hj-lemb, #resumo #hj-entregas, #resumo #hj-din, .acao i, .cn-cta, .fab, .lat-alca):active { transform: scale(.965); box-shadow: var(--lg-sombra), inset 0 1px 0 var(--lg-borda), 0 0 0 1px var(--lg-borda); transition-duration: .12s; }
-:is(.btn:not(:disabled), .pill-b, .icon-btn, .check, .chk, .seg button, .claude-bt, .ag-seta, .menu-btn, .bnav button i, .bnav button > svg, .tab) { transition: transform .32s var(--pop), background-color .15s, opacity .15s, box-shadow .2s; }
-:is(.btn:not(:disabled), .pill-b, .icon-btn, .check, .chk, .seg button, .claude-bt, .ag-seta, .menu-btn, .bnav button i, .bnav button > svg, .tab):active { transform: scale(.9); transition-duration: .1s; }
+:is(.btn:not(:disabled), .pill-b, .icon-btn, .check, .chk, .seg button, .claude-bt, .ag-seta, .ofs-btn, .menu-btn, .bnav button i, .bnav button > svg, .tab) { transition: transform .32s var(--pop), background-color .15s, opacity .15s, box-shadow .2s; }
+:is(.btn:not(:disabled), .pill-b, .icon-btn, .check, .chk, .seg button, .claude-bt, .ag-seta, .ofs-btn, .menu-btn, .bnav button i, .bnav button > svg, .tab):active { transform: scale(.9); transition-duration: .1s; }
 @media (hover: hover) and (pointer: fine) {
   :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i):hover { transform: translateY(-2px); }
   :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i):hover::after { opacity: 1; transform: scale(1); }
@@ -1548,7 +1548,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
   .btn:not(:disabled):hover, .pill-b:hover, .icon-btn:hover, .claude-bt:hover, .ag-seta:hover { transform: translateY(-1px) scale(1.04); }
   :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i):active, :is(.gasto, .ofen, .goal-mini, .modulo, .card[role="button"], .id-card, .saldo, .saldo2, .palavra, .fecha, #resumo .agora, #resumo .card.metric, #resumo #hj-lemb, #resumo #hj-entregas, #resumo #hj-din, .acao i, .cn-cta, .fab, .lat-alca):active { transform: scale(.975); }
 }
-@media (prefers-reduced-motion: reduce) { :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i), :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i)::after, :is(.gasto, .ofen, .goal-mini, .modulo, .card[role="button"], .id-card, .saldo, .saldo2, .palavra, .fecha, #resumo .agora, #resumo .card.metric, #resumo #hj-lemb, #resumo #hj-entregas, #resumo #hj-din, .acao i, .cn-cta, .fab, .lat-alca), :is(.btn:not(:disabled), .pill-b, .icon-btn, .check, .chk, .seg button, .claude-bt, .ag-seta, .menu-btn, .bnav button i, .bnav button > svg, .tab) { transition: opacity .15s !important; transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i), :is(.list > li:not(.empty), .task, .item, .lemb-it, .cli-row, .cob-row, .ce-row, .nicho-item, .gv-item, .aj-item, .hj-tf, .ent-it, .st-i)::after, :is(.gasto, .ofen, .goal-mini, .modulo, .card[role="button"], .id-card, .saldo, .saldo2, .palavra, .fecha, #resumo .agora, #resumo .card.metric, #resumo #hj-lemb, #resumo #hj-entregas, #resumo #hj-din, .acao i, .cn-cta, .fab, .lat-alca), :is(.btn:not(:disabled), .pill-b, .icon-btn, .check, .chk, .seg button, .claude-bt, .ag-seta, .ofs-btn, .menu-btn, .bnav button i, .bnav button > svg, .tab) { transition: opacity .15s !important; transform: none !important; } }
 
 /* Hoje com cor: o próximo passo é o destaque, o resto ganha um toque da sua cor */
 #resumo .agora { position: relative; overflow: hidden; isolation: isolate; border: 0; color: #fff;
@@ -2177,11 +2177,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   .cv-sg button { padding: 8px 10px; font-size: 14px; line-height: 1.25; }
 }
 /* conversas guardadas */
-.cv-barra { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.cv.conversa .cv-barra { position: sticky; top: 0; z-index: 6; flex: none; margin: 0 -10px 12px; padding: 12px 10px; }
-.cv.conversa .cv-barra.presa { background: linear-gradient(180deg, rgba(14, 14, 14, .96) 70%, rgba(14, 14, 14, 0)); }
+.cv-barra { display: none; align-items: center; justify-content: flex-end; gap: 8px; }
+.cv-tela.aberta .cv-barra { display: flex; position: sticky; top: 0; z-index: 6; flex: none; margin: 0 -10px 12px; padding: 12px 10px; }
+.cv-tela.aberta .cv-barra.presa { background: linear-gradient(180deg, rgba(14, 14, 14, .96) 70%, rgba(14, 14, 14, 0)); }
 .cv-barra .btn { flex: none; }
-.cv-barra .btn[hidden] { display: none; }
 .cv-tit { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--tx-2); }
 .cv-lk { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; margin-top: 8px; }
 .cv-lk button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--tx-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, .3); cursor: pointer; }
@@ -2192,13 +2191,51 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 .cv-li.atual { border-color: rgba(255, 255, 255, .42); }
 .cv-li-b { flex: 1 1 0; min-width: 0; min-height: 54px; padding: 6px 12px; border: 0; border-radius: 14px; background: none; color: var(--tx); font: inherit; text-align: left; cursor: pointer; }
 .cv-li-b b, .cv-li-b span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cv-li-b b { font-size: 15px; font-weight: 600; }
+.cv-li-b b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.cv-li-b b + span { margin-top: 2px; }
 .cv-li-b span { font-size: 13px; color: var(--tx-2); }
 .cv-li-b:hover, .cv-li-m:hover { background: rgba(255, 255, 255, .06); }
 .cv-li-m { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--tx-2); cursor: pointer; }
 .cv-li-m svg { width: 22px; height: 22px; }
 .cv-li-ac { flex: 1 0 100%; display: flex; gap: 8px; padding: 2px 8px 10px; }
 .cv-li-ac[hidden] { display: none; }
+/* foguinho do topo */
+.ofs-btn { flex: none; height: 44px; padding: 0 14px 0 11px; border: 1px solid var(--linha-2); border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; background: var(--carvao-2); box-shadow: var(--sombra-btn); color: var(--tx-2); font-family: var(--font-display); font-weight: 600; font-size: 16px; cursor: pointer; }
+.ofs-btn[hidden] { display: none; }
+.ofs-btn svg { width: 22px; height: 22px; }
+.ofs-btn.on { color: var(--fogo); border-color: rgba(232, 160, 92, .4); }
+.ofs-btn.on b { color: var(--tx); }
+.ofs-btn:not(.on):not(.zero) svg { color: var(--fogo); opacity: .7; }
+@media (hover: hover) and (pointer: fine) { .ofs-btn:hover { background: var(--carvao-3); } }
+@media (prefers-reduced-motion: no-preference) { .ofs-btn.on svg { animation: chama 2.4s ease-in-out infinite; transform-origin: 50% 90%; } .ofs-btn.festa svg { animation: fogo 1s var(--pop); } }
+
+/* aba Conversas: lista e chat na mesma tela */
+.cv-lado { min-width: 0; }
+.cv-lado > * + * { margin-top: 12px; }
+.cv-lado .cv-aviso { min-height: 48px; margin-bottom: 0; padding: 6px 16px; border-radius: 18px; font-size: 14px; }
+.cv-busca { width: 100%; }
+.cv-busca[hidden] { display: none; }
+.cv-gr { margin: 12px 4px 0; font-size: 13px; font-weight: 600; color: var(--tx-2); letter-spacing: 0; }
+.cv-gr:first-child { margin-top: 0; }
+.cv-mais { width: 38px; padding: 0; display: grid; place-items: center; }
+.cv-mais svg { width: 18px; height: 18px; }
+.cv-tela.aberta .cv-rec { display: none; }
+@media (min-width: 70rem) {
+  .cv-tela { display: grid; grid-template-columns: minmax(250px, 290px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .cv-tela > .cv { grid-column: 2; grid-row: 1; width: 100%; }
+  .cv-lado { grid-column: 1; grid-row: 1; position: sticky; top: 20px; display: flex; flex-direction: column; max-height: calc(100dvh - 170px); padding: 14px; border: 1px solid var(--linha); border-radius: var(--r-placa); background: rgba(20, 20, 20, .6); }
+  .cv-lado .cv-lista-c { overflow-y: auto; min-height: 60px; margin-inline: -6px; padding-inline: 6px; scrollbar-width: thin; }
+  .cv-lado .cv-li:not(.atual) { border-color: transparent; background: none; }
+  .cv-tela:not(.aberta) .cv-aviso, .cv-barra .btn { display: none; }
+  .cv-tela.aberta .cv-barra { margin-bottom: 4px; }
+}
+@media (max-width: 69.99rem) {
+  .cv-tela.aberta .cv-lado, .cv-lado .cv-nova, .cv-lado .cv-aviso { display: none; }
+  .cv-tela:not(.aberta) .cv { min-height: 0; max-width: none; }
+  .cv-tela:not(.aberta) .cv-topo, .cv-tela:not(.aberta):not(.vazia) .cv-sg { display: none; }
+  .cv-tela:not(.aberta) .cv-pe { position: static; padding-top: 0; }
+  .cv-tela:not(.aberta) .cv-lado { margin-top: 28px; }
+}
 .of-k { margin: 0; font-size: 13px; font-weight: 600; color: var(--tx-2); }
 .mp .of-col > .btn { justify-self: center; }
 
@@ -2218,7 +2255,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 #dinheiro { padding-bottom: 76px; }
 @media (min-width: 48.01rem) { #hj-sg button { font-size: 14px; padding-inline: 14px; } }
 :is(.tr-top, .pp-top, .mes-h) { gap: 14px; }
-.gv-st.nt { color: var(--tx-2); background: rgba(255, 255, 255, .06); border-color: var(--linha-2); }
 @media (min-width: 40rem) { .sheet { border-bottom: 1px solid var(--linha-2); border-radius: var(--r-placa); padding-bottom: 24px; } }
 /* computador com tela baixa: a barra lateral cabe inteira */
 @media (min-width: 48.01rem) and (max-height: 940px) {
@@ -2237,10 +2273,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   .daynav .icon-btn { width: 42px; height: 42px; }
   .lemb-atalhos { display: grid; grid-template-columns: 1fr 1fr; margin-inline: 0; padding: 0; }
   .lemb-atalhos .pill-b { min-height: 40px; justify-content: center; text-align: center; }
-  .cv-tit { font-size: 0; }
   /* a conversa some antes de passar por baixo do campo e do menu */
-  .cv.conversa .cv-pe::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px calc(-90px - env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(180deg, rgba(12, 12, 12, 0), rgba(12, 12, 12, .97) 34px); }
-  .cv.conversa .cv-barra { padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 14px 68px; }
+  .cv-tela.aberta .cv-pe::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px calc(-90px - env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(180deg, rgba(12, 12, 12, 0), rgba(12, 12, 12, .97) 34px); }
+  .cv-tela.aberta .cv-barra { padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 14px; }
+  .cv-tela.aberta .cv-barra.presa { padding-left: 68px; }
+  .head-actions { align-self: flex-start; margin-top: -8px; }
   /* o botão das ações rápidas fica na margem, sem cobrir os cartões */
   .lateral:not(.aberta):not(.espia) { transform: translate(calc(100% - 15px), -50%); }
   .lateral:not(.aberta) .lat-alca { position: relative; width: 15px !important; border-radius: 10px 0 0 10px !important; }
@@ -2309,7 +2346,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   <div class="lado-marca"><span class="lado-ic" aria-hidden="true"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="11" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="4.5"/><path d="M17 6a11 11 0 0 1 10.5 14.4" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></span><span class="lado-nome">painel<i>.</i></span></div>
   <div class="tabs" role="tablist" aria-label="Seções">
     <button class="tab" role="tab" id="tab-resumo" aria-controls="resumo" aria-selected="true" data-tab="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Hoje</button>
-    <button class="tab" role="tab" id="tab-conversa" aria-controls="conversa" aria-selected="false" tabindex="-1" data-tab="conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg><span>Claude</span></button>
+    <button class="tab" role="tab" id="tab-conversa" aria-controls="conversa" aria-selected="false" tabindex="-1" data-tab="conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg><span>Conversas</span></button>
     <button class="tab" role="tab" id="tab-tarefas" aria-controls="tarefas" aria-selected="false" tabindex="-1" data-tab="tarefas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="var(--bgnav, #fff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tarefas<span class="badge" id="badge" hidden></span></button>
     <button class="tab" role="tab" id="tab-trabalho" aria-controls="trabalho" aria-selected="false" tabindex="-1" data-tab="trabalho"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13.5" rx="3" fill="currentColor"/><path d="M8.5 7V5.2A1.7 1.7 0 0 1 10.2 3.5h3.6a1.7 1.7 0 0 1 1.7 1.7V7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Trabalho</button>
     
@@ -2335,6 +2372,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     </div>
     </div>
     <div class="head-actions">
+    <button class="ofs-btn" type="button" id="ofs-btn" hidden aria-label="Ofensiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 1.8c.5 3-1.2 4.6-2.7 6.2C8.3 9.7 6.5 11.5 6.5 14.6c0 3.8 2.6 6.9 5.8 7.1-1.5-.9-2.4-2.4-2.4-4.1 0-2.4 1.8-3.8 3-5.3.3 1.6 1.3 2.4 2.1 3.3.7.8 1.2 1.7 1.2 2.9 0 1.6-.9 2.9-2.3 3.2 3.4-.4 6.1-3.4 6.1-7.1 0-4.4-2.7-7.4-5.2-9.6-.8-.7-1.6-1.6-2.2-3.2z" fill="currentColor"/></svg><b id="ofs-n">0</b></button>
     <button class="conta-btn ajuda-btn" type="button" id="ajuda-btn" aria-label="Ajuda e suporte" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.2 5.3-1.8-3.3 4.5 4.6 3.1-5.6.4.6 5.6L12 16.3l-3.5 3.2.6-5.6-5.6-.4 4.6-3.1-3.3-4.5 5.3 1.8z" fill="currentColor"/></svg></button>
     <button class="conta-btn" type="button" id="conta-btn" aria-label="Conta e configurações" hidden>?</button>
     </div>
@@ -2767,7 +2805,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 
   /* ---------- abas ---------- */
   const TODAS_ABAS = ['conversa', 'tarefas', 'trabalho', 'dinheiro', 'planos', 'ideias', 'treinos', 'revisao', 'corpo']; // a Empresa foi para o app Negócios
-  const TITULOS = { resumo: 'Hoje', conversa: 'Claude', tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
+  const TITULOS = { resumo: 'Hoje', conversa: 'Conversas', tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
   const abasVisiveis = () => {
     const pf = S.perfil; let a = pf && Array.isArray(pf.abas) ? pf.abas.filter((x) => TODAS_ABAS.includes(x)) : TODAS_ABAS.slice();
     if (pf && Array.isArray(pf.abas) && (pf.abasV || 0) < 2 && !a.includes('dinheiro')) a.push('dinheiro');
@@ -2798,7 +2836,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     if (mudou) animaEntrada(document.getElementById(name));
     document.documentElement.classList.toggle('so-corpo', name === 'corpo');
     if (name === 'corpo') abrirCorpo();
-    if (name === 'conversa' && mudou && cvC && cvC.ms.length && !cvRecTudo().length) requestAnimationFrame(() => cvDesce(true));
+    if (name === 'conversa' && mudou) cvChega();
     renderBnav(); renderAll();
   }
   // aba Corpo: o boneco (corpo.html) só carrega na primeira vez que a aba abre; a moldura ocupa a altura da tela
@@ -5129,13 +5167,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     return '<svg viewBox="0 0 24 24">' + (tipo === 'm' || tipo === 'g' ? `<rect x="1.5" y="5" width="21" height="14" rx="3" fill="${cor}" opacity=".18"/>` : '') + p + '</svg>';
   }
   S.ofAntes = null; S.patAntes = null;
-  // só acompanha: comemora o dia cumprido e a patente nova. Os detalhes ficam no menu, em Ofensiva
+  // o foguinho do topo mostra os dias; tocar nele abre os detalhes
   function renderOfensiva() {
     if (!S.carregouTarefas) return; const o = ofensiva();
     if (S.ofAntes === false && o.hojeOk) comemorar(o.seq);
     const pi = patenteDe(o.seq); if (S.patAntes !== null && pi > S.patAntes) setTimeout(() => toast(`🎖️ Promovido a ${PATENTES[pi][1]}!`), 2600); S.patAntes = pi;
     S.ofAntes = o.hojeOk;
+    const hb = $('#ofs-btn'); hb.hidden = false; $('#ofs-n').textContent = String(o.seq); hb.classList.toggle('on', o.hojeOk); hb.classList.toggle('zero', o.seq === 0); hb.setAttribute('aria-label', `Ofensiva de ${plural(o.seq, 'dia', 'dias')}`);
   }
+  $('#ofs-btn').addEventListener('click', () => openMapa());
   // semana e missões de hoje
   function ofDia(o) {
     const hoje = HOJE(), cx = el('div', 'of-col'), semana = el('div', 'of-week'), ativo = (x) => x === 'fogo' || x === 'escudo';
@@ -5155,6 +5195,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   }
   function comemorar(n) {
     setTimeout(() => toast(n > 1 ? `🔥 Ofensiva de ${n} dias! Continue assim.` : '🔥 Ofensiva começou! Volte amanhã.'), 900);
+    const hb = $('#ofs-btn'); hb.classList.remove('festa'); void hb.offsetWidth; hb.classList.add('festa');
     try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) { /* sem vibração */ }
   }
   S.mapaMes = null;
@@ -5966,7 +6007,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     if (error) { toast(/limite/.test(error.message) ? 'Você já mandou muitas mensagens hoje. Tente amanhã.' : 'Não consegui enviar. Confira a internet.'); return false; }
     return true;
   }
-  const GUIA_APP = 'O Painel da Vida é um app web de rotina. Abas: Hoje (conversa com o Claude, próximo passo, registro do dia com sono/água/exercício/humor, lembretes, palavra da noite e fechamento do dia), Tarefas (dia e semana, tarefas fixas que se repetem em Configurações, botão para o Claude planejar), Trabalho (modelos de mensagem, clientes, entregas de vídeo), Empresa (conversa, tarefas, metas e métricas compartilhadas com o sócio por código de convite), Dinheiro (entradas, saídas, contas fixas, saldo), Planos (metas da semana, mês, ano e longo prazo com passos), Ideias (bloco de notas), Treinos, Revisão (relatório semanal) e Claude (chat com as conversas guardadas, que também lê prints e PDFs). A ofensiva de dias seguidos fica no menu. O botão com a inicial no canto abre Sua conta e Configurações (abas visíveis, tarefas fixas, tema, avisos no celular, conectar ao Claude).';
+  const GUIA_APP = 'O Painel da Vida é um app web de rotina. Abas: Hoje (conversa com o Claude, próximo passo, registro do dia com sono/água/exercício/humor, lembretes, palavra da noite e fechamento do dia), Tarefas (dia e semana, tarefas fixas que se repetem em Configurações, botão para o Claude planejar), Trabalho (modelos de mensagem, clientes, entregas de vídeo), Empresa (conversa, tarefas, metas e métricas compartilhadas com o sócio por código de convite), Dinheiro (entradas, saídas, contas fixas, saldo), Planos (metas da semana, mês, ano e longo prazo com passos), Ideias (bloco de notas), Treinos, Revisão (relatório semanal) e Conversas (todas as conversas com o Claude ficam guardadas e podem ser retomadas; também lê prints e PDFs). A ofensiva de dias seguidos fica no foguinho do topo. O botão com a inicial no canto abre Sua conta e Configurações (abas visíveis, tarefas fixas, tema, avisos no celular, conectar ao Claude).';
   async function openAjuda() {
     const tipoSeg = segField('Sobre o quê?', 'aj-tipo', [['problema', 'Problema'], ['duvida', 'Dúvida'], ['ideia', 'Ideia']], 'problema');
     const txt = textareaField('Conte o que aconteceu', 'aj-txt', '', 'Ex.: cliquei em Salvar na meta e nada aconteceu', 5);
@@ -6061,7 +6102,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       }
     }
     if (!r) { r = await cvTab().insert({ id: c.id, titulo: c.titulo, mensagens: ms }).select('updated_at').single(); if (r.error && r.error.code === '23505') { const o = await cvTab().select('updated_at').eq('id', c.id).maybeSingle(); if (o.data) { c.em = o.data.updated_at; c.base = -1; r = await cvTab().update({ titulo: c.titulo, mensagens: ms }).eq('id', c.id).select('updated_at').maybeSingle(); } } }
-    if (r.error || !r.data) return; c.em = r.data.updated_at; c.base = ms.length; c.sujo = c.vez !== vez; cvAqui();
+    if (r.error || !r.data) return; c.em = r.data.updated_at; c.base = ms.length; c.sujo = c.vez !== vez; cvAqui(); cvListaPinta();
   }
   const cvRecebe = (c, d) => Object.assign(c, { titulo: d.titulo, ms: Array.isArray(d.mensagens) ? d.mensagens : [], em: d.updated_at, base: Array.isArray(d.mensagens) ? d.mensagens.length : 0, sujo: false });
   const cvPega = (id) => cvTab().select('titulo,mensagens,updated_at').eq('id', id).maybeSingle();
@@ -6073,35 +6114,50 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       if (data.updated_at !== c.em) { cvRecebe(c, data); cvAqui(); if (cvNo) { cvPinta(); cvDesce(true); } hjPinta(); }
     } catch (e) { /* sem internet: fica com a cópia deste aparelho */ }
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cvC) cvAtual(); }); addEventListener('online', () => { if (cvC) cvAtual(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cvC) { cvAtual(); if (cvNo && S.tab === 'conversa') cvCarrega(); } }); addEventListener('online', () => { if (cvC) cvAtual(); });
   function cvTroca(c) { cvC = c; cvVivas.set(c.id, c); cvAqui(); if (cvNo) { cvAnx = []; cvPintaAnx(); cvPinta(); requestAnimationFrame(() => (c.ms.length ? cvDesce(true) : S.tab === 'conversa' && scrollTo({ top: 0, behavior: 'instant' }))); } hjPinta(); }
   async function cvAbre(id) {
     const v = cvVivas.get(id); if (v && (v.ped || v.sujo || !v.em)) { cvTroca(v); return true; } let r; try { r = await cvPega(id); } catch (e) { r = { error: e }; }
     if (r.error || !r.data) { if (v && r.error) { cvTroca(v); return true; } toast(r.error ? 'Não consegui abrir. Confira a internet' : 'Esta conversa foi apagada'); return false; } cvTroca(cvRecebe(v || { ...cvVazia(), id }, r.data)); return true;
   }
-  const cvQuando = (iso) => { const d = new Date(iso), n = new Date(), dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((dia(n) - dia(d)) / 864e5); return k <= 0 ? d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : k === 1 ? 'Ontem' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', ...(d.getFullYear() === n.getFullYear() ? {} : { year: '2-digit' }) }); };
-  async function cvConversas() {
-    cvLe(); const busca = el('input', 'field'); busca.type = 'search'; busca.placeholder = 'Buscar pelo nome'; busca.setAttribute('aria-label', 'Buscar conversa pelo nome'); busca.hidden = true; const cx = el('div', 'cv-lista-c'); cx.appendChild(el('p', 'sub', 'Abrindo conversas'));
-    const fecha = sheet('Conversas', [busca, cx], null); let r; try { r = await cvTab().select('id,titulo,updated_at').order('updated_at', { ascending: false }).limit(300); } catch (e) { r = { error: e }; } if (!cx.isConnected) return; let l = r.data || [];
-    [...cvVivas.values()].filter((c) => c.ms.length && !c.apagada && !l.some((x) => x.id === c.id)).forEach((c) => l.unshift({ id: c.id, titulo: c.titulo || 'Conversa', updated_at: new Date().toISOString(), aqui: true }));
-    const pinta = () => {
-      const q = semAcento(busca.value.trim()), v = l.filter((x) => !q || semAcento(x.titulo).includes(q)); busca.hidden = l.length < 8; cx.replaceChildren(); if (r.error) cx.appendChild(el('p', 'sub', 'Não consegui abrir as conversas guardadas. Confira a internet e tente de novo.')); else if (!v.length) cx.appendChild(el('p', 'sub', q ? 'Nenhuma conversa com esse nome.' : 'Suas conversas com o Claude vão aparecer aqui.'));
-      v.forEach((x) => {
-        const c = cvVivas.get(x.id), atual = x.id === cvC.id, i = el('div', 'cv-li' + (atual ? ' atual' : '')), b = cvBot('cv-li-b', '', async () => { if (atual || await cvAbre(x.id)) { fecha(); showTab('conversa'); } }); if (atual) b.setAttribute('aria-current', 'true');
-        b.append(el('b', '', x.titulo), el('span', '', c && c.ped ? 'Respondendo' : x.aqui ? 'Só neste aparelho por enquanto' : cvQuando(x.updated_at)));
-        const ac = el('div', 'cv-li-ac'); ac.hidden = true; const mais = cvBot('cv-li-m', '', () => { ac.hidden = !ac.hidden; mais.setAttribute('aria-expanded', String(!ac.hidden)); }); mais.setAttribute('aria-label', 'Opções de ' + x.titulo); mais.setAttribute('aria-expanded', 'false'); mais.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-        const ap = cvBot('btn sm soft', 'Apagar', () => confirmInline(ap, async () => {
-          ap.disabled = true; if (c) { c.apagada = true; if (c.ped) c.ped.abort(); await c.fila; } let e; try { e = (await cvTab().delete().eq('id', c ? c.id : x.id)).error; } catch (er) { e = er; }
-          if (e && !(x.aqui && c && !c.em)) { if (c) c.apagada = false; ap.disabled = false; toast('Não apagou. Confira a internet'); return; } cvVivas.delete(x.id); l = l.filter((y) => y !== x); if (atual) cvTroca(cvVazia()); else cvAqui(); pinta(); toast('Conversa apagada'); }));
-        ac.append(cvBot('btn sm soft', 'Mudar nome', () => {
-          sheet('Mudar nome', [field('Nome da conversa', 'cv-nome', { type: 'text', value: x.titulo, maxlength: '100' })], async () => {
-            const n = $('#cv-nome').value.trim(); if (!n) { toast('Escreva um nome'); return false; }
-            if (c && (c.sujo || !c.em)) { c.titulo = n; await cvGrava(c); } else { const { data, error } = await cvTab().update({ titulo: n }).eq('id', x.id).select('updated_at').maybeSingle(); if (error || !data) { toast('Não salvou. Confira a internet'); return false; } if (c) { c.titulo = n; c.em = data.updated_at; cvAqui(); } }
-            if (cvNo) cvTopo(); setTimeout(cvConversas, 240); return true;
-          });
-        }), ap); i.append(b, mais, ac); cx.appendChild(i);
+  const cvQuando = (iso) => { const d = new Date(iso), n = new Date(), dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((dia(n) - dia(d)) / 864e5); return k <= 1 ? d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', ...(d.getFullYear() === n.getFullYear() ? {} : { year: '2-digit' }) }); };
+  /* a lista fica dentro da aba: no computador, ao lado do chat; no celular, é a primeira tela.
+     "Estar na lista" é ter uma conversa vazia aberta, por isso escrever ali já começa outra. */
+  const cvL = { l: [], erro: false, pronto: false, opc: '', busca: '' }; const cvLargo = matchMedia('(min-width: 70rem)');
+  async function cvCarrega() {
+    let r; try { r = await cvTab().select('id,titulo,updated_at').order('updated_at', { ascending: false }).limit(300); } catch (e) { r = { error: e }; }
+    cvL.erro = !!r.error; if (r.data) cvL.l = r.data; cvL.pronto = true; cvListaPinta();
+  }
+  // chegar na aba pelo menu mostra a lista no celular; o que estava sendo escrito não se perde
+  function cvChega() { if (!S.db) return; cvLe(); if (!cvLargo.matches && cvC.ms.length && !cvAnx.length && !cvLendo) cvTroca(cvVazia()); else if (cvC.ms.length) requestAnimationFrame(() => cvDesce(true)); if (cvNo) cvCarrega(); }
+  function cvCasa(foco) { if (cvC.ms.length) cvTroca(cvVazia()); if (foco) $('.cv-c textarea', cvNo).focus({ preventScroll: true }); }
+  function cvJunta() {
+    const m = new Map(cvL.l.map((x) => [x.id, { ...x }]));
+    cvVivas.forEach((c) => { if (c.apagada) { m.delete(c.id); return; } if (!c.ms.length) return; const x = m.get(c.id) || { id: c.id, updated_at: '' }; x.titulo = c.titulo || x.titulo || 'Conversa'; if (c.em && c.em > x.updated_at) x.updated_at = c.em; if (!c.em) x.aqui = true; if (!x.updated_at || c.ped) x.updated_at = new Date().toISOString(); m.set(c.id, x); });
+    return [...m.values()].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+  }
+  const cvGrupo = (em) => { const d = new Date(em), n = new Date(), dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()), k = Math.round((dia(n) - dia(d)) / 864e5); return k <= 0 ? 'Hoje' : k === 1 ? 'Ontem' : k < 7 ? 'Últimos 7 dias' : 'Mais antigas'; };
+  function cvListaPinta() {
+    if (!cvNo) return; const tela = cvNo.parentElement, cx = $('.cv-lista-c', tela), l = cvJunta(), q = semAcento(cvL.busca.trim()), v = l.filter((x) => !q || semAcento(x.titulo).includes(q)); let g = '';
+    tela.classList.toggle('aberta', !!cvC.ms.length); tela.classList.toggle('vazia', cvL.pronto && !l.length); $('.cv-busca', tela).hidden = l.length < 6 && !q; cx.replaceChildren();
+    if (!cvL.pronto && !l.length) cx.appendChild(el('p', 'sub', 'Abrindo conversas')); else if (cvL.erro) cx.appendChild(el('p', 'sub', 'Não consegui abrir as conversas guardadas. Confira a internet e tente de novo.')); else if (!v.length) cx.appendChild(el('p', 'sub', q ? 'Nenhuma conversa com esse nome.' : 'Suas conversas com o Claude vão ficar guardadas aqui.'));
+    v.forEach((x) => { const n = cvGrupo(x.updated_at); if (n !== g) { g = n; cx.appendChild(el('h2', 'cv-gr', n)); } cx.appendChild(cvLinha(x)); });
+  }
+  function cvLinha(x) {
+    const c = cvVivas.get(x.id), atual = x.id === cvC.id, i = el('div', 'cv-li' + (atual ? ' atual' : '')), b = cvBot('cv-li-b', '', async () => { if (!atual) await cvAbre(x.id); }); if (atual) b.setAttribute('aria-current', 'true');
+    b.append(el('b', '', x.titulo), el('span', '', c && c.ped ? 'Respondendo' : x.aqui ? 'Só neste aparelho por enquanto' : cvQuando(x.updated_at)));
+    const ac = el('div', 'cv-li-ac'); ac.hidden = cvL.opc !== x.id; const mais = cvBot('cv-li-m', '', () => { cvL.opc = ac.hidden ? x.id : ''; $$('.cv-li-ac', i.parentElement).forEach((y) => { y.hidden = y !== ac || !cvL.opc; y.previousElementSibling.setAttribute('aria-expanded', String(!y.hidden)); }); });
+    mais.setAttribute('aria-label', 'Opções de ' + x.titulo); mais.setAttribute('aria-expanded', String(!ac.hidden)); mais.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+    const ap = cvBot('btn sm soft', 'Apagar', () => confirmInline(ap, async () => {
+      ap.disabled = true; if (c) { c.apagada = true; if (c.ped) c.ped.abort(); await c.fila; } let e; try { e = (await cvTab().delete().eq('id', c ? c.id : x.id)).error; } catch (er) { e = er; }
+      if (e && !(x.aqui && c && !c.em)) { if (c) c.apagada = false; toast('Não apagou. Confira a internet'); cvListaPinta(); return; } cvVivas.delete(c ? c.id : x.id); cvL.l = cvL.l.filter((y) => y.id !== x.id); cvL.opc = ''; if (c && c === cvC) cvTroca(cvVazia()); else { cvAqui(); cvListaPinta(); } toast('Conversa apagada'); }));
+    ac.append(cvBot('btn sm soft', 'Mudar nome', () => {
+      sheet('Mudar nome', [field('Nome da conversa', 'cv-nome', { type: 'text', value: x.titulo, maxlength: '100' })], async () => {
+        const n = $('#cv-nome').value.trim(); if (!n) { toast('Escreva um nome'); return false; }
+        if (c && (c.sujo || !c.em)) { c.titulo = n; await cvGrava(c); } else { const { data, error } = await cvTab().update({ titulo: n }).eq('id', x.id).select('updated_at').maybeSingle(); if (error || !data) { toast('Não salvou. Confira a internet'); return false; } if (c) { c.titulo = n; c.em = data.updated_at; cvAqui(); } const y = cvL.l.find((z) => z.id === x.id); if (y) Object.assign(y, { titulo: n, updated_at: data.updated_at }); }
+        cvL.opc = ''; cvTopo(); cvListaPinta(); return true;
       });
-    }; busca.addEventListener('input', pinta); pinta();
+    }), ap); i.append(b, mais, ac); return i;
   }
   const cvBot = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
@@ -6256,8 +6312,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     return d;
   }
   const cvBotoes = () => { const b = $('.cv-env', cvNo); b.disabled = !cvC.ped && (!!cvLendo || (!cvAnx.length && !$('.cv-c textarea', cvNo).value.trim())); b.setAttribute('aria-label', cvC.ped ? 'Parar resposta' : 'Enviar'); b.innerHTML = cvC.ped ? CV_PARA : CV_SETA; };
-  const cvTopo = () => { $('.cv-nova', cvNo).hidden = !cvC.ms.length; $('.cv-tit', cvNo).textContent = cvC.ms.length ? cvC.titulo : ''; };
-  function cvPinta() { cvNo.classList.toggle('conversa', !!cvC.ms.length); $('.cv-log', cvNo).replaceChildren(...cvC.ms.map(cvMsg)); cvRecPinta(true); cvBotoes(); }
+  const cvTopo = () => { const n = cvC.ms.length; $('.cv-tit', cvNo).textContent = n ? cvC.titulo : ''; $('.cv-c textarea', cvNo).placeholder = n ? 'Continue a conversa' : 'Comece uma conversa'; };
+  function cvPinta() { cvNo.classList.toggle('conversa', !!cvC.ms.length); $('.cv-log', cvNo).replaceChildren(...cvC.ms.map(cvMsg)); cvRecPinta(true); cvBotoes(); cvListaPinta(); }
 
   // prints mandados pelo botão Compartilhar do celular: a lista chega pronta em docs/recebidos e some ao salvar ou descartar
   const cvRecs = new Map(); let cvRecVe = '';
@@ -6281,7 +6337,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   function cvRecPinta(forca) {
     cvRecLe(); if (!cvNo) return; const l = [...cvRecs.values()].sort((a, b) => b.em - a.em), ve = l.map((m) => m.rec + m.estado + m.lendo).join(); if (!forca && ve === cvRecVe) return;
     const novo = !forca && l.length && ve !== cvRecVe; cvRecVe = ve; cvNo.classList.toggle('conversa', !!cvC.ms.length || !!l.length); cvTopo(); $('.cv-rec', cvNo).replaceChildren(...l.map(cvRecCartao));
-    if (novo && S.tab === 'conversa' && !cvC.ped && !cvNo.contains(document.activeElement)) requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
+    const n = l.filter((m) => !m.fim && !m.lendo).length, av = $('.cv-lado .cv-aviso', cvNo.parentElement); if (av) { av.hidden = !n; $('span', av).textContent = `${plural(n, 'print', 'prints')} para conferir`; }
+    if (novo && S.tab === 'conversa' && !cvC.ms.length && !cvNo.contains(document.activeElement)) requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
   }
   const cvDesce = (forca) => { if (S.tab !== 'conversa') return; const h = document.documentElement; if (forca || h.scrollHeight - scrollY - innerHeight < 220) scrollTo({ top: h.scrollHeight, behavior: 'instant' }); };
   async function cvPede() {
@@ -6306,7 +6363,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
       }
     } catch (e) { if (e.name !== 'AbortError') m.erro = 'rede'; else if (!m.texto) m.texto = 'Resposta interrompida.'; }
     delete m.lendo; if (!m.texto && !m.itens && !m.erro) m.erro = 'rede';
-    if (c.ped === ab) c.ped = null; if (c.apagada) return; cvGrava(c); if (c === cvC) { cvPinta(); cvDesce(); } hjPinta();
+    if (c.ped === ab) c.ped = null; if (c.apagada) return; cvGrava(c); if (c === cvC) { cvPinta(); cvDesce(); } else cvListaPinta();
   }
   function cvEnvia(t) {
     t = t.trim(); if (cvC.ped || cvLendo) return; const anexos = cvAnx.length ? cvAnx : null; if (!t && anexos) t = anexos.length > 1 ? 'Veja estes anexos.' : 'Veja este anexo.'; if (!t) return; const ms = cvC.ms, u = ms[ms.length - 1];
@@ -6314,9 +6371,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     ms.push({ de: 'eu', texto: t, ...(anexos ? { anexos, nAnexos: anexos.length } : {}) }); cvAnx = []; cvPintaAnx(); const ta = $('.cv-c textarea', cvNo); ta.value = ''; ta.style.height = ''; cvGrava(); cvPede();
   }
   function cvMonta() {
-    const w = el('div', 'cv'), topo = el('p', 'cv-topo'); topo.append(el('b'), el('span', '', 'Pergunte sobre o seu dia ou mande um print para eu anotar.'));
-    const nova = cvBot('btn sm soft cv-nova', 'Nova conversa', () => { cvTroca(cvVazia()); $('.cv-c textarea', cvNo).focus({ preventScroll: true }); });
-    const barra = el('div', 'cv-barra'); barra.append(el('p', 'cv-tit'), cvBot('btn sm soft', 'Conversas', cvConversas), nova);
+    const w = el('div', 'cv'), topo = el('p', 'cv-topo'); topo.append(el('b', '', 'Nova conversa'), el('span', '', 'Escreva uma mensagem ou mande um print para eu anotar. A conversa fica guardada na lista.'));
+    const barra = el('div', 'cv-barra'), volta = cvBot('btn sm soft cv-volta', 'Conversas', () => cvCasa()), nova = cvBot('btn sm soft cv-mais', '', () => cvCasa(true)); nova.setAttribute('aria-label', 'Nova conversa'); nova.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    barra.append(el('p', 'cv-tit'), volta, nova);
     addEventListener('scroll', () => { if (S.tab === 'conversa') barra.classList.toggle('presa', barra.getBoundingClientRect().top <= 1); }, { passive: true });
     const rec = el('section', 'cv-rec'); rec.setAttribute('aria-label', 'Prints para conferir'); const log = el('div', 'cv-log'); log.setAttribute('role', 'log'); log.setAttribute('aria-label', 'Conversa com o Claude');
     const f = el('form', 'cv-c'), ta = el('textarea'); ta.id = 'cv-txt'; ta.rows = 1; ta.maxLength = 8000; ta.placeholder = 'Pergunte ao Claude'; ta.setAttribute('aria-label', 'Mensagem para o Claude');
@@ -6330,13 +6387,18 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     w.addEventListener('dragover', (e) => { if (traz(e)) { e.preventDefault(); w.classList.add('solta'); } }); w.addEventListener('dragleave', (e) => { if (!w.contains(e.relatedTarget)) w.classList.remove('solta'); });
     w.addEventListener('drop', (e) => { if (traz(e)) { e.preventDefault(); w.classList.remove('solta'); cvAnexa([...e.dataTransfer.files]); } });
     f.append(arq, clip, ta, en); f.addEventListener('submit', (e) => { e.preventDefault(); if (cvC.ped) cvC.ped.abort(); else cvEnvia(ta.value); });
-    const sg = el('div', 'cv-sg'); CV_SUG.forEach((t) => sg.appendChild(cvBot('', t, () => cvEnvia(t))));
-    const pe = el('div', 'cv-pe'); pe.append(el('div', 'cv-anx'), f, sg); w.append(barra, topo, rec, log, pe); return w;
+    const sg = el('div', 'cv-sg'); CV_SUG_ABA.forEach((t) => sg.appendChild(cvBot('', t, () => cvEnvia(t))));
+    const pe = el('div', 'cv-pe'); pe.append(el('div', 'cv-anx'), f, sg); w.append(barra, topo, rec, log, pe);
+    const tela = el('div', 'cv-tela'), lado = el('aside', 'cv-lado'), av = cvBot('cv-aviso', '', () => cvCasa()), busca = el('input', 'field cv-busca'); lado.setAttribute('aria-label', 'Conversas guardadas'); av.hidden = true; av.innerHTML = ICON.claude; av.appendChild(el('span'));
+    busca.type = 'search'; busca.placeholder = 'Buscar conversa'; busca.setAttribute('aria-label', 'Buscar conversa pelo nome'); busca.hidden = true; busca.addEventListener('input', () => { cvL.busca = busca.value; cvListaPinta(); });
+    lado.append(cvBot('btn cv-nova', 'Nova conversa', () => cvCasa(true)), av, busca, el('div', 'cv-lista-c')); tela.append(w, lado); return w;
   }
   // topo do Hoje: perguntar por aqui começa uma conversa nova; a anterior fica em Conversas
   const CV_SUG = ['O que eu faço agora?', 'O que está atrasado?', 'Resuma a minha semana', 'Como está meu dinheiro?'];
+  // na aba, pedidos de conversa mais longa; os rápidos ficam no Hoje
+  const CV_SUG_ABA = ['Me ajude a planejar amanhã', 'Onde posso gastar menos este mês?', 'Ideias de Reels para gravar', 'Escreva uma mensagem para um cliente'];
   function hjVai(t, arqs) {
-    cvLe(); if (cvC.ms.length) cvTroca(cvVazia()); showTab('conversa'); renderConversa(); if (!cvNo) return false;
+    showTab('conversa'); renderConversa(); if (!cvNo) return false; cvCasa();
     if (arqs && arqs.length) cvAnexa(arqs); else if (t) cvEnvia(t); return true;
   }
   (() => {
@@ -6347,18 +6409,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     const leva = (l) => { const t = ta.value; if (!hjVai('', l)) return; if (t.trim()) { const d = $('.cv-c textarea', cvNo); d.value = t; d.dispatchEvent(new Event('input')); ta.value = ''; alt(); } };
     arq.addEventListener('change', () => { const l = [...arq.files]; arq.value = ''; if (l.length) leva(l); });
     ta.addEventListener('paste', (e) => { const l = [...((e.clipboardData && e.clipboardData.files) || [])]; if (l.length) { e.preventDefault(); leva(l); } });
-    $('#hj-rec').addEventListener('click', () => showTab('conversa'));
+    $('#hj-rec').addEventListener('click', () => { showTab('conversa'); if (cvNo) cvCasa(); });
   })();
   function hjPinta() {
     const ve = abasVisiveis().includes('conversa'); $('#hj-conv').hidden = !ve; if (!ve || !S.db) return; cvLe(); cvRecLe();
-    const sg = $('#hj-sg'), lk = $('#hj-lk'), tem = !!cvC.ms.length; if (!sg.childElementCount) sg.replaceChildren(...CV_SUG.map((t) => cvBot('', t, () => hjVai(t))));
-    if (lk.dataset.t === String(tem)) return; lk.dataset.t = String(tem); lk.replaceChildren(...(tem ? [cvBot('', 'Continuar a última', () => { showTab('conversa'); requestAnimationFrame(() => cvDesce(true)); })] : []), cvBot('', 'Ver conversas', cvConversas));
+    const sg = $('#hj-sg'); if (sg.childElementCount) return; sg.replaceChildren(...CV_SUG.map((t) => cvBot('', t, () => hjVai(t)))); $('#hj-lk').replaceChildren(cvBot('', 'Ver conversas', () => showTab('conversa')));
   }
   function renderConversa() {
     if (!S.db) return; cvLe();
-    if (!cvNo) { cvNo = cvMonta(); cvPinta(); $('#l-conversa').replaceChildren(cvNo); if (cvC.ms.length && !cvRecTudo().length) requestAnimationFrame(() => cvDesce(true)); }
+    if (!cvNo) { cvNo = cvMonta(); $('#l-conversa').replaceChildren(cvNo.parentElement); cvPinta(); cvCarrega(); if (cvC.ms.length) requestAnimationFrame(() => cvDesce(true)); }
     cvRecPinta();
-    const nome = (S.perfil && S.perfil.nome) || ''; $('.cv-topo b', cvNo).textContent = saudacao() + (nome ? ', ' + nome.split(' ')[0] : '');
   }
 
   // prospecção: abertura a partir da bio
@@ -6876,7 +6936,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
     }
     lista.append(
       item(ICON.negocios, 'Negócios', () => { const l = document.createElement('a'); l.href = 'https://leofonseca30102009.github.io/Negocios/'; l.target = '_blank'; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove(); }),
-      item(FOGO, 'Ofensiva', openMapa, S.carregouTarefas ? el('span', 'gv-st nt', plural(ofensiva().seq, 'dia', 'dias')) : null),
       item(ICON.cfg, 'Configurações', openConfig),
       item(ICON.claude, 'App do Claude', () => sheet('Conectar ao Claude', [blocoConector()], null), stCl, 'cl'),
       item(ICON.siri, 'Anotar por voz', openSiri),
@@ -6970,7 +7029,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
   try { const t0 = localStorage.getItem('pv-tema'); if (t0) aplicaTema(t0); } catch (e) { /* sem armazenamento */ }
   function openConfig(foco) {
     const pf = S.perfil || {};
-    const NOMES = { conversa: 'Claude', tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
+    const NOMES = { conversa: 'Conversas', tarefas: 'Tarefas', trabalho: 'Trabalho', empresa: 'Empresa', dinheiro: 'Dinheiro', planos: 'Planos', ideias: 'Ideias', treinos: 'Treinos', revisao: 'Revisão', corpo: 'Corpo', ferramentas: 'Ferramentas' };
     const visiveis = abasVisiveis();
     const h = (t) => el('p', 'cfg-h', t);
     const nome = field('Seu nome (aparece na saudação)', 'cfg-nome', { type: 'text', value: pf.nome || '', maxlength: '30', placeholder: 'Ex.: Leo' });
@@ -7098,7 +7157,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 </script>
 <script>
 // atualização automática: se existir uma versão mais nova publicada, recarrega uma vez
-window.PAINEL_VERSAO = '2026-12-24-2309';
+window.PAINEL_VERSAO = '2026-12-24-2327';
 (function () {
   async function checar() {
     try {

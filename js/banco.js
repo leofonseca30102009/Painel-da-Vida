@@ -136,6 +136,8 @@
       doc(caminho) { const [c, id] = partes(caminho); return docRef(c, id); },
       collection(c) { if (!c || c.includes('/')) throw new TypeError('Coleção inválida: ' + c); return consulta(c, {}); },
       carregar, ouvirMudancas,
+      // o que o chat gravou no servidor: atualiza a memória sem gravar de novo
+      recebe(c, id, data) { if (data) col(c).set(id, copia(data)); else col(c).delete(id); avisar(c); },
       tudo() { const o = {}; for (const [c, m] of cache) { o[c] = {}; for (const [id, d] of m) o[c][id] = copia(d); } return o; },
       async importar(objeto, aoAvancar) {
         const linhas = [];
